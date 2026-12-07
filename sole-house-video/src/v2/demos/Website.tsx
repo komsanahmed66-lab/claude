@@ -17,13 +17,13 @@ export const WebsiteDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor 
 	const toast = sp(t, WEB_CLICK + 0.6, {damping: 15, stiffness: 180});
 	const flicker = 1 + Math.sin(t * 23) * 0.04 + Math.sin(t * 37) * 0.03;
 
-	const btnBg = done > 0 ? `rgba(48,209,88,${done})` : `rgb(${lerp(245, 225, hover)},${lerp(245, 225, hover)},${lerp(247, 230, hover)})`;
+	const btnBg = done > 0 ? `rgb(${lerp(245, 8, done)},${lerp(245, 8, done)},${lerp(245, 8, done)})` : `rgb(${lerp(245, 225, hover)},${lerp(245, 225, hover)},${lerp(247, 230, hover)})`;
 
 	return (
 		<div style={{position: 'absolute', inset: 0}}>
 			{/* browser chrome */}
 			<div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 92, borderBottom: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)'}}>
-				{['#FF5F57', '#FEBC2E', '#28C840'].map((c, i) => (
+				{['#5C5C5C', '#7E7E7E', '#A3A3A3'].map((c, i) => (
 					<div key={c} style={{position: 'absolute', left: 40 + i * 36, top: 35, width: 22, height: 22, borderRadius: '50%', background: c}} />
 				))}
 				<div
@@ -57,14 +57,14 @@ export const WebsiteDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor 
 							width: 32,
 							height: 32,
 							borderRadius: '50%',
-							background: '#FF375F',
+							background: '#F5F5F5',
 							display: 'flex',
 							alignItems: 'center',
 							justifyContent: 'center',
 							fontFamily: F.text,
 							fontWeight: 700,
 							fontSize: 20,
-							color: '#fff',
+							color: '#0A0A0A',
 							transform: `scale(${badge})`,
 						}}
 					>
@@ -84,7 +84,7 @@ export const WebsiteDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor 
 						height: 470,
 						borderRadius: 36,
 						overflow: 'hidden',
-						background: 'radial-gradient(ellipse at 50% 40%, #4A3324 0%, #1E1510 55%, #120D0A 100%)',
+						background: 'radial-gradient(ellipse at 50% 40%, #383838 0%, #171717 55%, #120D0A 100%)',
 					}}
 				>
 					<div
@@ -96,7 +96,7 @@ export const WebsiteDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor 
 							height: 110 * flicker,
 							marginLeft: -55 * flicker,
 							borderRadius: '50%',
-							background: 'radial-gradient(circle, rgba(255,190,110,0.85), transparent 70%)',
+							background: 'radial-gradient(circle, rgba(202,202,202,0.85), transparent 70%)',
 							filter: 'blur(10px)',
 						}}
 					/>
@@ -109,7 +109,7 @@ export const WebsiteDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor 
 							height: 52 * flicker,
 							marginLeft: -13,
 							borderRadius: '50% 50% 45% 45%',
-							background: 'linear-gradient(180deg, #FFF3C4, #FFB347)',
+							background: 'linear-gradient(180deg, #F3F3F3, #C2C2C2)',
 						}}
 					/>
 					<div
@@ -128,7 +128,7 @@ export const WebsiteDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor 
 							justifyContent: 'center',
 						}}
 					>
-						<div style={{padding: '18px 28px', background: C.champagne, fontFamily: F.brand, fontSize: 34, letterSpacing: '0.1em', color: '#1A1A1A'}}>SOLE</div>
+						<div style={{padding: '18px 28px', background: '#E9E9E6', fontFamily: F.brand, fontSize: 34, letterSpacing: '0.1em', color: '#1A1A1A'}}>SOLE</div>
 					</div>
 				</div>
 				<div style={{position: 'absolute', left: 54, top: 624, fontFamily: F.display, fontWeight: 700, fontSize: 56, letterSpacing: '-0.02em', color: C.white}}>
@@ -138,8 +138,8 @@ export const WebsiteDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor 
 				<div style={{position: 'absolute', right: 54, top: 632, fontFamily: F.display, fontWeight: 700, fontSize: 46, color: C.white}}>EGP 850</div>
 				<div style={{position: 'absolute', left: 54, top: 770, display: 'flex', gap: 8}}>
 					{[0, 1, 2, 3, 4].map((i) => (
-						<div key={i} style={{width: 26, height: 26, color: '#FFD60A'}}>
-							<Glyph name="spark" size={26} color="#FFD60A" stroke={2} />
+						<div key={i} style={{width: 26, height: 26, color: C.white}}>
+							<Glyph name="spark" size={26} color={C.white} stroke={2} />
 						</div>
 					))}
 					<span style={{fontFamily: F.text, fontSize: 26, color: C.grey, marginLeft: 10}}>2,481 reviews</span>
@@ -165,7 +165,7 @@ export const WebsiteDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor 
 					fontSize: 46,
 					color: done > 0.5 ? '#fff' : '#0A0A0A',
 					transform: `scale(${(1 + hover * 0.015) * (1 - press * 0.05)})`,
-					boxShadow: done > 0 ? `0 0 ${60 * done}px rgba(48,209,88,0.55)` : '0 14px 40px rgba(0,0,0,0.4)',
+					boxShadow: done > 0 ? `0 0 0 3px rgba(255,255,255,${0.9 * done}), 0 0 ${60 * done}px rgba(255,255,255,0.35)` : '0 14px 40px rgba(0,0,0,0.4)',
 					opacity: page,
 				}}
 			>
@@ -213,7 +213,7 @@ export const WebsiteDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor 
 				}}
 			>
 				<div style={{width: 60, height: 60, borderRadius: '50%', background: C.green, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-					<Glyph name="check" size={36} stroke={3.2} />
+					<Glyph name="check" size={36} stroke={3.2} color="#0A0A0A" />
 				</div>
 				<div style={{fontFamily: F.text, fontWeight: 600, fontSize: 32, color: C.white}}>
 					New order · <span style={{color: C.green}}>EGP 850</span>

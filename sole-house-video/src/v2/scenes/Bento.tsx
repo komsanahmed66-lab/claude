@@ -15,10 +15,9 @@ const TILES = [
 	{x: 550, y: 1510, w: 480, h: 290, focus: 0.78},
 ];
 
-const PHRASES: {a: string; b?: string; accentB?: boolean}[] = [
-	{a: 'One team.'},
-	{a: 'One point', b: 'of contact.'},
-	{a: 'Everything', b: 'covered.', accentB: true},
+const PHRASES: {a: string; b: string; sizeA: number; sizeB: number}[] = [
+	{a: 'Everything', b: 'your brand needs.', sizeA: 176, sizeB: 140},
+	{a: 'Under', b: 'one roof.', sizeA: 176, sizeB: 210},
 ];
 
 export const Bento: React.FC = () => {
@@ -37,7 +36,6 @@ export const Bento: React.FC = () => {
 					const pin = E.outExpo(range(t, st, st + 0.45));
 					const pout = E.inExpo(range(t, en - 0.14, en + 0.06));
 					if (pin <= 0 || pout >= 1) return null;
-					const single = !p.b;
 					return (
 						<div
 							key={i}
@@ -53,24 +51,10 @@ export const Bento: React.FC = () => {
 								filter: `blur(${(1 - pin) * 20 + pout * 20}px)`,
 							}}
 						>
-							<div style={{fontFamily: F.display, fontWeight: 800, fontSize: single ? 190 : 150, letterSpacing: '-0.05em', lineHeight: 1.02, color: C.white}}>
-								{p.a}
+							<div style={{fontFamily: F.display, fontWeight: 800, fontSize: p.sizeA, letterSpacing: '-0.05em', lineHeight: 1.0, color: C.white}}>{p.a}</div>
+							<div style={{fontFamily: F.serif, fontStyle: 'italic', fontSize: p.sizeB, letterSpacing: '-0.01em', lineHeight: 1.05}}>
+								<GradientText shift={t * 40}>{p.b}</GradientText>
 							</div>
-							{p.b && (
-								<div
-									style={{
-										fontFamily: p.accentB ? F.serif : F.display,
-										fontStyle: p.accentB ? 'italic' : 'normal',
-										fontWeight: p.accentB ? 400 : 800,
-										fontSize: p.accentB ? 176 : 150,
-										letterSpacing: p.accentB ? '-0.01em' : '-0.05em',
-										lineHeight: 1.02,
-										color: C.white,
-									}}
-								>
-									{p.accentB ? <GradientText shift={t * 40}>{p.b}</GradientText> : p.b}
-								</div>
-							)}
 						</div>
 					);
 				})}
@@ -107,7 +91,7 @@ export const Bento: React.FC = () => {
 									top: tile.y + float,
 									width: tile.w,
 									height: tile.h,
-									...cardStyle(s.colors[0]),
+									...cardStyle(),
 									borderRadius: 44,
 									transform: `translateY(${(1 - p) * (700 + i * 90)}px) rotateX(${(1 - p) * 40}deg)`,
 									opacity: clamp(p * 2),

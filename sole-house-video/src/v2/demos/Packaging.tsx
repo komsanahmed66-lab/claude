@@ -2,12 +2,13 @@ import React from 'react';
 import {C, E, F, clamp, lerp, range, sp} from '../lib';
 import {CARD} from '../services';
 import {Cursor, pressAt} from '../ui';
+import {Logo} from '../Logo';
 
 export const PACK_CLICK = 1.2;
 const BW = 340;
 const BH = 470;
 const BD = 230;
-const INK = '#2A2118';
+const INK = '#0A0A0A';
 const CX = CARD.w / 2;
 const CY = 420;
 const SEG = {x: CX - 260, y: 850, w: 520, h: 104};
@@ -21,8 +22,7 @@ const Front: React.FC<{gloss: number; sweep: number}> = ({gloss, sweep}) => (
 	<div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
 		<div style={{fontFamily: F.text, fontSize: 15, letterSpacing: '0.4em', color: INK, opacity: 0.8}}>N° 01</div>
 		<div style={{width: 60, height: 1.5, background: INK, margin: '22px 0', opacity: 0.7}} />
-		<div style={{fontFamily: F.brand, fontWeight: 500, fontSize: 80, letterSpacing: '0.08em', color: INK}}>SOLE</div>
-		<div style={{fontFamily: F.text, fontSize: 15, letterSpacing: '0.5em', color: INK, marginTop: 8}}>HOUSE BLEND</div>
+		<Logo width={236} color={INK} />
 		<div style={{width: 60, height: 1.5, background: INK, margin: '22px 0', opacity: 0.7}} />
 		<div style={{fontFamily: F.serif, fontStyle: 'italic', fontSize: 30, color: INK, opacity: 0.85}}>amber & oud</div>
 		<Sheen gloss={gloss} sweep={sweep} />
@@ -57,7 +57,7 @@ export const PackagingDemo: React.FC<{t: number; cursor?: boolean}> = ({t, curso
 	const sweep = range(t, PACK_CLICK + 0.05, PACK_CLICK + 0.95);
 	const seg = sp(t, PACK_CLICK, {damping: 15, stiffness: 240});
 	const press = pressAt(t, [PACK_CLICK]);
-	const base = 'linear-gradient(180deg, #F3EBDD, #DCCDB6)';
+	const base = 'linear-gradient(180deg, #F6F6F4, #D8D8D5)';
 
 	const face = (w: number, h: number, transform: string, normal: number, children?: React.ReactNode, bg = base) => (
 		<div
@@ -69,7 +69,7 @@ export const PackagingDemo: React.FC<{t: number; cursor?: boolean}> = ({t, curso
 				height: h,
 				transform,
 				background: bg,
-				border: '1px solid rgba(42,33,24,0.18)',
+				border: '1px solid rgba(0,0,0,0.18)',
 				backfaceVisibility: 'hidden',
 				overflow: 'hidden',
 			}}
@@ -132,7 +132,7 @@ export const PackagingDemo: React.FC<{t: number; cursor?: boolean}> = ({t, curso
 						</>,
 					)}
 					{face(BD, BH, `rotateY(-90deg) translateZ(${BW / 2}px)`, ang - 90, <Sheen gloss={gloss} sweep={sweep} />)}
-					{face(BW, BD, `rotateX(90deg) translateZ(${BH / 2}px)`, 90, <Sheen gloss={gloss} sweep={sweep} />, 'linear-gradient(180deg, #FAF4EA, #E8DCC8)')}
+					{face(BW, BD, `rotateX(90deg) translateZ(${BH / 2}px)`, 90, <Sheen gloss={gloss} sweep={sweep} />, 'linear-gradient(180deg, #FCFCFA, #E7E7E4)')}
 				</div>
 			</div>
 

@@ -2,6 +2,9 @@ import type {GlyphName} from './ui';
 
 export const CARD = {x: 70, y: 700, w: 940, h: 1060, r: 64};
 
+/** every app icon is the same graphite tile: the brand is black & white */
+const MONO: [string, string] = ['#3A3A3A', '#121212'];
+
 export type ServiceDef = {
 	app: string;
 	label: string;
@@ -17,7 +20,7 @@ export const SERVICES: ServiceDef[] = [
 	{
 		app: 'Branding',
 		label: 'Branding & Identity',
-		colors: ['#FF9F0A', '#FF375F'],
+		colors: MONO,
 		glyph: 'pen',
 		line1: 'Identity',
 		line2: 'that sticks.',
@@ -27,7 +30,7 @@ export const SERVICES: ServiceDef[] = [
 	{
 		app: 'Packaging',
 		label: 'Packaging Design',
-		colors: ['#D8C3A5', '#AC6E3D'],
+		colors: MONO,
 		glyph: 'box',
 		line1: 'Packaging',
 		line2: 'that sells.',
@@ -37,7 +40,7 @@ export const SERVICES: ServiceDef[] = [
 	{
 		app: 'Social',
 		label: 'Social Media',
-		colors: ['#BF5AF2', '#FF375F'],
+		colors: MONO,
 		glyph: 'heart',
 		line1: 'Social',
 		line2: 'that grows.',
@@ -47,7 +50,7 @@ export const SERVICES: ServiceDef[] = [
 	{
 		app: 'Websites',
 		label: 'Websites & E-commerce',
-		colors: ['#64D2FF', '#0A84FF'],
+		colors: MONO,
 		glyph: 'globe',
 		line1: 'Websites',
 		line2: 'that convert.',
@@ -57,7 +60,7 @@ export const SERVICES: ServiceDef[] = [
 	{
 		app: 'Content',
 		label: 'Content & Production',
-		colors: ['#5E5CE6', '#BF5AF2'],
+		colors: MONO,
 		glyph: 'play',
 		line1: 'Content that',
 		line2: 'stops the scroll.',
@@ -67,7 +70,7 @@ export const SERVICES: ServiceDef[] = [
 	{
 		app: 'Ads',
 		label: 'Media Buying & Ads',
-		colors: ['#30D158', '#0A84FF'],
+		colors: MONO,
 		glyph: 'chart',
 		line1: 'Ads that pay',
 		line2: 'for themselves.',

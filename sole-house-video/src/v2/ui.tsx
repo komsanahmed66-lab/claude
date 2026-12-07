@@ -22,9 +22,9 @@ export const Backdrop: React.FC<{intensity?: number; hue?: number}> = ({intensit
 	);
 	return (
 		<AbsoluteFill style={{background: C.bg, overflow: 'hidden', filter: hue ? `hue-rotate(${hue}deg)` : undefined}}>
-			{blob(260 + Math.sin(t * 0.5) * 120, 420 + Math.cos(t * 0.4) * 90, 700, 'rgba(91,108,255,0.16)')}
-			{blob(860 + Math.cos(t * 0.45) * 110, 1300 + Math.sin(t * 0.35) * 140, 760, 'rgba(255,61,119,0.10)')}
-			{blob(540 + Math.sin(t * 0.3) * 160, 1800, 600, 'rgba(255,138,61,0.08)')}
+			{blob(260 + Math.sin(t * 0.5) * 120, 420 + Math.cos(t * 0.4) * 90, 700, 'rgba(255,255,255,0.07)')}
+			{blob(860 + Math.cos(t * 0.45) * 110, 1300 + Math.sin(t * 0.35) * 140, 760, 'rgba(255,255,255,0.045)')}
+			{blob(540 + Math.sin(t * 0.3) * 160, 1800, 600, 'rgba(255,255,255,0.035)')}
 		</AbsoluteFill>
 	);
 };
@@ -86,8 +86,11 @@ export const GlowRing: React.FC<{
 	thickness?: number;
 	blur?: number;
 	rotate?: number;
-}> = ({x, y, size, opacity = 1, thickness = 0.12, blur = 50, rotate = 0}) => {
+	/** how far (in % of size) the ring fades out past its outer edge */
+	falloff?: number;
+}> = ({x, y, size, opacity = 1, thickness = 0.12, blur = 50, rotate = 0, falloff = 16}) => {
 	const inner = 50 - thickness * 100;
+	const edge = Math.min(4, thickness * 50);
 	return (
 		<div
 			style={{
@@ -99,8 +102,8 @@ export const GlowRing: React.FC<{
 				borderRadius: '50%',
 				background: AI_CONIC,
 				transform: `rotate(${rotate}deg)`,
-				WebkitMaskImage: `radial-gradient(circle, transparent ${inner}%, black ${inner + 4}%, black 50%, transparent 66%)`,
-				maskImage: `radial-gradient(circle, transparent ${inner}%, black ${inner + 4}%, black 50%, transparent 66%)`,
+				WebkitMaskImage: `radial-gradient(circle, transparent ${inner}%, black ${inner + edge}%, black 50%, transparent ${50 + falloff}%)`,
+				maskImage: `radial-gradient(circle, transparent ${inner}%, black ${inner + edge}%, black 50%, transparent ${50 + falloff}%)`,
 				filter: `blur(${blur}px)`,
 				opacity,
 			}}
@@ -121,7 +124,7 @@ export const glass = (radius = 48, strength = 1): React.CSSProperties => ({
 
 export type CursorKey = {t: number; x: number; y: number};
 
-const pointAt = (keys: CursorKey[], t: number) => {
+export const pointAt = (keys: CursorKey[], t: number) => {
 	if (t <= keys[0].t) return {x: keys[0].x, y: keys[0].y};
 	for (let i = 0; i < keys.length - 1; i++) {
 		const a = keys[i];
@@ -240,7 +243,10 @@ export type GlyphName =
 	| 'check'
 	| 'x'
 	| 'arrow'
-	| 'lock';
+	| 'lock'
+	| 'search'
+	| 'target'
+	| 'layers';
 
 const glyphPaths: Record<GlyphName, React.ReactNode> = {
 	pen: (
@@ -309,6 +315,25 @@ const glyphPaths: Record<GlyphName, React.ReactNode> = {
 			<path d="M8 11V8a4 4 0 0 1 8 0v3" />
 		</>
 	),
+	search: (
+		<>
+			<circle cx="10.5" cy="10.5" r="6.5" />
+			<path d="M15.5 15.5 21 21" />
+		</>
+	),
+	target: (
+		<>
+			<circle cx="12" cy="12" r="8.5" />
+			<circle cx="12" cy="12" r="4.5" />
+			<circle cx="12" cy="12" r="1" />
+		</>
+	),
+	layers: (
+		<>
+			<path d="M12 3 21 8l-9 5-9-5z" />
+			<path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5" />
+		</>
+	),
 };
 
 export const Glyph: React.FC<{name: GlyphName; size?: number; color?: string; stroke?: number; draw?: number}> = ({
@@ -351,7 +376,8 @@ export const AppIcon: React.FC<{size: number; colors: [string, string]; glyph: G
 			display: 'flex',
 			alignItems: 'center',
 			justifyContent: 'center',
-			boxShadow: `inset 0 2px 0 rgba(255,255,255,0.35), 0 ${size * 0.12}px ${size * 0.3}px rgba(0,0,0,0.45)`,
+			border: '1.5px solid rgba(255,255,255,0.16)',
+			boxShadow: `inset 0 2px 0 rgba(255,255,255,0.22), 0 ${size * 0.12}px ${size * 0.3}px rgba(0,0,0,0.45)`,
 			flexShrink: 0,
 		}}
 	>

@@ -1,274 +1,402 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
-import {C, E, F, clamp, range, sp, useTime} from '../lib';
-import {HOOK, NOTIF_TIMES} from '../timeline';
-import {AppIcon, Backdrop, Cursor, GlyphName, GradientText, Glyph, glass, pressAt} from '../ui';
+import {C, E, F, clamp, lerp, rand, range, sp, useTime} from '../lib';
+import {CHIP_TIMES, HOOK, word} from '../timeline';
+import {Backdrop, Cursor, GradientText, Grain, Glyph, glass, pressAt} from '../ui';
 
-type N = {app: string; msg: string; colors: [string, string]; glyph: GlyphName; when: string};
+// ---------- headline phrases, word-synced to the voice ----------
 
-const NOTIFS: N[] = [
-	{app: 'Designer', msg: 'logo_final_v7_REAL_final.ai', colors: ['#FF9F0A', '#FF375F'], glyph: 'pen', when: 'now'},
-	{app: 'Video Editor', msg: 'Need 3 more days for the edit…', colors: ['#5E5CE6', '#BF5AF2'], glyph: 'play', when: 'now'},
-	{app: 'Ads Manager', msg: "Budget's gone. Results? Unclear.", colors: ['#30D158', '#0A84FF'], glyph: 'chart', when: '1m'},
-	{app: 'Print Shop', msg: 'Your packaging files are the wrong size', colors: ['#FFD60A', '#FF9F0A'], glyph: 'box', when: '2m'},
-	{app: 'Web Developer', msg: 'The site is down again', colors: ['#64D2FF', '#0A84FF'], glyph: 'globe', when: '2m'},
-	{app: 'Copywriter', msg: 'Who approved this caption??', colors: ['#FF375F', '#BF5AF2'], glyph: 'text', when: '3m'},
-	{app: 'Photographer', msg: 'Invoice #0042 is overdue', colors: ['#AC8E68', '#FF9F0A'], glyph: 'camera', when: '4m'},
-	{app: 'Designer', msg: 'Can we jump on another call?', colors: ['#FF9F0A', '#FF375F'], glyph: 'pen', when: '5m'},
-	{app: 'Social Manager', msg: 'Posting tomorrow. Maybe.', colors: ['#BF5AF2', '#FF375F'], glyph: 'heart', when: '5m'},
-	{app: 'Video Editor', msg: 'Wait, which version did you mean?', colors: ['#5E5CE6', '#BF5AF2'], glyph: 'play', when: '6m'},
-	{app: 'Ads Manager', msg: "The pixel isn't tracking", colors: ['#30D158', '#0A84FF'], glyph: 'chart', when: '7m'},
-	{app: 'Web Developer', msg: 'New quote for revisions attached', colors: ['#64D2FF', '#0A84FF'], glyph: 'globe', when: '8m'},
+type Line = {words: [string, number][]; serif?: boolean};
+type Phrase = {clip: number; lines: Line[]};
+
+const PHRASES: Phrase[] = [
+	{
+		clip: 1,
+		lines: [
+			{words: [['Thinking', 0], ['of', 1]]},
+			{words: [['starting', 2], ['a', 3]]},
+			{words: [['business?', 4]], serif: true},
+		],
+	},
+	{
+		clip: 2,
+		lines: [
+			{words: [['Want', 0], ['it', 1], ['positioned', 2]]},
+			{words: [['as', 3], ['a', 4]]},
+			{words: [['global', 5], ['brand?', 6]], serif: true},
+		],
+	},
+	{
+		clip: 3,
+		lines: [
+			{words: [["But", 0], ["don't", 1], ['know', 2]]},
+			{words: [['where', 3], ['to', 4]]},
+			{words: [['start?', 5]], serif: true},
+		],
+	},
 ];
 
-const CARD_H = 170;
-const STEP = CARD_H + 22;
+const Headline: React.FC<{t: number}> = ({t}) => (
+	<>
+		{PHRASES.map((ph, pi) => {
+			const first = word(ph.clip, 0) - 0.08;
+			const next = pi < PHRASES.length - 1 ? word(PHRASES[pi + 1].clip, 0) - 0.12 : HOOK.collapse + 0.05;
+			const out = E.inExpo(range(t, next - 0.16, next + 0.04));
+			if (t < first || out >= 1) return null;
+			return (
+				<div
+					key={pi}
+					style={{
+						position: 'absolute',
+						left: 0,
+						right: 0,
+						top: 250,
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'center',
+						opacity: 1 - out,
+						transform: `translateY(${-out * 90}px)`,
+						filter: out > 0 ? `blur(${out * 18}px)` : undefined,
+					}}
+				>
+					{ph.lines.map((ln, li) => (
+						<div
+							key={li}
+							style={{
+								display: 'flex',
+								gap: ln.serif ? 34 : 26,
+								fontFamily: ln.serif ? F.serif : F.display,
+								fontStyle: ln.serif ? 'italic' : 'normal',
+								fontWeight: ln.serif ? 400 : 750,
+								fontSize: ln.serif ? 176 : 100,
+								lineHeight: ln.serif ? '190px' : '114px',
+								letterSpacing: ln.serif ? '-0.01em' : '-0.045em',
+								color: C.white,
+							}}
+						>
+							{ln.words.map(([w, wi]) => {
+								const p = E.outExpo(range(t, word(ph.clip, wi) - 0.06, word(ph.clip, wi) + 0.44));
+								return (
+									<span
+										key={wi}
+										style={{
+											display: 'inline-block',
+											opacity: clamp(p * 1.6),
+											transform: `translateY(${(1 - p) * 60}px) scale(${1 + (1 - p) * (ln.serif ? 0.35 : 0.14)})`,
+											filter: `blur(${(1 - p) * 20}px)`,
+										}}
+									>
+										{ln.serif ? <GradientText shift={t * 30 + wi * 10}>{w}</GradientText> : w}
+									</span>
+								);
+							})}
+						</div>
+					))}
+				</div>
+			);
+		})}
+	</>
+);
 
-const Notification: React.FC<{n: N; t: number; i: number}> = ({n, t, i}) => {
-	const enter = sp(t, NOTIF_TIMES[i], {damping: 15, stiffness: 190});
-	// pushed down by every notification that arrives after this one
-	let push = 0;
-	for (let j = i + 1; j < NOTIF_TIMES.length; j++) push += sp(t, NOTIF_TIMES[j], {damping: 18, stiffness: 200});
-	const y = 40 + push * STEP + (1 - enter) * -140;
+// ---------- search bar ----------
+
+const BAR = {x: 90, y: 900, w: 900, h: 128};
+const Q1 = 'how to start a business';
+const Q2 = 'how to build a global brand';
+
+const typed = (text: string, t: number, [a, b]: [number, number]) => text.slice(0, Math.round(text.length * range(t, a, b)));
+
+const SearchBar: React.FC<{t: number}> = ({t}) => {
+	const inP = sp(t, HOOK.barIn, {damping: 16, stiffness: 140});
+	const selected = t >= HOOK.selectAll && t < HOOK.selectAll + 0.16;
+	let text = '';
+	if (t < HOOK.selectAll + 0.16) text = typed(Q1, t, HOOK.type1);
+	else text = typed(Q2, t, HOOK.type2);
+	const typing = (t > HOOK.type1[0] && t < HOOK.type1[1]) || (t > HOOK.type2[0] && t < HOOK.type2[1]);
+	const caret = typing || Math.floor(t * 2.4) % 2 === 0;
+	const press = pressAt(t, [HOOK.enter]);
+	const glow = range(t, HOOK.enter, HOOK.enter + 0.1) * (1 - range(t, HOOK.enter + 0.1, HOOK.enter + 0.6));
 	return (
 		<div
 			style={{
 				position: 'absolute',
-				left: 50,
-				top: y,
-				width: 980,
-				height: CARD_H,
-				...glass(50),
-				background: 'linear-gradient(180deg, rgba(58,58,64,0.92), rgba(36,36,40,0.92))',
+				left: BAR.x,
+				top: BAR.y,
+				width: BAR.w,
+				height: BAR.h,
+				...glass(BAR.h / 2, 1.2),
+				boxShadow: `inset 0 1.5px 0 rgba(255,255,255,0.25), 0 40px 90px rgba(0,0,0,0.6), 0 0 ${80 * glow}px rgba(255,255,255,${0.5 * glow})`,
 				display: 'flex',
 				alignItems: 'center',
-				padding: '0 34px',
-				gap: 28,
-				opacity: clamp(enter * 1.5),
-				transform: `scale(${0.86 + enter * 0.14})`,
-				transformOrigin: 'center top',
+				padding: '0 44px',
+				gap: 26,
+				boxSizing: 'border-box',
+				opacity: clamp(inP * 1.5),
+				transform: `scale(${(0.85 + inP * 0.15) * (1 - press * 0.03)})`,
 			}}
 		>
-			<AppIcon size={100} colors={n.colors} glyph={n.glyph} />
-			<div style={{flex: 1, minWidth: 0}}>
-				<div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline'}}>
-					<span style={{fontFamily: F.text, fontWeight: 650, fontSize: 36, color: C.white}}>{n.app}</span>
-					<span style={{fontFamily: F.text, fontSize: 28, color: C.grey}}>{n.when}</span>
-				</div>
-				<div
-					style={{
-						fontFamily: F.text,
-						fontSize: 34,
-						color: 'rgba(245,245,247,0.82)',
-						marginTop: 6,
-						whiteSpace: 'nowrap',
-						overflow: 'hidden',
-						textOverflow: 'ellipsis',
-					}}
-				>
-					{n.msg}
-				</div>
+			<Glyph name="search" size={50} color={C.grey} stroke={2.2} />
+			<div style={{position: 'relative', display: 'flex', alignItems: 'center', fontFamily: F.text, fontWeight: 500, fontSize: 46, letterSpacing: '-0.01em', whiteSpace: 'nowrap'}}>
+				{text.length === 0 && t < HOOK.type1[0] ? (
+					<span style={{color: 'rgba(245,245,245,0.35)'}}>Search</span>
+				) : (
+					<span
+						style={{
+							color: selected ? '#0A0A0A' : C.white,
+							background: selected ? 'rgba(255,255,255,0.92)' : 'transparent',
+							borderRadius: 6,
+							padding: selected ? '0 4px' : 0,
+						}}
+					>
+						{text}
+					</span>
+				)}
+				{caret && <div style={{width: 3.5, height: 54, background: C.white, marginLeft: 4, borderRadius: 2}} />}
+			</div>
+			<div
+				style={{
+					marginLeft: 'auto',
+					padding: '10px 18px',
+					borderRadius: 16,
+					border: '1.5px solid rgba(255,255,255,0.22)',
+					fontFamily: F.text,
+					fontWeight: 600,
+					fontSize: 26,
+					color: press > 0 ? '#0A0A0A' : C.grey,
+					background: press > 0 ? `rgba(255,255,255,${press})` : 'transparent',
+				}}
+			>
+				↵
 			</div>
 		</div>
 	);
 };
 
-const PHRASES = [
-	{num: '5', word: 'freelancers.'},
-	{num: '5', word: 'group chats.'},
-	{num: '0', word: 'progress.'},
+// ---------- wireframe globe ----------
+
+const Globe: React.FC<{t: number; cx: number; cy: number; r: number; opacity: number}> = ({t, cx, cy, r, opacity}) => {
+	const rot = t * 0.55;
+	const tilt = 0.22;
+	const lats = [-60, -30, 0, 30, 60];
+	const meridians = Array.from({length: 8}, (_, i) => (i / 8) * Math.PI);
+	const cities = Array.from({length: 26}, (_, i) => ({lat: (rand(i + 40) - 0.5) * 2.4, lon: rand(i + 80) * Math.PI * 2}));
+	return (
+		<svg width={1080} height={1920} style={{position: 'absolute', inset: 0, opacity}}>
+			<defs>
+				<radialGradient id="globe-fill" cx="0.4" cy="0.35" r="0.75">
+					<stop offset="0" stopColor="#fff" stopOpacity={0.1} />
+					<stop offset="1" stopColor="#fff" stopOpacity={0} />
+				</radialGradient>
+			</defs>
+			<circle cx={cx} cy={cy} r={r} fill="url(#globe-fill)" stroke="rgba(255,255,255,0.5)" strokeWidth={2} />
+			{lats.map((la) => {
+				const phi = (la * Math.PI) / 180;
+				return (
+					<ellipse
+						key={la}
+						cx={cx}
+						cy={cy - r * Math.sin(phi) * Math.cos(tilt)}
+						rx={r * Math.cos(phi)}
+						ry={r * Math.cos(phi) * tilt}
+						fill="none"
+						stroke="rgba(255,255,255,0.22)"
+						strokeWidth={1.5}
+					/>
+				);
+			})}
+			{meridians.map((m, i) => {
+				const a = m + rot;
+				return (
+					<ellipse
+						key={i}
+						cx={cx}
+						cy={cy}
+						rx={Math.abs(Math.sin(a)) * r}
+						ry={r}
+						fill="none"
+						stroke="rgba(255,255,255,0.2)"
+						strokeWidth={1.5}
+					/>
+				);
+			})}
+			{cities.map((c, i) => {
+				const a = c.lon + rot;
+				const z = Math.cos(c.lat) * Math.cos(a);
+				if (z < 0) return null;
+				const x = cx + r * Math.cos(c.lat) * Math.sin(a);
+				const y = cy - r * Math.sin(c.lat) * Math.cos(tilt) + r * Math.cos(c.lat) * Math.cos(a) * Math.sin(tilt) * 0.3;
+				const tw = 0.5 + 0.5 * Math.sin(t * 4 + i);
+				return <circle key={i} cx={x} cy={y} r={3 + tw * 2.5} fill="#fff" opacity={0.35 + z * 0.65} />;
+			})}
+		</svg>
+	);
+};
+
+// ---------- the question storm ----------
+
+const QUESTIONS = [
+	'Logo?',
+	'Brand name?',
+	'Positioning?',
+	'Website?',
+	'Packaging?',
+	'Pricing?',
+	'Audience?',
+	'Instagram?',
+	'Photographer?',
+	'Story?',
+	'Ads?',
+	'Fonts?',
+	'Colours?',
+	'Launch plan?',
+	'Competitors?',
+	'Where do I start?',
 ];
 
-const BigNumber: React.FC<{t: number}> = ({t}) => {
-	const p0 = E.outExpo(range(t, HOOK.phrases[0], HOOK.phrases[0] + 0.45));
-	const bump = sp(t, HOOK.phrases[1], {damping: 9, stiffness: 260});
-	const roll = E.inOutExpo(range(t, HOOK.phrases[2] - 0.05, HOOK.phrases[2] + 0.35));
-	const scale = 1.7 - 0.7 * p0 + Math.sin(bump * Math.PI) * 0.08 + Math.sin(roll * Math.PI) * 0.1;
-	const SIZE = 400;
-	return (
-		<div
-			style={{
-				height: SIZE,
-				overflow: 'hidden',
-				opacity: clamp(p0 * 2),
-				filter: `blur(${(1 - p0) * 30}px)`,
-				transform: `scale(${scale})`,
-			}}
-		>
-			<div style={{transform: `translateY(${-roll * SIZE}px)`}}>
-				<div style={{height: SIZE, lineHeight: `${SIZE}px`, color: C.white}}>5</div>
-				<div style={{height: SIZE, lineHeight: `${SIZE}px`}}>
-					<GradientText shift={t * 40}>0</GradientText>
-				</div>
-			</div>
-		</div>
-	);
-};
+const CHIP_POS = [
+	{x: 250, y: 1120},
+	{x: 800, y: 1110},
+	{x: 540, y: 1250},
+	{x: 200, y: 1330},
+	{x: 860, y: 1300},
+	{x: 420, y: 1440},
+	{x: 760, y: 1470},
+	{x: 230, y: 1560},
+	{x: 600, y: 1620},
+	{x: 900, y: 1640},
+	{x: 330, y: 1730},
+	{x: 720, y: 1790},
+	{x: 140, y: 1440},
+	{x: 960, y: 1460},
+	{x: 480, y: 1080},
+	{x: 540, y: 1520},
+];
 
-const Words: React.FC<{t: number}> = ({t}) => (
-	<div style={{position: 'relative', height: 140, width: 1080}}>
-		{PHRASES.map((ph, i) => {
-			const start = HOOK.phrases[i];
-			const end = HOOK.phrases[i + 1] ?? 99;
-			const pin = E.outExpo(range(t, start, start + 0.4));
-			const pout = E.inExpo(range(t, end - 0.12, end + 0.08));
-			if (pin <= 0 || pout >= 1) return null;
+const Chips: React.FC<{t: number}> = ({t}) => (
+	<>
+		{QUESTIONS.map((q, i) => {
+			const at = CHIP_TIMES[i];
+			if (t < at) return null;
+			const p = sp(t, at, {damping: 11, stiffness: 210});
+			const pos = CHIP_POS[i];
+			const ox = 540;
+			const oy = BAR.y + BAR.h / 2;
+			const jitter = range(t, HOOK.chips, HOOK.collapse) * 6;
+			const x = lerp(ox, pos.x, p) + Math.sin(t * 9 + i * 2) * jitter;
+			const y = lerp(oy, pos.y, p) + Math.cos(t * 8 + i) * jitter + Math.sin(t * 1.3 + i) * 10;
+			const rot = (rand(i + 3) - 0.5) * 14;
+			const big = i === QUESTIONS.length - 1;
 			return (
 				<div
-					key={i}
+					key={q}
 					style={{
 						position: 'absolute',
-						inset: 0,
-						textAlign: 'center',
-						opacity: clamp(pin * 2) * (1 - pout),
-						transform: `translateY(${(1 - pin) * 90 - pout * 90}px) scale(${1 + (1 - pin) * 0.25})`,
-						filter: `blur(${(1 - pin) * 20 + pout * 20}px)`,
+						left: x,
+						top: y,
+						transform: `translate(-50%, -50%) rotate(${rot * p}deg) scale(${0.3 + p * 0.7})`,
+						opacity: clamp(p * 2),
+						padding: big ? '24px 40px' : '18px 32px',
+						...glass(40, big ? 1.6 : 1.1),
+						background: big ? 'rgba(245,245,245,0.95)' : glass(40, 1.1).background,
+						fontFamily: F.text,
+						fontWeight: 600,
+						fontSize: big ? 44 : 36,
+						color: big ? '#0A0A0A' : C.white,
+						whiteSpace: 'nowrap',
 					}}
 				>
-					{ph.word}
+					{q}
 				</div>
 			);
 		})}
-	</div>
+	</>
 );
+
+// ---------- scene ----------
 
 export const Hook: React.FC = () => {
 	const t = useTime();
-	const shake = range(t, 1.6, 3.2) * (1 - range(t, HOOK.click - 0.3, HOOK.click));
-	const sx = Math.sin(t * 61) * 9 * shake;
-	const sy = Math.cos(t * 47) * 7 * shake;
-	const sr = Math.sin(t * 37) * 0.6 * shake;
+	const col = E.inExpo(range(t, HOOK.collapse, HOOK.collapse + 0.32));
+	const shakeAmp = 16 * range(t, HOOK.chips, HOOK.collapse) * (1 - col);
+	const sx = Math.sin(t * 61) * shakeAmp + Math.sin(t * 37) * shakeAmp * 0.5;
+	const sy = Math.cos(t * 53) * shakeAmp * 0.7;
+	const push = 1 + range(t, 0, HOOK.collapse) * 0.06;
+	const globeIn = E.outCubic(range(t, word(2, 5) - 0.25, word(2, 5) + 0.5));
 
-	// collapse everything into the Clear All button
-	const col = E.inExpo(range(t, HOOK.click + 0.02, HOOK.click + 0.42));
-	const textOut = E.inCubic(range(t, HOOK.click, HOOK.click + 0.3));
-
-	const pill = sp(t, HOOK.pillIn, {damping: 12, stiffness: 200});
-	const pillPress = pressAt(t, [HOOK.click]);
-	const pillGone = E.inExpo(range(t, HOOK.click + 0.3, HOOK.click + 0.55));
-	const PX = 540;
-	const PY = 1185;
-
-	// slow camera drift, pulling back as the chaos builds
-	const zoom = 1.02 - range(t, 0, 3.4) * 0.14;
+	const btn = sp(t, HOOK.button, {damping: 12, stiffness: 170});
+	const hover = E.outCubic(range(t, HOOK.hover, HOOK.hover + 0.25));
+	const press = pressAt(t, [HOOK.click]);
+	const blow = E.inCubic(range(t, HOOK.click + 0.02, 8.4));
 
 	return (
 		<AbsoluteFill>
 			<Backdrop intensity={0.8} />
 			<AbsoluteFill
 				style={{
-					transform: `translate(${sx}px, ${sy}px) rotate(${sr}deg) scale(${1 - col})`,
-					transformOrigin: `${PX}px ${PY}px`,
+					transform: `translate(${sx}px, ${sy}px) scale(${push * (1 - col)})`,
+					transformOrigin: '540px 1080px',
+					filter: col > 0.01 ? `blur(${col * 24}px)` : undefined,
 					opacity: 1 - col * 0.6,
-					filter: `blur(${col * 14}px)`,
 				}}
 			>
+				<Globe t={t} cx={540} cy={1450} r={300} opacity={globeIn * 0.9} />
+				<Headline t={t} />
+				<SearchBar t={t} />
+				<Chips t={t} />
+			</AbsoluteFill>
+
+			{/* Start here */}
+			{t >= HOOK.button && (
 				<div
 					style={{
 						position: 'absolute',
-						inset: 0,
-						perspective: 1800,
-						WebkitMaskImage: 'linear-gradient(180deg, black 0%, black 52%, transparent 66%)',
-						maskImage: 'linear-gradient(180deg, black 0%, black 52%, transparent 66%)',
+						left: 540 - 310,
+						top: 1080 - 80,
+						width: 620,
+						height: 160,
+						transform: `scale(${btn * (1 + hover * 0.04) * (1 - press * 0.06) * (1 + blow * 0.5)})`,
+						opacity: clamp(btn * 2),
 					}}
 				>
+					<div style={{position: 'absolute', inset: -40, borderRadius: 120, background: 'rgba(255,255,255,0.5)', filter: 'blur(50px)', opacity: 0.25 + hover * 0.35 + blow}} />
 					<div
 						style={{
 							position: 'absolute',
 							inset: 0,
-							transform: `translateY(40px) rotateX(14deg) rotateZ(-3deg) scale(${zoom})`,
-							transformOrigin: '50% 0%',
+							borderRadius: 80,
+							background: '#F5F5F5',
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+							gap: 22,
+							fontFamily: F.display,
+							fontWeight: 700,
+							fontSize: 60,
+							letterSpacing: '-0.02em',
+							color: '#0A0A0A',
+							boxShadow: '0 30px 80px rgba(0,0,0,0.6)',
 						}}
 					>
-						{NOTIFS.map((n, i) => (t >= NOTIF_TIMES[i] - 0.01 ? <Notification key={i} n={n} t={t} i={i} /> : null))}
+						Start here
+						<div style={{transform: `translateX(${hover * 10}px)`}}>
+							<Glyph name="arrow" size={58} color="#0A0A0A" stroke={2.6} />
+						</div>
 					</div>
 				</div>
-			</AbsoluteFill>
-
-			{/* big kinetic type */}
-			<div
-				style={{
-					position: 'absolute',
-					left: 0,
-					right: 0,
-					top: 1260,
-					display: 'flex',
-					flexDirection: 'column',
-					alignItems: 'center',
-					fontFamily: F.display,
-					fontWeight: 800,
-					letterSpacing: '-0.05em',
-					color: C.white,
-					opacity: 1 - textOut,
-					transform: `scale(${1 - textOut * 0.15})`,
-					filter: `blur(${textOut * 16}px)`,
-				}}
-			>
-				<div style={{fontSize: 400, lineHeight: 1, marginTop: -40}}>
-					<BigNumber t={t} />
-				</div>
-				<div style={{fontSize: 118, lineHeight: '140px', marginTop: -30}}>
-					<Words t={t} />
-				</div>
-			</div>
-
-			{/* Clear All */}
-			{t > HOOK.pillIn && (
-				<div
-					style={{
-						position: 'absolute',
-						left: PX - 190,
-						top: PY - 56,
-						width: 380,
-						height: 112,
-						...glass(56, 1.4),
-						background: 'linear-gradient(180deg, rgba(80,80,88,0.95), rgba(52,52,58,0.95))',
-						display: 'flex',
-						alignItems: 'center',
-						justifyContent: 'center',
-						gap: 16,
-						fontFamily: F.text,
-						fontWeight: 600,
-						fontSize: 40,
-						color: C.white,
-						transform: `scale(${(0.5 + pill * 0.5) * (1 - pillPress * 0.08) * (1 - pillGone)})`,
-						opacity: clamp(pill * 2) * (1 - pillGone),
-					}}
-				>
-					<Glyph name="x" size={34} stroke={2.6} />
-					Clear All
-				</div>
 			)}
-
-			{/* the whole mess collapses into one point of light */}
-			{t > HOOK.click + 0.3 && (
-				<div
-					style={{
-						position: 'absolute',
-						left: 540 - 9,
-						top: 960 - 9,
-						width: 18,
-						height: 18,
-						borderRadius: '50%',
-						background: '#fff',
-						boxShadow: '0 0 40px 12px rgba(255,255,255,0.6)',
-						transform: `translate(${(1 - E.outCubic(range(t, HOOK.click + 0.3, 4.75))) * (PX - 540)}px, ${
-							(1 - E.outCubic(range(t, HOOK.click + 0.3, 4.75))) * (PY - 960)
-						}px) scale(${range(t, HOOK.click + 0.3, HOOK.click + 0.45)})`,
-					}}
-				/>
-			)}
-
 			<Cursor
 				t={t}
 				keys={[
-					{t: HOOK.cursorIn, x: 1000, y: 1960},
-					{t: HOOK.click - 0.08, x: PX + 30, y: PY + 8},
-					{t: HOOK.click + 0.5, x: PX + 120, y: PY + 160},
+					{t: HOOK.cursorIn, x: 980, y: 1960},
+					{t: HOOK.hover, x: 640, y: 1110},
+					{t: HOOK.click - 0.08, x: 612, y: 1104},
+					{t: 8.6, x: 612, y: 1104},
 				]}
 				clicks={[HOOK.click]}
-				show={[HOOK.cursorIn, HOOK.click + 0.55]}
+				show={[HOOK.cursorIn, 8.45]}
 			/>
+			<AbsoluteFill style={{background: '#fff', opacity: blow}} />
+			<Grain />
 		</AbsoluteFill>
 	);
 };

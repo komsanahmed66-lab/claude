@@ -39,7 +39,7 @@ export const ContentDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor 
 					height: 500,
 					borderRadius: 30,
 					overflow: 'hidden',
-					background: 'linear-gradient(180deg, #1B2A4A 0%, #6B3F5E 45%, #E0814A 75%, #F4B860 100%)',
+					background: 'linear-gradient(180deg, #2B2B2B 0%, #4D4D4D 45%, #999999 75%, #C2C2C2 100%)',
 				}}
 			>
 				<div
@@ -50,11 +50,11 @@ export const ContentDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor 
 						width: 180,
 						height: 180,
 						borderRadius: '50%',
-						background: 'radial-gradient(circle, #FFE7B0 0%, #FFB45E 60%, transparent 72%)',
+						background: 'radial-gradient(circle, #E9E9E9 0%, #C3C3C3 60%, transparent 72%)',
 					}}
 				/>
 				<svg width={CARD.w - 100} height={500} style={{position: 'absolute', inset: 0}}>
-					<path d="M0 380 L120 300 L230 350 L360 270 L480 340 L600 290 L720 350 L840 310 L840 500 L0 500 Z" fill="#160F1C" />
+					<path d="M0 380 L120 300 L230 350 L360 270 L480 340 L600 290 L720 350 L840 310 L840 500 L0 500 Z" fill="#121212" />
 					<path d="M0 430 L160 380 L320 420 L470 370 L640 430 L840 390 L840 500 L0 500 Z" fill="#0B080E" />
 				</svg>
 				{[1, 2].map((k) => (
@@ -64,7 +64,7 @@ export const ContentDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor 
 					</React.Fragment>
 				))}
 				<div style={{position: 'absolute', left: 30, top: 26, display: 'flex', alignItems: 'center', gap: 12, fontFamily: F.text, fontWeight: 700, fontSize: 28, color: '#fff'}}>
-					<div style={{width: 22, height: 22, borderRadius: '50%', background: '#FF3B30', opacity: rec ? 1 : 0.25}} />
+					<div style={{width: 22, height: 22, borderRadius: '50%', background: '#868686', opacity: rec ? 1 : 0.25}} />
 					REC
 				</div>
 				<div style={{position: 'absolute', right: 30, top: 26, fontFamily: 'monospace', fontSize: 28, color: '#fff'}}>
@@ -93,9 +93,9 @@ export const ContentDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor 
 				</React.Fragment>
 			))}
 			{[
-				{x: TL_X, w: 230, c: ['#5E5CE6', '#BF5AF2']},
-				{x: TL_X + 236, w: 220, c: ['#FF9F0A', '#FF375F']},
-				{x: TL_X + 462, w: TL_W - 462, c: ['#30D158', '#0A84FF']},
+				{x: TL_X, w: 230, c: ['#6E6E6E', '#888888']},
+				{x: TL_X + 236, w: 220, c: ['#B4B4B4', '#878787']},
+				{x: TL_X + 462, w: TL_W - 462, c: ['#B6B6B6', '#858585']},
 			].map((clip, i) => (
 				<div
 					key={i}
@@ -117,14 +117,14 @@ export const ContentDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor 
 				return (
 					<div
 						key={i}
-						style={{position: 'absolute', left: TL_X + 8 + i * ((TL_W - 16) / 64), top: TRACK_Y[2] + TRACK_H[2] / 2 - h / 2, width: 5, height: h, borderRadius: 3, background: 'rgba(100,210,255,0.75)'}}
+						style={{position: 'absolute', left: TL_X + 8 + i * ((TL_W - 16) / 64), top: TRACK_Y[2] + TRACK_H[2] / 2 - h / 2, width: 5, height: h, borderRadius: 3, background: 'rgba(197,197,197,0.75)'}}
 					/>
 				);
 			})}
 
 			{/* snap guide */}
 			{snap > 0 && snap < 1 && (
-				<div style={{position: 'absolute', left: DRAG.to - 2, top: 590, width: 4, height: 300, background: '#FFD60A', opacity: 1 - snap, boxShadow: '0 0 20px #FFD60A'}} />
+				<div style={{position: 'absolute', left: DRAG.to - 2, top: 590, width: 4, height: 300, background: '#D9D9D9', opacity: 1 - snap, boxShadow: '0 0 20px #D9D9D9'}} />
 			)}
 
 			{/* draggable title clip */}
@@ -136,7 +136,7 @@ export const ContentDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor 
 					width: DRAG.w,
 					height: TRACK_H[0],
 					borderRadius: 14,
-					background: 'linear-gradient(90deg, #F5F5F7, #D8C3A5)',
+					background: 'linear-gradient(90deg, #F5F5F7, #C6C6C6)',
 					display: 'flex',
 					alignItems: 'center',
 					paddingLeft: 18,
@@ -170,7 +170,7 @@ export const ContentDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor 
 					transform: `scale(${(1 - press * 0.06) * (1 + exported * 0.0)})`,
 				}}
 			>
-				<div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: `${exp * 100}%`, background: 'linear-gradient(90deg, #5E5CE6, #BF5AF2, #FF375F)'}} />
+				<div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: `${exp * 100}%`, background: 'linear-gradient(90deg, #6E6E6E, #888888, #878787)'}} />
 				<div
 					style={{
 						position: 'absolute',

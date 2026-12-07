@@ -47,7 +47,7 @@ export const AdsDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor = tr
 					height: TOG.h,
 					borderRadius: TOG.h / 2,
 					background: on > 0.5 ? C.green : '#3A3A3C',
-					boxShadow: on > 0.5 ? `0 0 ${50 * on}px rgba(48,209,88,0.6)` : 'none',
+					boxShadow: on > 0.5 ? `0 0 ${50 * on}px rgba(255,255,255,0.45)` : 'none',
 					transform: `scale(${1 - press * 0.06})`,
 				}}
 			>
@@ -59,7 +59,7 @@ export const AdsDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor = tr
 						width: TOG.h - 12 + press * 14,
 						height: TOG.h - 12,
 						borderRadius: (TOG.h - 12) / 2,
-						background: '#fff',
+						background: on > 0.5 ? '#0A0A0A' : '#fff',
 						boxShadow: '0 4px 12px rgba(0,0,0,0.35)',
 					}}
 				/>
@@ -123,8 +123,8 @@ export const AdsDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor = tr
 							))}
 						</linearGradient>
 						<linearGradient id="ads-area" x1="0" x2="0" y1="0" y2="1">
-							<stop offset="0" stopColor="#B44CFF" stopOpacity={0.35} />
-							<stop offset="1" stopColor="#B44CFF" stopOpacity={0} />
+							<stop offset="0" stopColor="#FFFFFF" stopOpacity={0.22} />
+							<stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
 						</linearGradient>
 					</defs>
 					{area && <path d={area} fill="url(#ads-area)" />}

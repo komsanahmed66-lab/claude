@@ -2,50 +2,54 @@ import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {AI_CONIC, AI_GRADIENT, C, E, F, clamp, range, sp, useTime} from '../lib';
 import {CTA} from '../timeline';
-import {Backdrop, Cursor, GlowRing, GradientText, Grain, Glyph, pressAt} from '../ui';
-import {Wordmark} from './Reveal';
+import {LOGO_ASPECT, Logo} from '../Logo';
+import {Backdrop, Cursor, Grain, Glyph, pressAt} from '../ui';
 
 const BTN = {w: 720, h: 156, y: 1150};
 const BX = 540 - BTN.w / 2;
+const LOGO_W = 620;
+const LOGO_TOP = 520;
 
 export const Cta: React.FC = () => {
 	const t = useTime();
 	const ring = sp(t, 0, {damping: 13, stiffness: 80});
-	const tag = E.outExpo(range(t, 0.6, 1.2));
+	const url = E.outExpo(range(t, CTA.url, CTA.url + 0.55));
 	const btn = sp(t, CTA.button, {damping: 12, stiffness: 180});
 	const hover = E.outCubic(range(t, CTA.hover, CTA.hover + 0.3));
 	const press = pressAt(t, [CTA.click]);
 	const done = E.outCubic(range(t, CTA.click + 0.12, CTA.click + 0.4));
 	const burst = range(t, CTA.click, CTA.click + 0.7);
 	const contact = E.outExpo(range(t, CTA.click + 0.35, CTA.click + 0.9));
+	const fade = range(t, CTA.end - 0.35, CTA.end);
 
 	return (
 		<AbsoluteFill>
 			<Backdrop intensity={1} />
-			<GlowRing x={540} y={880} size={1180 * ring} opacity={0.6} rotate={t * 50} blur={70} thickness={0.13} />
-			<div style={{position: 'absolute', left: 0, right: 0, top: 770, display: 'flex', justifyContent: 'center'}}>
-				<Wordmark t={t} start={0.05} sweepAt={0.9} />
+			<div style={{position: 'absolute', left: 540 - 560, top: LOGO_TOP + (LOGO_W * LOGO_ASPECT) / 2 - 560, width: 1120, height: 1120, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.11), rgba(255,255,255,0.03) 45%, transparent 68%)', opacity: ring, transform: `scale(${0.85 + ring * 0.15})`}} />
+			<div style={{position: 'absolute', left: 540 - LOGO_W / 2, top: LOGO_TOP}}>
+				<Logo width={LOGO_W} t={t} start={CTA.logo} stagger={0.06} dotAt={CTA.dot} sweepAt={CTA.sweep} />
 			</div>
 			<div
 				style={{
 					position: 'absolute',
 					left: 0,
 					right: 0,
-					top: 940,
+					top: 930,
 					textAlign: 'center',
-					fontFamily: F.serif,
-					fontStyle: 'italic',
-					fontSize: 76,
-					color: 'rgba(245,245,247,0.9)',
-					opacity: tag,
-					transform: `translateY(${(1 - tag) * 30}px)`,
-					filter: `blur(${(1 - tag) * 12}px)`,
+					fontFamily: F.display,
+					fontWeight: 600,
+					fontSize: 66,
+					letterSpacing: '-0.01em',
+					color: C.white,
+					opacity: url,
+					transform: `translateY(${(1 - url) * 30}px)`,
+					filter: `blur(${(1 - url) * 12}px)`,
 				}}
 			>
-				Your brand, under <GradientText shift={t * 40}>one roof.</GradientText>
+				solehouse.co
 			</div>
 
-			{/* button with animated gradient border */}
+			{/* button with animated silver border */}
 			<div
 				style={{
 					position: 'absolute',
@@ -66,7 +70,7 @@ export const Cta: React.FC = () => {
 						backgroundSize: '200% 100%',
 						backgroundPosition: `${(t * 60) % 200}% 0`,
 						filter: 'blur(40px)',
-						opacity: 0.3 + hover * 0.45 + burst * (1 - burst) * 1.5,
+						opacity: 0.22 + hover * 0.4 + burst * (1 - burst) * 1.5,
 					}}
 				/>
 				<div style={{position: 'absolute', inset: 0, borderRadius: BTN.h / 2, overflow: 'hidden'}}>
@@ -88,7 +92,7 @@ export const Cta: React.FC = () => {
 							position: 'absolute',
 							inset: 4,
 							borderRadius: BTN.h / 2 - 4,
-							background: done > 0 ? `rgba(245,245,247,${done})` : 'linear-gradient(180deg, #1C1C20, #0E0E10)',
+							background: done > 0 ? `rgba(245,245,245,${done})` : 'linear-gradient(180deg, #1B1B1B, #0D0D0D)',
 						}}
 					/>
 				</div>
@@ -144,17 +148,17 @@ export const Cta: React.FC = () => {
 					position: 'absolute',
 					left: 0,
 					right: 0,
-					top: 1380,
+					top: 1390,
 					display: 'flex',
 					flexDirection: 'column',
 					alignItems: 'center',
-					gap: 18,
+					gap: 16,
 					opacity: contact,
 					transform: `translateY(${(1 - contact) * 40}px)`,
 				}}
 			>
-				<div style={{fontFamily: F.display, fontWeight: 700, fontSize: 56, letterSpacing: '-0.02em', color: C.white}}>@solehouseagency</div>
-				<div style={{fontFamily: F.text, fontSize: 34, color: C.grey}}>solehouseagency@gmail.com</div>
+				<div style={{fontFamily: F.text, fontWeight: 600, fontSize: 26, letterSpacing: '0.36em', color: C.grey}}>GET IN TOUCH</div>
+				<div style={{fontFamily: F.display, fontWeight: 700, fontSize: 64, letterSpacing: '-0.02em', color: C.white}}>info@solehouse.co</div>
 			</div>
 
 			<Cursor
@@ -163,12 +167,13 @@ export const Cta: React.FC = () => {
 					{t: CTA.cursorIn, x: 1000, y: 1960},
 					{t: CTA.hover + 0.05, x: 640, y: BTN.y + 100},
 					{t: CTA.click - 0.08, x: 610, y: BTN.y + 92},
-					{t: CTA.click + 0.9, x: 930, y: BTN.y + 520},
+					{t: CTA.click + 0.9, x: 960, y: BTN.y + 640},
 				]}
 				clicks={[CTA.click]}
 				show={[CTA.cursorIn, CTA.click + 0.8]}
 			/>
 			<Grain />
+			<AbsoluteFill style={{background: '#000', opacity: fade}} />
 		</AbsoluteFill>
 	);
 };

@@ -9,15 +9,15 @@ const X0 = (CARD.w - (3 * TILE + 2 * GAP)) / 2;
 const Y0 = 300;
 const TAPS = [0.95, 1.08];
 const PALETTES: [string, string][] = [
-	['#FF9F0A', '#FF375F'],
-	['#1C1C1E', '#3A3A3C'],
-	['#D8C3A5', '#AC6E3D'],
-	['#5E5CE6', '#64D2FF'],
-	['#C4622D', '#FF9F0A'],
-	['#0E0E10', '#2B3A67'],
-	['#BF5AF2', '#FF375F'],
-	['#F5F5F7', '#D8C3A5'],
-	['#30D158', '#0A84FF'],
+	['#8A8A8A', '#2E2E2E'],
+	['#1C1C1C', '#3A3A3A'],
+	['#EDEDEB', '#B8B8B5'],
+	['#5E5E5E', '#A8A8A8'],
+	['#262626', '#6A6A6A'],
+	['#0E0E0E', '#4A4A4A'],
+	['#9A9A9A', '#3E3E3E'],
+	['#3A3A3A', '#141414'],
+	['#D6D6D4', '#7A7A7A'],
 ];
 
 const Tile: React.FC<{i: number; p: number}> = ({i, p}) => {
@@ -100,8 +100,8 @@ export const SocialDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor =
 			<div style={{position: 'absolute', left: 240, top: 66, opacity: head}}>
 				<div style={{display: 'flex', alignItems: 'center', gap: 12, fontFamily: F.text, fontWeight: 700, fontSize: 42, color: C.white}}>
 					yourbrand
-					<div style={{width: 36, height: 36, borderRadius: '50%', background: '#0A84FF', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-						<Glyph name="check" size={24} stroke={3.2} />
+					<div style={{width: 36, height: 36, borderRadius: '50%', background: '#F5F5F5', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+						<Glyph name="check" size={24} stroke={3.2} color="#0A0A0A" />
 					</div>
 				</div>
 				<div style={{display: 'flex', gap: 40, marginTop: 18, fontFamily: F.text, fontSize: 28, color: C.grey}}>
@@ -120,8 +120,8 @@ export const SocialDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor =
 					top: 196,
 					padding: '10px 24px',
 					borderRadius: 30,
-					background: 'rgba(48,209,88,0.16)',
-					border: '1.5px solid rgba(48,209,88,0.5)',
+					background: 'rgba(255,255,255,0.12)',
+					border: '1.5px solid rgba(255,255,255,0.5)',
 					fontFamily: F.text,
 					fontWeight: 600,
 					fontSize: 28,
@@ -149,11 +149,11 @@ export const SocialDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor =
 						height: 220,
 						transform: `scale(${heart * (1 + heartOut * 0.3)})`,
 						opacity: 1 - heartOut,
-						filter: 'drop-shadow(0 10px 30px rgba(255,55,95,0.6))',
+						filter: 'drop-shadow(0 10px 30px rgba(255,255,255,0.45))',
 					}}
 				>
 					<svg viewBox="0 0 24 24" width={220} height={220}>
-						<path d="M12 21s-8-4.9-8-10.6A4.5 4.5 0 0 1 12 7.8a4.5 4.5 0 0 1 8 2.6C20 16.1 12 21 12 21z" fill="#FF375F" />
+						<path d="M12 21s-8-4.9-8-10.6A4.5 4.5 0 0 1 12 7.8a4.5 4.5 0 0 1 8 2.6C20 16.1 12 21 12 21z" fill="#FFFFFF" />
 					</svg>
 				</div>
 			)}
@@ -171,7 +171,7 @@ export const SocialDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor =
 								width: 20,
 								height: 20,
 								borderRadius: '50%',
-								background: k % 2 ? '#FF375F' : '#FF9F0A',
+								background: k % 2 ? '#FFFFFF' : '#9A9A9A',
 								opacity: 1 - p,
 							}}
 						/>

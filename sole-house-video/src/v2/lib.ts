@@ -1,3 +1,4 @@
+import type React from 'react';
 import {spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 
 export const FPS = 60;
@@ -44,18 +45,19 @@ export const rand = (i: number) => {
 	return x - Math.floor(x);
 };
 
+// Black & white only: the brand is monochrome. "green"/"accent" are kept as names for UI states but are white.
 export const C = {
-	bg: '#050506',
-	white: '#F5F5F7',
-	grey: '#8E8E93',
-	dim: 'rgba(245,245,247,0.55)',
+	bg: '#050505',
+	white: '#F5F5F5',
+	grey: '#8E8E8E',
+	dim: 'rgba(245,245,245,0.55)',
 	line: 'rgba(255,255,255,0.12)',
-	terracotta: '#C4622D',
-	champagne: '#D8C3A5',
-	green: '#30D158',
+	green: '#FFFFFF',
+	logoDot: '#7B7B7B',
 };
 
-export const AI_STOPS = ['#FF8A3D', '#FF3D77', '#B44CFF', '#5B6CFF', '#39C6FF'];
+// silver sheen used for gradient type, glow rings and chart lines
+export const AI_STOPS = ['#FFFFFF', '#8C8C8C', '#F0F0F0', '#5F5F5F', '#FFFFFF'];
 export const AI_GRADIENT = `linear-gradient(100deg, ${AI_STOPS.join(', ')})`;
 export const AI_CONIC = `conic-gradient(from 0deg, ${[...AI_STOPS, AI_STOPS[0]].join(', ')})`;
 
@@ -65,6 +67,13 @@ export const F = {
 	serif: "'Instrument Serif', serif",
 	brand: "'Bodoni Moda', serif",
 };
+
+/** high-contrast Didone display setting that sits next to the logo */
+export const didone = (weight = 600): React.CSSProperties => ({
+	fontFamily: F.brand,
+	fontWeight: weight,
+	fontVariationSettings: "'opsz' 96",
+});
 
 export const fontCss = `
 @font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url('${staticFile('fonts/InterTightVar-latin.woff2')}') format('woff2'); }

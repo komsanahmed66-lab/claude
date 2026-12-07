@@ -4,11 +4,11 @@ import {CARD} from '../services';
 import {Cursor} from '../ui';
 
 const SW = [
-	{c: '#F5F5F7', name: 'Paper'},
-	{c: '#0E0E10', name: 'Ink'},
-	{c: C.champagne, name: 'Sand'},
-	{c: C.terracotta, name: 'Clay'},
-	{c: '#2B3A67', name: 'Night'},
+	{c: '#1A1A1A', name: 'Onyx'},
+	{c: '#6E6E6E', name: 'Ash'},
+	{c: '#B4B4B4', name: 'Stone'},
+	{c: '#F4F4F2', name: 'Ivory'},
+	{c: '#000000', name: 'Ink'},
 ];
 const SW_SIZE = 112;
 const SW_GAP = 34;
@@ -92,7 +92,8 @@ export const BrandingDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor
 						clipPath: `circle(${fill * 1250}px at ${swX(3)}px ${SW_Y}px)`,
 					}}
 				>
-					<Mono color={C.terracotta} />
+					<div style={{position: 'absolute', inset: 0, background: '#F4F4F2'}} />
+					<Mono color="#0A0A0A" />
 				</div>
 			</div>
 
@@ -108,7 +109,7 @@ export const BrandingDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor
 					opacity: range(t, 0.3, 0.6),
 				}}
 			>
-				TYPEFACE · BODONI MODA
+				TYPEFACE · DIDONE
 			</div>
 			<div
 				style={{
@@ -117,7 +118,7 @@ export const BrandingDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor
 					top: 30,
 					fontFamily: F.brand,
 					fontSize: 64,
-					color: C.white,
+					color: fill > 0.5 ? '#0A0A0A' : C.white,
 					opacity: range(t, 0.35, 0.65),
 				}}
 			>
@@ -135,9 +136,9 @@ export const BrandingDemo: React.FC<{t: number; cursor?: boolean}> = ({t, cursor
 								height: SW_SIZE,
 								borderRadius: '50%',
 								background: s.c,
-								border: '2px solid rgba(255,255,255,0.18)',
+								border: '2px solid rgba(128,128,128,0.55)',
 								transform: `scale(${p * (isSel ? 1 + selected * 0.12 : 1)})`,
-								boxShadow: isSel ? `0 0 0 ${selected * 8}px rgba(255,255,255,0.9), 0 0 40px ${s.c}` : undefined,
+								boxShadow: isSel ? `0 0 0 ${selected * 6}px #0A0A0A, 0 0 0 ${selected * 11}px rgba(255,255,255,0.9)` : undefined,
 							}}
 						/>
 						<div style={{marginTop: 18, fontFamily: F.text, fontSize: 24, color: C.grey, opacity: clamp(p)}}>{s.name}</div>
