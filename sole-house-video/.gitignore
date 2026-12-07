@@ -1,3 +1,6 @@
 node_modules
 out
 .remotion
+# Licensed Epidemic Sound assets (downloaded per video via Higgsfield) - do not redistribute in a public repo
+public/sfx2/
+public/music2/

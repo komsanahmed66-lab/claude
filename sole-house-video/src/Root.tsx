@@ -1,26 +1,10 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {SoleHouseVideo, TOTAL_DURATION} from './SoleHouseVideo';
+import {SoleHouseV2, V2_DURATION} from './v2/SoleHouseV2';
+import {FPS, H, W} from './v2/lib';
 
 export const RemotionRoot: React.FC = () => {
 	return (
-		<>
-			<Composition
-				id="SoleHouseVertical"
-				component={SoleHouseVideo}
-				durationInFrames={TOTAL_DURATION}
-				fps={30}
-				width={1080}
-				height={1920}
-			/>
-			<Composition
-				id="SoleHouseLandscape"
-				component={SoleHouseVideo}
-				durationInFrames={TOTAL_DURATION}
-				fps={30}
-				width={1920}
-				height={1080}
-			/>
-		</>
+		<Composition id="SoleHouseV2" component={SoleHouseV2} durationInFrames={V2_DURATION} fps={FPS} width={W} height={H} />
 	);
 };
