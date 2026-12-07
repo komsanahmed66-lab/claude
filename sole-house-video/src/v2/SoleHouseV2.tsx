@@ -1,15 +1,14 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile} from 'remotion';
 import {FPS, fontCss, range} from './lib';
-import {MUSIC, SCENES, SFX, TOTAL, VO} from './timeline';
+import {MUSIC, SCENES, SFX, TOTAL, VO, WIPE} from './timeline';
 import {Hook} from './scenes/Hook';
 import {Reveal} from './scenes/Reveal';
 import {Manifesto} from './scenes/Manifesto';
 import {Design, Strategy} from './scenes/Pillars';
 import {Services} from './scenes/Services';
-import {Bento} from './scenes/Bento';
+import {House} from './scenes/House';
 import {Cta} from './scenes/Cta';
-import {Vignette} from './ui';
 
 export const V2_DURATION = Math.round(TOTAL * FPS);
 
@@ -38,10 +37,13 @@ const MusicBed: React.FC<{from: number; until: number; base: number; fadeIn?: nu
 	return (
 		<Sequence from={f(from)} durationInFrames={f(until - from)} name={`music ${from}`}>
 			<Audio src={staticFile('music2/bass100.wav')} loop volume={(fr) => vol(fr) * 0.95} />
-			<Audio src={staticFile('music2/drums100.wav')} loop volume={(fr) => vol(fr) * 0.8} />
+			<Audio src={staticFile('music2/drums100.wav')} loop volume={(fr) => vol(fr) * 0.55} />
 		</Sequence>
 	);
 };
+
+/** scenes the next one wipes up over: they keep playing underneath during the wipe */
+const WIPED_OVER: string[] = ['manifesto', 'strategy', 'design', 'services'];
 
 const SCENE_LIST: [keyof typeof SCENES, React.FC][] = [
 	['hook', Hook],
@@ -50,21 +52,20 @@ const SCENE_LIST: [keyof typeof SCENES, React.FC][] = [
 	['strategy', Strategy],
 	['design', Design],
 	['services', Services],
-	['bento', Bento],
+	['house', House],
 	['cta', Cta],
 ];
 
 export const SoleHouseV2: React.FC = () => {
 	return (
-		<AbsoluteFill style={{background: '#050505'}}>
+		<AbsoluteFill style={{background: '#000'}}>
 			<style>{fontCss}</style>
 
 			{SCENE_LIST.map(([key, Scene]) => (
-				<Sequence key={key} from={f(SCENES[key].start)} durationInFrames={f(SCENES[key].dur)} name={key}>
+				<Sequence key={key} from={f(SCENES[key].start)} durationInFrames={f(SCENES[key].dur + (WIPED_OVER.includes(key) ? WIPE : 0))} name={key}>
 					<Scene />
 				</Sequence>
 			))}
-			<Vignette strength={0.42} />
 
 			{/* ---- audio ---- */}
 			<MusicBed from={0} until={MUSIC.hookEnd} base={0.5} fadeIn={0.4} fadeOut={[MUSIC.hookEnd - 0.3, MUSIC.hookEnd]} />

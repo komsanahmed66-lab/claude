@@ -1,5 +1,5 @@
 import type React from 'react';
-import {spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Easing, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 
 export const FPS = 60;
 export const W = 1080;
@@ -45,16 +45,25 @@ export const rand = (i: number) => {
 	return x - Math.floor(x);
 };
 
-// Black & white only: the brand is monochrome. "green"/"accent" are kept as names for UI states but are white.
+// The brand's own palette (solehouse.co): black, warm ivory, paper and ink.
+// "green" is kept as a name for UI success states but is ivory.
 export const C = {
-	bg: '#050505',
-	white: '#F5F5F5',
-	grey: '#8E8E8E',
-	dim: 'rgba(245,245,245,0.55)',
-	line: 'rgba(255,255,255,0.12)',
-	green: '#FFFFFF',
-	logoDot: '#7B7B7B',
+	bg: '#000000',
+	white: '#F3F1EC',
+	grey: '#8E8D89',
+	dim: 'rgba(243,241,236,0.55)',
+	line: 'rgba(243,241,236,0.15)',
+	green: '#F3F1EC',
+	logoDot: '#6D6D6D',
+	paper: '#EEECE7',
+	ink: '#0B0B0B',
+	inkMute: '#62615D',
+	dimGrey: '#5C5B58',
 };
+
+/** the site's easings: cubic-bezier(.16,1,.3,1) and cubic-bezier(.76,0,.24,1) */
+export const EZ = Easing.bezier(0.16, 1, 0.3, 1);
+export const EIO = Easing.bezier(0.76, 0, 0.24, 1);
 
 // silver sheen used for gradient type, glow rings and chart lines
 export const AI_STOPS = ['#FFFFFF', '#8C8C8C', '#F0F0F0', '#5F5F5F', '#FFFFFF'];
@@ -62,6 +71,7 @@ export const AI_GRADIENT = `linear-gradient(100deg, ${AI_STOPS.join(', ')})`;
 export const AI_CONIC = `conic-gradient(from 0deg, ${[...AI_STOPS, AI_STOPS[0]].join(', ')})`;
 
 export const F = {
+	sans: "'Inter Tight', 'Helvetica Neue', sans-serif",
 	display: "'Inter Tight', 'Inter', sans-serif",
 	text: "'Inter', sans-serif",
 	serif: "'Instrument Serif', serif",

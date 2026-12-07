@@ -1,29 +1,37 @@
-# Sole House — promo video (v3, black & white)
+# Sole House — promo video (v4, the house film)
 
-Vertical 9:16, 1080×1920, 60 fps, 43.2 s. Built in [Remotion](https://remotion.dev) (React → video).
-Strictly monochrome, built around the real Sole House wordmark. Site: **solehouse.co**, contact: **info@solehouse.co**.
+Vertical 9:16, 1080×1920, 60 fps, 42 s. Built in [Remotion](https://remotion.dev) (React → video).
+Styled after solehouse.co, so it reads like the brand rather than a tech ad:
+- **Photography:** the site's own black-and-white photographs, with slow push-ins.
+- **Type:** Bodoni Moda 400 in capitals with italic lowercase for emphasis, and tracked Inter Tight labels.
+- **Palette and easing:** the site's palette (black `#000`, ivory `#F3F1EC`, paper `#EEECE7`, ink `#0B0B0B`) and its two easing curves.
+- **Copy:** solehouse.co, info@solehouse.co, and "Book a meeting" as the call to action.
 
 ## Story
 
-| Time | Scene | Voiceover | What happens |
+| Time | Scene | Voiceover | Picture |
 | --- | --- | --- | --- |
-| 0.0 – 8.4 | Hook | "Thinking of starting a business? Want it positioned as a global brand… but don't know where to start? Start here." | A search bar types *how to start a business*, selects it and retypes *how to build a global brand*; Return fires 16 question chips ("Logo?", "Pricing?", "Where do I start?") around a wireframe globe; the camera shakes, everything collapses, the cursor clicks **Start here →** and the screen blows out to white |
-| 8.4 – 10.8 | Reveal | "Sole House." | The wordmark's letters rise one by one, the grey full stop drops in, a silver light sweep and halo; SOLEHOUSE.CO |
-| 10.8 – 16.8 | Manifesto | "We build brands that win. And live. Luxury brands are built differently." | **WIN.** slams in, **& LIVE.** wipes in; then "Luxury brands are built *differently.*" with the letters flying in |
-| 16.8 – 19.2 | 01 Strategy | "We win by strategy." | Positioning map: the cursor drags *Your brand* from Local · Mass to **Global · Luxury**; it snaps and the quadrant lights up |
-| 19.2 – 21.6 | 02 Design | "And design." | Design tool: the cursor carries the full stop and drops it into the logo, then the artboard inverts to ivory |
-| 21.6 – 32.4 | 03–08 Services | "Identity. Packaging. Social. Websites. Content. Ads." | Six 1.8 s whip-cut demos, each with a real click: swatch fill, box finish, double-tap like, add to cart, timeline export, campaign toggle |
-| 32.4 – 37.2 | Bento | "Everything your brand needs. Under one roof." | All the demos fly into an Apple-style bento grid |
-| 37.2 – 43.2 | CTA | "Sole House dot co." | Logo, solehouse.co; the cursor clicks **Start your project** and it turns into "Let's talk" with info@solehouse.co |
+| 0.0 – 2.4 | Hook | "Thinking of starting a business?" | A hand writing at a dark desk |
+| 2.4 – 5.3 | | "Want it positioned as a global brand…" | Jet cabin window; New Cairo · Riyadh · Dubai · London |
+| 5.3 – 8.4 | | "…but don't know where to start? Start here." | A lone figure walks toward a doorway of light; the cursor clicks the doorway and the camera goes through it |
+| 8.4 – 10.8 | Reveal | "Sole House." | The light gives way to the wordmark rising letter by letter; Creative & Branding House / New Cairo, Egypt |
+| 10.8 – 16.8 | Manifesto | "We build brands that win. And live. Luxury brands are built differently." | Over the stone meeting room, then a paper page rises: "Luxury brands are built *differently.*", Luxury without borders |
+| 16.8 – 19.2 | 01 Strategy | "We win by strategy." | Compass on marble; the cursor drags *Your brand* to Global · Luxury on a positioning map |
+| 19.2 – 21.6 | 02 Design | "And design." | On paper: the full stop is dropped into the logo in a design tool |
+| 21.6 – 31.2 | 03–06 | "Identity. Websites. Content. Ads." | Each over its photograph from the site, with a real click: swatch fill, add to cart, timeline export, campaign on |
+| 31.2 – 36.0 | House | "Everything your brand needs. Under one roof." | The five disciplines as numbered on the site, then five photo columns rise under a drawn roof line |
+| 36.0 – 42.0 | CTA | "Sole House dot co." | Logo, solehouse.co; the cursor clicks **Book a meeting**, which fills to "Let's build yours"; info@solehouse.co; the four cities |
 
-Music is 100 BPM (beat 0.6 s, bar 2.4 s) and every cut lands on the grid. All timing lives in
-`src/v2/timeline.ts`. Scenes, voiceover placement and the SFX track are all read from it.
+Every chapter wipes up over the last one. Music is 100 BPM (bar 2.4 s) and every cut lands on the grid.
+All timing lives in `src/v2/timeline.ts`. Scenes, voiceover placement and the sound effects are all read from it.
 
-## Logo
+## Brand assets
 
-`src/v2/logoData.ts` is the stacked SOLE / HOUSE. wordmark traced from the brand file with potrace,
-one SVG path per letter, plus the grey full stop. `src/v2/Logo.tsx` animates it: letters rise from
-behind a mask, the dot drops in, and there's an optional light sweep. It renders static when given no timing props.
+- `src/v2/logoData.ts` is the official wordmark (solehouse.co/assets/logo.svg), split into one path per letter.
+  `src/v2/Logo.tsx` animates it.
+- `public/photos/*.jpg` are the photographs from solehouse.co, converted to greyscale JPEG.
+- `src/v2/house.tsx` holds the house style: type tokens, masked line reveals, labels, the photo
+  push-in, the wipe, and the cities row.
 
 ## Render
 
@@ -37,17 +45,19 @@ node scripts/stills.mjs /tmp/stills 3.2 8.1 15.9     # review stills at given se
 
 ## Audio
 
-- `public/vo3/vo_01..19.wav` is the voiceover, one phrase per file (placement in `timeline.ts` → `VO`).
+- `public/vo3/vo_01..19.wav` is the voiceover, one phrase per file (placement in `timeline.ts` → `VO`;
+  `vo_12` "Packaging" and `vo_13` "Social" are recorded but unused, to match the five disciplines on the site).
   British male read by the ElevenLabs voice "Alistair" (through Higgsfield `text2speech_v2`), generated as one
   take, cleaned up (high-pass, light low-mid warmth, compression, -16 LUFS) and split at the pauses.
   To change a line: regenerate it with the same voice, replace the file, and update `len` and `at` in `VO`.
 - `public/sfx2/*` and `public/music2/*` — Epidemic Sound effects and loops licensed per video through
   Higgsfield. **Not committed** (public repo); re-download with Higgsfield's `download_sound_effect`.
-  Files used: `click_mighty, click_confirm, tap_a, pop_a/b/c, pop_msg, whoosh_airy, whoosh_fast, whoosh_clean,
-  whoosh_bass, riser_short, riser_cine, boom, boom_sub, shimmer, success, typing` and the loops
-  `bass100` ("Cinematic Bass Pulses, 100 Bpm, D") + `drums100` ("Cinematic Bass Pulses, 90 Bpm, C, Drums",
-  resampled to 100 BPM).
+  Sound design is kept warm and low: sub booms, soft air whooshes, single clicks and low thumps
+  (`boom, boom_sub, whoosh_airy, whoosh_fast, whoosh_bass, riser_cine, click_mighty, tap_a`).
+  The music is the loops `bass100` ("Cinematic Bass Pulses, 100 Bpm, D") and `drums100`
+  ("Cinematic Bass Pulses, 90 Bpm, C, Drums", resampled to 100 BPM).
 
 ## Fonts
 
 Inter, Inter Tight, Instrument Serif and Bodoni Moda (all SIL Open Font License) in `public/fonts`.
+The site uses Bodoni Moda (optical size 96) and Inter Tight.

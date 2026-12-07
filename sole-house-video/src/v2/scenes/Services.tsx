@@ -1,58 +1,34 @@
 import React from 'react';
 import {AbsoluteFill, Sequence} from 'remotion';
-import {C, E, F, FPS, clamp, range, useTime} from '../lib';
+import {C, EIO, EZ, FPS, range, useTime} from '../lib';
 import {CARD, SERVICES} from '../services';
-import {DEMO_SPEED, SERVICE_DUR} from '../timeline';
-import {Backdrop, GradientText, Grain} from '../ui';
+import {DEMO_SPEED, SERVICE_DUR, WIPE} from '../timeline';
+import {Grain} from '../ui';
+import {Label, Line, Photo, WipeUp, X0, display, italic, label} from '../house';
 import {BrandingDemo} from '../demos/Branding';
-import {PackagingDemo} from '../demos/Packaging';
-import {SocialDemo} from '../demos/Social';
 import {WebsiteDemo} from '../demos/Website';
 import {ContentDemo} from '../demos/Content';
 import {AdsDemo} from '../demos/Ads';
 
-export const DEMOS = [BrandingDemo, PackagingDemo, SocialDemo, WebsiteDemo, ContentDemo, AdsDemo];
+export const DEMOS = [BrandingDemo, WebsiteDemo, ContentDemo, AdsDemo];
 
-export const cardStyle = (): React.CSSProperties => ({
+/** smoked glass over the photograph; solid ink when the frame is on paper */
+export const cardStyle = (solid = false): React.CSSProperties => ({
 	borderRadius: CARD.r,
-	background: 'linear-gradient(180deg, rgba(24,24,24,0.97), rgba(11,11,11,0.97))',
-	border: '1.5px solid rgba(255,255,255,0.12)',
-	boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,0.14), 0 50px 120px rgba(0,0,0,0.6), 0 0 160px rgba(255,255,255,0.05)',
+	background: solid ? '#0B0B0B' : 'rgba(9,9,9,0.64)',
+	backdropFilter: solid ? undefined : 'blur(30px)',
+	border: `1.5px solid ${solid ? 'rgba(243,241,236,0.08)' : 'rgba(243,241,236,0.18)'}`,
+	boxShadow: solid ? '0 50px 110px rgba(11,11,11,0.28)' : '0 40px 120px rgba(0,0,0,0.55)',
 	overflow: 'hidden',
 });
 
-export const BackdropTint: React.FC = () => {
-	const t = useTime();
-	return (
-		<AbsoluteFill style={{background: C.bg}}>
-			<Backdrop intensity={0.55} />
-			<div
-				style={{
-					position: 'absolute',
-					left: -300 + Math.sin(t * 0.8) * 60,
-					top: 300,
-					width: 1100,
-					height: 1100,
-					borderRadius: '50%',
-					background: 'radial-gradient(circle, rgba(255,255,255,0.07) 0%, transparent 62%)',
-				}}
-			/>
-			<div
-				style={{
-					position: 'absolute',
-					right: -320 + Math.cos(t * 0.7) * 60,
-					top: 900,
-					width: 1100,
-					height: 1100,
-					borderRadius: '50%',
-					background: 'radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 62%)',
-				}}
-			/>
-		</AbsoluteFill>
-	);
-};
+const CARD_SCALE = 0.86;
+const CARD_Y = 760;
 
-/** Shared layout: numbered label, two-line headline, and a card that whips in from the right and out to the left. */
+/**
+ * One chapter: numbered label, an uppercase headline with an italic second line, and the demo card,
+ * over one of the site's photographs (or on paper). The whole frame wipes up over the previous one.
+ */
 export const Frame: React.FC<{
 	num: number;
 	label: string;
@@ -60,116 +36,77 @@ export const Frame: React.FC<{
 	line2: string;
 	size1: number;
 	size2: number;
+	words: [number, number];
 	dur: number;
-	first?: boolean;
+	photo?: string;
+	pos?: string;
+	paper?: boolean;
 	children: (t: number) => React.ReactNode;
-}> = ({num, label, line1, line2, size1, size2, dur, first, children}) => {
+}> = ({num, label: lab, line1, line2, size1, size2, words, dur, photo, pos, paper, children}) => {
 	const t = useTime();
-	const enter = first ? 1 : E.outExpo(range(t, -0.08, 0.45));
-	const exit = E.inExpo(range(t, dur - 0.28, dur));
-	const l1 = E.outExpo(range(t, 0.06, 0.5));
-	const l2 = E.outExpo(range(t, 0.2, 0.65));
-	const lab = E.outExpo(range(t, 0.02, 0.4));
-	const textOut = E.inCubic(range(t, dur - 0.26, dur - 0.02));
-	const tx = (1 - enter) * 1150 - exit * 1150;
-	const ry = (1 - enter) * -38 + exit * 38;
+	const wipe = EIO(range(t, 0, WIPE));
+	const card = EZ(range(t, 0.22, 1.15));
+	const fg = paper ? C.ink : C.white;
+	const cw = CARD.w * CARD_SCALE;
 
 	return (
-		<AbsoluteFill>
-			<BackdropTint />
-			<div
-				style={{
-					position: 'absolute',
-					left: 0,
-					right: 0,
-					top: 168,
-					textAlign: 'center',
-					fontFamily: F.text,
-					fontWeight: 600,
-					fontSize: 28,
-					letterSpacing: '0.26em',
-					color: C.grey,
-					opacity: lab * (1 - textOut),
-					transform: `translateY(${(1 - lab) * 20 - textOut * 30}px)`,
-				}}
-			>
-				<span style={{color: C.white}}>{String(num).padStart(2, '0')}</span>
-				<span style={{opacity: 0.5}}>{'  /  '}</span>
-				{label.toUpperCase()}
-			</div>
-			<div
-				style={{
-					position: 'absolute',
-					left: 0,
-					right: 0,
-					top: 236,
-					display: 'flex',
-					flexDirection: 'column',
-					alignItems: 'center',
-					opacity: 1 - textOut,
-					transform: `translateY(${-textOut * 80}px)`,
-					filter: textOut > 0 ? `blur(${textOut * 14}px)` : undefined,
-				}}
-			>
-				<div
-					style={{
-						fontFamily: F.display,
-						fontWeight: 800,
-						fontSize: size1,
-						letterSpacing: '-0.05em',
-						lineHeight: `${size1 * 1.02}px`,
-						color: C.white,
-						opacity: clamp(l1 * 1.5),
-						transform: `translateY(${(1 - l1) * 80}px) scale(${1 + (1 - l1) * 0.2})`,
-						filter: `blur(${(1 - l1) * 20}px)`,
-					}}
-				>
+		<WipeUp p={wipe}>
+			{paper ? (
+				<AbsoluteFill style={{background: C.paper}} />
+			) : (
+				<Photo src={photo!} t={t} dur={dur + WIPE} zoom={[1.16, 1.04]} pos={pos} shade={0.42} top={0.82} bottom={0.55} />
+			)}
+			<Label t={t} at={0.12} style={{position: 'absolute', left: X0, top: 150, ...label(24, paper ? C.inkMute : 'rgba(243,241,236,0.72)')}}>
+				{String(num).padStart(2, '0')}
+				<span style={{opacity: 0.6}}>{'  —  '}</span>
+				{lab}
+			</Label>
+			<div style={{position: 'absolute', left: X0 - 4, top: 214}}>
+				<Line t={t} at={Math.max(0.08, words[0] - 0.06)} style={display(size1, fg)}>
 					{line1}
-				</div>
-				<div
-					style={{
-						fontFamily: F.serif,
-						fontStyle: 'italic',
-						fontSize: size2,
-						letterSpacing: '-0.01em',
-						lineHeight: `${size2 * 1.05}px`,
-						opacity: clamp(l2 * 1.5),
-						transform: `translateY(${(1 - l2) * 80}px) scale(${1 + (1 - l2) * 0.2})`,
-						filter: `blur(${(1 - l2) * 20}px)`,
-					}}
-				>
-					<GradientText shift={t * 40 + num * 20}>{line2}</GradientText>
-				</div>
+				</Line>
+				<Line t={t} at={Math.max(0.2, words[1] - 0.06)} style={{...italic(size2, fg), marginTop: 10, marginLeft: 6}}>
+					{line2}
+				</Line>
 			</div>
 
-			<div style={{position: 'absolute', inset: 0, perspective: 2200}}>
-				<div
-					style={{
-						position: 'absolute',
-						left: CARD.x,
-						top: CARD.y,
-						width: CARD.w,
-						height: CARD.h,
-						...cardStyle(),
-						transform: `translateX(${tx}px) rotateY(${ry}deg) scale(${0.92 + 0.08 * enter * (1 - exit)})`,
-						filter: exit > 0.01 ? `blur(${exit * 10}px)` : undefined,
-					}}
-				>
-					{children(t)}
-				</div>
+			<div
+				style={{
+					position: 'absolute',
+					left: (1080 - cw) / 2,
+					top: CARD_Y,
+					width: CARD.w,
+					height: CARD.h,
+					transformOrigin: '0 0',
+					transform: `translateY(${(1 - card) * 140}px) scale(${CARD_SCALE})`,
+					opacity: Math.min(1, card * 1.6),
+					...cardStyle(paper),
+				}}
+			>
+				{children(t)}
 			</div>
 			<Grain />
-		</AbsoluteFill>
+		</WipeUp>
 	);
 };
 
-export const Services: React.FC<{numOffset?: number}> = ({numOffset = 2}) => (
+export const Services: React.FC = () => (
 	<>
 		{SERVICES.map((s, i) => {
 			const Demo = DEMOS[i];
 			return (
-				<Sequence key={s.app} from={Math.round(i * SERVICE_DUR * FPS)} durationInFrames={Math.round(SERVICE_DUR * FPS)}>
-					<Frame num={i + 1 + numOffset} label={s.label} line1={s.line1} line2={s.line2} size1={s.size1} size2={s.size2} dur={SERVICE_DUR}>
+				<Sequence key={s.word} from={Math.round(i * SERVICE_DUR * FPS)} durationInFrames={Math.round((SERVICE_DUR + WIPE) * FPS)}>
+					<Frame
+						num={i + 3}
+						label={s.label}
+						line1={s.word}
+						line2={s.line}
+						size1={s.size1}
+						size2={s.size2}
+						words={[0.14, 0.5]}
+						dur={SERVICE_DUR}
+						photo={s.photo}
+					>
 						{(t) => <Demo t={t * DEMO_SPEED} />}
 					</Frame>
 				</Sequence>

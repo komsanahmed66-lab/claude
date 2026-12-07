@@ -1,179 +1,156 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
-import {AI_CONIC, AI_GRADIENT, C, E, F, clamp, range, sp, useTime} from '../lib';
+import {C, EIO, EZ, F, clamp, lerp, range, useTime} from '../lib';
 import {CTA} from '../timeline';
 import {LOGO_ASPECT, Logo} from '../Logo';
-import {Backdrop, Cursor, Grain, Glyph, pressAt} from '../ui';
+import {Cities, Label, Rule, X0, italic, label} from '../house';
+import {Cursor, Glyph, Grain, pressAt} from '../ui';
 
-const BTN = {w: 720, h: 156, y: 1150};
-const BX = 540 - BTN.w / 2;
-const LOGO_W = 620;
-const LOGO_TOP = 520;
+const LOGO_W = 640;
+const LOGO_TOP = 430;
+// the site's call to action: a tracked label beside a circle with an arrow
+const BTN = {y: 1010, h: 132, w: 760};
+const CIRCLE = 108;
 
 export const Cta: React.FC = () => {
 	const t = useTime();
-	const ring = sp(t, 0, {damping: 13, stiffness: 80});
-	const url = E.outExpo(range(t, CTA.url, CTA.url + 0.55));
-	const btn = sp(t, CTA.button, {damping: 12, stiffness: 180});
-	const hover = E.outCubic(range(t, CTA.hover, CTA.hover + 0.3));
+	const url = EZ(range(t, CTA.url, CTA.url + 0.9));
+	const btn = EZ(range(t, CTA.button, CTA.button + 0.9));
+	const hover = EZ(range(t, CTA.hover, CTA.hover + 0.6));
 	const press = pressAt(t, [CTA.click]);
-	const done = E.outCubic(range(t, CTA.click + 0.12, CTA.click + 0.4));
-	const burst = range(t, CTA.click, CTA.click + 0.7);
-	const contact = E.outExpo(range(t, CTA.click + 0.35, CTA.click + 0.9));
-	const fade = range(t, CTA.end - 0.35, CTA.end);
+	const fill = EIO(range(t, CTA.click + 0.04, CTA.click + 0.6));
+	const sent = range(t, CTA.click + 0.3, CTA.click + 0.5);
+	const fade = range(t, CTA.end - 0.4, CTA.end);
+	const bx = 540 - BTN.w / 2;
+	const cx = bx + BTN.w - CIRCLE / 2 - 12; // circle centre
+	const cy = BTN.y + BTN.h / 2;
+	const fg = sent > 0.5 ? C.ink : C.white;
 
 	return (
-		<AbsoluteFill>
-			<Backdrop intensity={1} />
-			<div style={{position: 'absolute', left: 540 - 560, top: LOGO_TOP + (LOGO_W * LOGO_ASPECT) / 2 - 560, width: 1120, height: 1120, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.11), rgba(255,255,255,0.03) 45%, transparent 68%)', opacity: ring, transform: `scale(${0.85 + ring * 0.15})`}} />
+		<AbsoluteFill style={{background: '#000'}}>
+			<div
+				style={{
+					position: 'absolute',
+					left: 540 - 650,
+					top: LOGO_TOP + (LOGO_W * LOGO_ASPECT) / 2 - 650,
+					width: 1300,
+					height: 1300,
+					borderRadius: '50%',
+					background: 'radial-gradient(circle, rgba(243,241,236,0.08), transparent 62%)',
+				}}
+			/>
 			<div style={{position: 'absolute', left: 540 - LOGO_W / 2, top: LOGO_TOP}}>
-				<Logo width={LOGO_W} t={t} start={CTA.logo} stagger={0.06} dotAt={CTA.dot} sweepAt={CTA.sweep} />
+				<Logo width={LOGO_W} t={t} start={CTA.logo} stagger={0.07} letterDur={1.1} dotAt={CTA.dot} sweepAt={CTA.sweep} />
 			</div>
 			<div
 				style={{
 					position: 'absolute',
 					left: 0,
 					right: 0,
-					top: 930,
+					top: LOGO_TOP + LOGO_W * LOGO_ASPECT + 100,
 					textAlign: 'center',
-					fontFamily: F.display,
-					fontWeight: 600,
-					fontSize: 66,
-					letterSpacing: '-0.01em',
-					color: C.white,
+					...label(30, C.white),
+					letterSpacing: '0.34em',
 					opacity: url,
-					transform: `translateY(${(1 - url) * 30}px)`,
-					filter: `blur(${(1 - url) * 12}px)`,
+					transform: `translateY(${(1 - url) * 18}px)`,
 				}}
 			>
 				solehouse.co
 			</div>
 
-			{/* button with animated silver border */}
-			<div
-				style={{
-					position: 'absolute',
-					left: BX,
-					top: BTN.y,
-					width: BTN.w,
-					height: BTN.h,
-					transform: `scale(${btn * (1 + hover * 0.04) * (1 - press * 0.06)})`,
-					opacity: clamp(btn * 2),
-				}}
-			>
-				<div
-					style={{
-						position: 'absolute',
-						inset: -30,
-						borderRadius: BTN.h,
-						backgroundImage: AI_GRADIENT,
-						backgroundSize: '200% 100%',
-						backgroundPosition: `${(t * 60) % 200}% 0`,
-						filter: 'blur(40px)',
-						opacity: 0.22 + hover * 0.4 + burst * (1 - burst) * 1.5,
-					}}
-				/>
-				<div style={{position: 'absolute', inset: 0, borderRadius: BTN.h / 2, overflow: 'hidden'}}>
-					<div
-						style={{
-							position: 'absolute',
-							left: '50%',
-							top: '50%',
-							width: 900,
-							height: 900,
-							marginLeft: -450,
-							marginTop: -450,
-							background: AI_CONIC,
-							transform: `rotate(${t * 120}deg)`,
-						}}
-					/>
-					<div
-						style={{
-							position: 'absolute',
-							inset: 4,
-							borderRadius: BTN.h / 2 - 4,
-							background: done > 0 ? `rgba(245,245,245,${done})` : 'linear-gradient(180deg, #1B1B1B, #0D0D0D)',
-						}}
-					/>
-				</div>
+			{/* Book a meeting */}
+			<div style={{position: 'absolute', left: bx, top: BTN.y, width: BTN.w, height: BTN.h, opacity: btn, transform: `translateY(${(1 - btn) * 30}px) scale(${1 - press * 0.03})`}}>
+				{/* outline pill, then ivory fill growing out of the circle on click */}
+				<div style={{position: 'absolute', inset: 0, borderRadius: BTN.h, border: '1.5px solid rgba(243,241,236,0.35)'}} />
 				<div
 					style={{
 						position: 'absolute',
 						inset: 0,
-						display: 'flex',
-						alignItems: 'center',
-						justifyContent: 'center',
-						gap: 20,
-						fontFamily: F.text,
-						fontWeight: 650,
-						fontSize: 52,
-						color: done > 0.5 ? '#0A0A0A' : C.white,
+						borderRadius: BTN.h,
+						background: C.white,
+						clipPath: `circle(${fill * 820}px at ${cx - bx}px ${BTN.h / 2}px)`,
 					}}
-				>
-					{done > 0.5 ? (
-						<>
-							<Glyph name="check" size={56} stroke={3} color="#0A0A0A" draw={range(t, CTA.click + 0.25, CTA.click + 0.5)} />
-							Let's talk
-						</>
-					) : (
-						<>
-							Start your project
-							<div style={{transform: `translateX(${hover * 10}px)`}}>
-								<Glyph name="arrow" size={50} stroke={2.6} />
-							</div>
-						</>
-					)}
-				</div>
-			</div>
-
-			{/* click shockwave */}
-			{burst > 0 && burst < 1 && (
+				/>
 				<div
 					style={{
 						position: 'absolute',
-						left: 540 - 400,
-						top: BTN.y + BTN.h / 2 - 400,
-						width: 800,
-						height: 800,
-						borderRadius: '50%',
-						border: '4px solid rgba(255,255,255,0.8)',
-						transform: `scale(${0.2 + E.outCubic(burst) * 1.2})`,
-						opacity: 1 - burst,
+						left: 48,
+						top: 0,
+						height: BTN.h,
+						display: 'flex',
+						alignItems: 'center',
+						fontFamily: F.sans,
+						fontWeight: 500,
+						fontSize: 34,
+						letterSpacing: '0.14em',
+						textTransform: 'uppercase',
+						color: fg,
 					}}
-				/>
-			)}
+				>
+					{sent > 0.5 ? "Let's build yours" : 'Book a meeting'}
+				</div>
+				{/* circle */}
+				<div
+					style={{
+						position: 'absolute',
+						left: cx - bx - CIRCLE / 2,
+						top: (BTN.h - CIRCLE) / 2,
+						width: CIRCLE,
+						height: CIRCLE,
+						borderRadius: '50%',
+						border: `1.5px solid ${sent > 0.5 ? C.ink : lerp(0, 1, hover) > 0.5 ? C.white : 'rgba(243,241,236,0.4)'}`,
+						overflow: 'hidden',
+					}}
+				>
+					<div style={{position: 'absolute', inset: 0, borderRadius: '50%', background: sent > 0.5 ? 'transparent' : C.white, transform: `scale(${hover})`}} />
+					<div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `translateX(${hover * 3 * (1 - sent)}px)`}}>
+						{sent > 0.5 ? (
+							<Glyph name="check" size={40} stroke={2.2} color={C.ink} draw={range(t, CTA.click + 0.4, CTA.click + 0.75)} />
+						) : (
+							<Glyph name="arrow" size={38} stroke={2} color={hover > 0.5 ? C.ink : C.white} />
+						)}
+					</div>
+				</div>
+			</div>
 
+			{/* contact */}
+			<Label t={t} at={CTA.contact} style={{position: 'absolute', left: 0, right: 0, top: 1290, textAlign: 'center', ...label(22, C.grey)}}>
+				Get in touch
+			</Label>
 			<div
 				style={{
 					position: 'absolute',
 					left: 0,
 					right: 0,
-					top: 1390,
-					display: 'flex',
-					flexDirection: 'column',
-					alignItems: 'center',
-					gap: 16,
-					opacity: contact,
-					transform: `translateY(${(1 - contact) * 40}px)`,
+					top: 1336,
+					textAlign: 'center',
+					...italic(76),
+					opacity: EZ(range(t, CTA.contact + 0.1, CTA.contact + 0.9)),
+					transform: `translateY(${(1 - EZ(range(t, CTA.contact + 0.1, CTA.contact + 0.9))) * 24}px)`,
 				}}
 			>
-				<div style={{fontFamily: F.text, fontWeight: 600, fontSize: 26, letterSpacing: '0.36em', color: C.grey}}>GET IN TOUCH</div>
-				<div style={{fontFamily: F.display, fontWeight: 700, fontSize: 64, letterSpacing: '-0.02em', color: C.white}}>info@solehouse.co</div>
+				info@solehouse.co
 			</div>
+			<Label t={t} at={CTA.contact + 0.25} style={{position: 'absolute', left: 0, right: 0, top: 1452, textAlign: 'center', ...label(20, C.dimGrey)}}>
+				Replies within one working day
+			</Label>
+
+			<Rule t={t} at={CTA.contact + 0.3} x={X0} y={1690} w={1080 - X0 * 2} />
+			<Cities t={t} at={CTA.contact + 0.45} y={1730} color={C.grey} size={22} />
 
 			<Cursor
 				t={t}
 				keys={[
 					{t: CTA.cursorIn, x: 1000, y: 1960},
-					{t: CTA.hover + 0.05, x: 640, y: BTN.y + 100},
-					{t: CTA.click - 0.08, x: 610, y: BTN.y + 92},
-					{t: CTA.click + 0.9, x: 960, y: BTN.y + 640},
+					{t: CTA.hover + 0.05, x: cx + 10, y: cy + 16},
+					{t: CTA.click - 0.08, x: cx + 4, y: cy + 8},
+					{t: CTA.click + 1.0, x: cx + 120, y: cy + 520},
 				]}
 				clicks={[CTA.click]}
-				show={[CTA.cursorIn, CTA.click + 0.8]}
+				show={[CTA.cursorIn, CTA.click + 0.9]}
 			/>
 			<Grain />
-			<AbsoluteFill style={{background: '#000', opacity: fade}} />
+			<AbsoluteFill style={{background: '#000', opacity: clamp(fade)}} />
 		</AbsoluteFill>
 	);
 };

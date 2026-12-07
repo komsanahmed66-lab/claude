@@ -2,9 +2,11 @@
 // Scenes and the audio track both read from here so cuts, clicks and sounds stay locked.
 // Voice: one ElevenLabs read (British male), split into 19 phrase clips in public/vo3.
 
-export const SERVICE_DUR = 1.8; // three beats per service
-/** demos were authored on a 2.4s clock; they play 1.33x faster to fit 1.8s */
+export const SERVICE_DUR = 2.4; // one bar per service
+/** demos are authored on a 2.4s clock and play at their own speed */
 export const DEMO_SPEED = 2.4 / SERVICE_DUR;
+/** each frame is wiped in over the one before, which keeps playing underneath for this long */
+export const WIPE = 0.55;
 
 export const SCENES = {
 	hook: {start: 0, dur: 8.4},
@@ -12,9 +14,9 @@ export const SCENES = {
 	manifesto: {start: 10.8, dur: 6.0},
 	strategy: {start: 16.8, dur: 2.4},
 	design: {start: 19.2, dur: 2.4},
-	services: {start: 21.6, dur: 6 * SERVICE_DUR},
-	bento: {start: 32.4, dur: 4.8},
-	cta: {start: 37.2, dur: 6.0},
+	services: {start: 21.6, dur: 4 * SERVICE_DUR},
+	house: {start: 31.2, dur: 4.8},
+	cta: {start: 36.0, dur: 6.0},
 };
 
 export const TOTAL = SCENES.cta.start + SCENES.cta.dur;
@@ -32,174 +34,184 @@ export const VO = [
 	{file: 'vo_08', at: 14.4, len: 2.44, words: [0.04, 0.5, 0.95, 1.15, 1.54]}, // Luxury brands are built differently.
 	{file: 'vo_09', at: 16.85, len: 1.73, words: [0.04, 0.25, 0.8, 1.02]}, // We win by strategy.
 	{file: 'vo_10', at: 19.3, len: 1.13, words: [0.04, 0.36]}, // And design.
-	...['Identity', 'Packaging', 'Social', 'Websites', 'Content', 'Ads'].map((_, i) => ({
-		file: `vo_${String(11 + i).padStart(2, '0')}`,
-		at: SCENES.services.start + i * SERVICE_DUR + 0.1,
-		len: [1.06, 0.94, 0.87, 0.98, 0.86, 0.84][i],
-		words: [0.04],
-	})),
-	{file: 'vo_17', at: 32.55, len: 2.19, words: [0.04, 0.36, 0.84, 1.3]}, // Everything your brand needs.
-	{file: 'vo_18', at: 34.95, len: 1.35, words: [0.04, 0.35, 0.6]}, // Under one roof.
-	{file: 'vo_19', at: 37.6, len: 1.43, words: [0.04, 0.32, 0.68, 0.98]}, // Sole House dot co.
+	// Identity / Websites / Content / Ads, the disciplines on solehouse.co (vo_12 Packaging and vo_13 Social are unused)
+	...[
+		{file: 'vo_11', len: 1.06},
+		{file: 'vo_14', len: 0.98},
+		{file: 'vo_15', len: 0.86},
+		{file: 'vo_16', len: 0.84},
+	].map((v, i) => ({...v, at: SCENES.services.start + i * SERVICE_DUR + 0.1, words: [0.04]})),
+	{file: 'vo_17', at: 31.35, len: 2.19, words: [0.04, 0.36, 0.84, 1.3]}, // Everything your brand needs.
+	{file: 'vo_18', at: 33.75, len: 1.35, words: [0.04, 0.35, 0.6]}, // Under one roof.
+	{file: 'vo_19', at: 36.4, len: 1.43, words: [0.04, 0.32, 0.68, 0.98]}, // Sole House dot co.
 ];
 
-/** absolute time of word w in clip n (1-based clip number) */
-export const word = (n: number, w: number) => VO[n - 1].at + VO[n - 1].words[w];
+const clip = (n: number) => {
+	const v = VO.find((c) => c.file === `vo_${String(n).padStart(2, '0')}`);
+	if (!v) throw new Error(`no clip ${n}`);
+	return v;
+};
+/** absolute time of word w in clip n (clip number as in the file name) */
+export const word = (n: number, w: number) => clip(n).at + clip(n).words[w];
 /** same, relative to a scene start */
 export const wordIn = (scene: keyof typeof SCENES, n: number, w: number) => word(n, w) - SCENES[scene].start;
 
-// ---- Hook (absolute == local) ----
+// ---- Hook (absolute == local): four shots from the site's photography ----
 export const HOOK = {
-	barIn: 0.05,
-	type1: [0.45, 1.85] as [number, number],
-	selectAll: 2.48,
-	type2: [2.72, 4.15] as [number, number],
-	enter: 4.6,
-	chips: 4.72,
-	collapse: 7.12,
-	button: 7.36,
-	cursorIn: 7.5,
-	hover: 7.98,
-	click: 8.32,
+	shots: [0, 2.4, 5.3] as const, // desk, jet, hall (the hall runs to the end of the hook)
+	l1: [word(1, 0), word(1, 2), word(1, 4)], // THINKING OF / STARTING A / business?
+	l2: [word(2, 0), word(2, 2), word(2, 5)], // WANT IT / POSITIONED AS A / global brand?
+	cities: word(2, 6) - 0.1,
+	l3: [word(3, 0), word(3, 3)], // BUT DON'T KNOW / where to start?
+	l3out: 7.05,
+	l4: [word(4, 0), word(4, 1)], // START / here.
+	cursorIn: 7.35,
+	click: 7.98, // the cursor clicks the doorway of light
+	dive: [8.0, 8.4] as [number, number],
 };
-const chipGaps = Array.from({length: 15}, (_, i) => 0.2 * Math.pow(0.88, i));
-export const CHIP_TIMES = chipGaps.reduce<number[]>((acc, g) => [...acc, acc[acc.length - 1] + g], [HOOK.chips]);
+/** the doorway in hero-hall.jpg, in screen px with cover-fit at 50% 50% */
+export const DOOR = {x: 528, y: 1418};
 
 // ---- Reveal (local) ----
-export const REVEAL = {logo: 0.05, dot: 1.4, sweep: 1.75, sub: 1.55};
+export const REVEAL = {white: [0, 0.65] as [number, number], logo: 0.3, dot: 1.45, labels: 1.15, sweep: 1.55, out: 2.15};
 
 // ---- Manifesto (local) ----
 export const MANI = {
+	we: wordIn('manifesto', 6, 0),
+	brands: wordIn('manifesto', 6, 2),
 	win: wordIn('manifesto', 6, 4),
 	live: wordIn('manifesto', 7, 1),
-	swap: 3.5,
+	curtain: [3.15, 3.75] as [number, number],
+	luxury: wordIn('manifesto', 8, 0),
+	are: wordIn('manifesto', 8, 1),
+	built: wordIn('manifesto', 8, 3),
 	differently: wordIn('manifesto', 8, 4),
 };
 
-// ---- Strategy (local) ----
+// ---- Strategy / Design (local) ----
 export const STRAT = {cursorIn: 0.45, grab: 1.0, release: 1.7};
-// ---- Design (local) ----
 export const DESIGN = {cursorIn: 0.35, drop: 1.2, invert: 1.5};
+/** headline timing inside a frame: line 1 with the first word, line 2 with the key word */
+export const PILLAR_WORDS = {
+	strategy: [wordIn('strategy', 9, 0), wordIn('strategy', 9, 3)],
+	design: [wordIn('design', 10, 0), wordIn('design', 10, 1)],
+};
 
 // ---- Services: per-demo click times on the demo's own 2.4s clock ----
 export const SERVICE_CLICKS: number[][] = [
-	[1.38], // branding: swatch
-	[1.2], // packaging: gloss toggle
-	[0.95, 1.08], // social: double tap
-	[1.1], // web: add to cart
+	[1.38], // identity: swatch
+	[1.1], // websites: add to cart
 	[0.75, 1.15, 1.55], // content: grab, drop (snap), export
 	[0.7], // ads: toggle
 ];
 
-// ---- Bento (local) ----
-export const BENTO = {phrases: [0.1, 2.5], collapse: 4.42};
+// ---- House: everything under one roof (local) ----
+export const HOUSE = {
+	l: [wordIn('house', 17, 0), wordIn('house', 17, 1), wordIn('house', 17, 3)], // EVERYTHING / YOUR BRAND / needs.
+	rows: 0.35,
+	swap: 2.3,
+	under: [wordIn('house', 18, 0), wordIn('house', 18, 1)], // UNDER / one roof.
+	columns: 2.45,
+	roof: 2.95,
+	out: 4.45,
+};
 
 // ---- CTA (local) ----
-export const CTA = {logo: 0.05, dot: 0.78, sweep: 1.05, url: wordIn('cta', 19, 2) - 0.05, button: 1.75, cursorIn: 2.2, hover: 2.7, click: 3.25, end: 6.0};
+export const CTA = {
+	logo: 0.1,
+	dot: 1.15,
+	sweep: 1.6,
+	url: wordIn('cta', 19, 2) - 0.05,
+	button: 1.75,
+	cursorIn: 2.0,
+	hover: 2.45,
+	click: 2.95,
+	contact: 3.35,
+	end: 6.0,
+};
 
-// ---- SFX ----
+// ---- SFX: warm and low only. No shimmer, chimes, pops or typing. ----
 export type Sfx = {file: string; at: number; vol?: number; rate?: number; dur?: number};
 
-// lead-in offsets so the audible transient/peak lands on the visual hit
-const CLICK_LEAD = 0.007;
-const WHOOSH_FAST_PEAK = 0.74;
-
-const click = (at: number, vol = 0.9): Sfx => ({file: 'click_mighty', at: at - CLICK_LEAD, vol});
-const whip = (cutAt: number, vol = 0.55): Sfx => ({file: 'whoosh_fast', at: cutAt - WHOOSH_FAST_PEAK + 0.02, vol});
+// measured onsets/peaks so the audible hit lands on the picture
+const PEAK = {whoosh_airy: 0.26, whoosh_fast: 0.73, whoosh_bass: 1.38, riser_cine: 2.2, boom_sub: 1.16, boom: 0.11};
+const at = (file: keyof typeof PEAK, hit: number, vol: number, rate = 1): Sfx => ({file, at: hit - PEAK[file] / rate, vol, rate});
+const click = (t: number, vol = 0.6): Sfx => ({file: 'click_mighty', at: t - 0.007, vol});
+const thump = (t: number, vol = 0.3, rate = 0.85): Sfx => ({file: 'tap_a', at: t, vol, rate});
 
 const buildSfx = (): Sfx[] => {
 	const s: Sfx[] = [];
 
-	// hook: search bar, typing, the enter key, then a storm of questions
-	s.push({file: 'shimmer', at: HOOK.barIn, vol: 0.22, rate: 1.2});
-	s.push({file: 'typing', at: HOOK.type1[0], vol: 0.5, dur: HOOK.type1[1] - HOOK.type1[0] + 0.05});
-	s.push({file: 'click_confirm', at: HOOK.selectAll, vol: 0.3, rate: 1.3});
-	s.push({file: 'whoosh_clean', at: 2.55, vol: 0.3});
-	s.push({file: 'typing', at: HOOK.type2[0], vol: 0.5, dur: HOOK.type2[1] - HOOK.type2[0] + 0.05});
-	s.push(click(HOOK.enter, 0.85));
-	s.push({file: 'whoosh_bass', at: HOOK.enter + 0.02, vol: 0.35});
-	const pops = ['pop_a', 'pop_b', 'pop_c', 'pop_msg'];
-	CHIP_TIMES.forEach((t, i) => s.push({file: pops[i % 4], at: t, vol: 0.3 + 0.025 * i, rate: 0.9 + ((i * 7) % 6) * 0.05}));
-	s.push({file: 'whoosh_airy', at: HOOK.collapse - 0.08, vol: 0.65});
-	s.push({file: 'pop_b', at: HOOK.button + 0.04, vol: 0.4, rate: 0.85});
+	// hook: soft air on each photo cut, the click on the doorway, then the dive into the light
+	s.push(at('whoosh_airy', HOOK.shots[1], 0.32, 0.8));
+	s.push(at('whoosh_airy', HOOK.shots[2], 0.32, 0.8));
+	s.push(click(HOOK.click, 0.55));
+	s.push(thump(HOOK.click + 0.01, 0.35, 0.75));
 	const rv = SCENES.reveal.start;
-	s.push({file: 'riser_cine', at: rv - 2.21, vol: 0.5});
-	s.push(click(HOOK.click, 1));
-	s.push(whip(rv, 0.5));
+	s.push(at('riser_cine', rv, 0.42));
+	s.push(at('whoosh_bass', HOOK.dive[1] - 0.05, 0.45));
 
-	// reveal: boom on the flash, a soft tick when the full stop lands
-	s.push({file: 'boom', at: rv, vol: 1});
-	s.push({file: 'shimmer', at: rv + 0.05, vol: 0.5});
-	s.push({file: 'click_confirm', at: rv + REVEAL.dot + 0.02, vol: 0.6});
-	s.push({file: 'pop_a', at: rv + REVEAL.dot + 0.04, vol: 0.3, rate: 0.7});
+	// reveal: one deep, warm hit as the light gives way to the logo
+	s.push(at('boom', rv + 0.02, 0.75, 0.8));
+	s.push(at('boom_sub', rv + 0.1, 0.55));
+	s.push(thump(rv + REVEAL.dot + 0.25, 0.22, 0.7));
 
 	// manifesto
 	const mf = SCENES.manifesto.start;
-	s.push(whip(mf, 0.4));
-	s.push({file: 'boom_sub', at: mf + MANI.win - 0.01, vol: 0.75});
-	s.push({file: 'boom', at: mf + MANI.win - 0.01, vol: 0.3, rate: 1.5});
-	s.push({file: 'whoosh_clean', at: mf + MANI.live - 0.25, vol: 0.45});
-	s.push({file: 'shimmer', at: mf + MANI.live, vol: 0.3});
-	s.push(whip(mf + MANI.swap + 0.1, 0.45));
-	Array.from({length: 12}).forEach((_, i) => s.push({file: 'tap_a', at: mf + MANI.differently + 0.02 + i * 0.045, vol: 0.18 + i * 0.01, rate: 0.9 + (i % 4) * 0.08}));
-	s.push({file: 'shimmer', at: mf + MANI.differently + 0.5, vol: 0.3});
+	s.push(at('whoosh_fast', mf, 0.3, 0.9));
+	s.push(at('boom_sub', mf + MANI.win + 0.05, 0.45));
+	s.push(at('whoosh_airy', mf + MANI.live + 0.1, 0.25, 0.75));
+	s.push(at('whoosh_bass', mf + MANI.curtain[0] + 0.35, 0.4));
 
-	// strategy: grab the brand dot, drag it to global luxury, snap
+	// every frame from here wipes up over the last one
+	const wipe = (t0: number, vol = 0.32) => s.push(at('whoosh_fast', t0 + 0.28, vol, 0.95));
+
+	// strategy: grab the brand dot, drag it to global luxury, let go
 	const st = SCENES.strategy.start;
-	s.push(whip(st, 0.55));
-	s.push({file: 'pop_c', at: st + 0.45, vol: 0.25});
-	s.push(click(st + STRAT.grab, 0.85));
-	s.push({file: 'whoosh_clean', at: st + STRAT.grab + 0.08, vol: 0.3, rate: 1.2});
-	s.push({file: 'click_confirm', at: st + STRAT.release, vol: 0.6});
-	s.push({file: 'success', at: st + STRAT.release + 0.05, vol: 0.45});
+	wipe(st);
+	s.push(click(st + STRAT.grab, 0.55));
+	s.push(click(st + STRAT.release, 0.45));
+	s.push(thump(st + STRAT.release + 0.01, 0.35));
 
 	// design: the full stop is dropped into the logo, then the artboard inverts
 	const dg = SCENES.design.start;
-	s.push(whip(dg, 0.55));
-	s.push(click(dg + DESIGN.drop, 0.9));
-	s.push({file: 'pop_b', at: dg + DESIGN.drop + 0.03, vol: 0.35, rate: 0.8});
-	s.push({file: 'whoosh_airy', at: dg + DESIGN.invert - 0.1, vol: 0.4});
-	s.push({file: 'shimmer', at: dg + DESIGN.invert + 0.05, vol: 0.3});
+	wipe(dg);
+	s.push(click(dg + DESIGN.drop, 0.55));
+	s.push(thump(dg + DESIGN.drop + 0.01, 0.3));
+	s.push(at('whoosh_airy', dg + DESIGN.invert + 0.2, 0.22, 0.75));
 
 	// services (demo clock → real time)
 	const sv = (i: number, demoT: number) => SCENES.services.start + i * SERVICE_DUR + demoT / DEMO_SPEED;
 	SERVICE_CLICKS.forEach((clicks, i) => {
-		s.push(whip(SCENES.services.start + i * SERVICE_DUR, 0.5));
-		clicks.forEach((c, k) => s.push(click(sv(i, c), i === 2 ? 0.7 : 0.9 - k * 0.05)));
+		wipe(SCENES.services.start + i * SERVICE_DUR);
+		clicks.forEach((c, k) => s.push(click(sv(i, c), 0.55 - k * 0.05)));
 	});
-	s.push({file: 'pop_a', at: sv(0, 0.72), vol: 0.22, rate: 1.2}); // swatches
-	s.push({file: 'whoosh_airy', at: sv(0, 1.4), vol: 0.3, rate: 1.3}); // invert wipe
-	s.push({file: 'shimmer', at: sv(1, 1.25), vol: 0.3}); // gloss sheen
-	s.push({file: 'pop_a', at: sv(2, 1.12), vol: 0.5}); // heart
-	s.push({file: 'success', at: sv(3, 1.45), vol: 0.5}); // added to cart
-	s.push({file: 'pop_b', at: sv(3, 1.52), vol: 0.3}); // cart badge
-	s.push({file: 'click_confirm', at: sv(4, 1.15), vol: 0.5}); // snap
-	s.push({file: 'success', at: sv(4, 2.08), vol: 0.35, rate: 1.12}); // exported
-	s.push({file: 'click_confirm', at: sv(5, 0.72), vol: 0.55}); // toggle on
+	s.push(at('whoosh_airy', sv(0, 1.62), 0.22, 0.75)); // ivory fill wipes across the mark
+	s.push(thump(sv(1, 1.5), 0.3)); // added to cart
+	s.push(thump(sv(2, 1.15), 0.25)); // clip snaps
+	s.push(thump(sv(3, 0.72), 0.3)); // campaign on
 
-	// bento
-	const bt = SCENES.bento.start;
-	s.push(whip(bt, 0.6));
-	[0, 1, 2, 3, 4, 5].forEach((i) => s.push({file: 'tap_a', at: bt + 0.18 + i * 0.06, vol: 0.32}));
-	s.push({file: 'whoosh_clean', at: bt + BENTO.phrases[1] - 0.2, vol: 0.3});
-	s.push({file: 'whoosh_airy', at: bt + BENTO.collapse - 0.05, vol: 0.6});
+	// house: list, then the five columns rise under one roof
+	const hs = SCENES.house.start;
+	wipe(hs, 0.3);
+	[0, 1, 2, 3, 4].forEach((i) => s.push(thump(hs + HOUSE.rows + 0.1 + i * 0.12, 0.14, 0.8)));
+	s.push(at('whoosh_bass', hs + HOUSE.columns + 0.35, 0.45));
+	s.push(at('boom_sub', hs + HOUSE.roof + 0.45, 0.35));
 
 	// cta
 	const ct = SCENES.cta.start;
-	s.push({file: 'shimmer', at: ct + 0.05, vol: 0.4});
-	s.push({file: 'click_confirm', at: ct + CTA.dot + 0.02, vol: 0.55});
-	s.push({file: 'pop_b', at: ct + CTA.button + 0.05, vol: 0.35});
-	s.push(click(ct + CTA.click, 1));
-	s.push({file: 'success', at: ct + CTA.click + 0.06, vol: 0.65});
+	s.push(at('boom_sub', ct + 0.7, 0.4));
+	s.push(click(ct + CTA.click, 0.7));
+	s.push(thump(ct + CTA.click + 0.01, 0.4, 0.8));
 	return s;
 };
 
 export const SFX = buildSfx();
 
-// music: bass + drums loops (19.2s, 8 bars). Plays under the hook, drops out for "Start here.",
+// music: bass + drums loops (19.2s, 8 bars). Plays under the hook, drops out for the click on the door,
 // re-enters on the logo reveal and runs to the end.
 export const MUSIC = {
-	hookEnd: HOOK.collapse + 0.1,
+	hookEnd: HOOK.click,
 	reenter: SCENES.reveal.start,
-	fadeOutStart: TOTAL - 1.4,
+	fadeOutStart: TOTAL - 1.6,
 };
