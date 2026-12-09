@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MW — AI Artist</title>
-<meta name="claude:search" content="Portfolio website for MW, an AI artist who makes realistic AI images and short videos for brands. Visitors move the cursor over his portrait to reveal a glowing machine view made of characters, scroll a pinned reel of a fashion campaign for FTHIRTYTHREE and a colourway switcher for ZAM Studios, and play a Real or AI guessing game. Black chrome and silver palette, a giant chrome serif MW monogram and a hand-drawn signature, like an award-winning creative portfolio.">
+<meta name="claude:search" content="Portfolio website for MW, an AI artist who makes realistic AI images and short videos for brands. Visitors move the cursor over his portrait to reveal a glowing machine view made of characters, watch short AI films for a fashion brand and a car, scroll a pinned reel of a fashion campaign for FTHIRTYTHREE and a colourway switcher for ZAM Studios, and play a Real or AI guessing game. Black chrome and silver palette, a giant chrome serif MW monogram and a hand-drawn signature, like an award-winning creative portfolio.">
 <meta name="description" content="MW — AI artist. Realistic AI visuals and short videos for brands in fashion, real estate, cosmetics, sports, film and music.">
 <meta name="theme-color" content="#060607">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,7 +33,7 @@
 <header class="nav" id="nav">
   <a href="#top" class="nav__logo" aria-label="MW, back to top">MW</a>
   <nav class="nav__links" aria-label="Primary">
-    <a href="#work">Work</a><a href="#about">About</a><a href="#services">Services</a><a href="#contact">Contact</a>
+    <a href="#work">Work</a><a href="#films">Films</a><a href="#about">About</a><a href="#services">Services</a><a href="#contact">Contact</a>
   </nav>
   <a class="nav__cta magnetic" href="#contact"><span class="pulse"></span>Available for projects</a>
   <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
@@ -41,7 +41,7 @@
 
 <div class="menu" id="menu" hidden>
   <nav aria-label="Mobile">
-    <a href="#work">Work</a><a href="#about">About</a><a href="#services">Services</a><a href="#contact">Contact</a>
+    <a href="#work">Work</a><a href="#films">Films</a><a href="#about">About</a><a href="#services">Services</a><a href="#contact">Contact</a>
   </nav>
   <p class="mono">AI visuals &amp; short videos for brands</p>
 </div>
@@ -84,8 +84,17 @@
   <section class="work" id="work">
     <header class="work__head band">
       <h2 class="h2" data-reveal>Selected <em>work</em></h2>
-      <p class="work__lede" data-reveal>Two brands. Eighteen frames. Not one photoshoot.</p>
+      <p class="work__lede" data-reveal>Two films. Eighteen frames. Not one photoshoot.</p>
     </header>
+
+    <!-- Films: silent previews loop while in view; "Play with sound" opens the full film -->
+    <div class="films" id="films">
+      <header class="films__head">
+        <h3 class="h3" data-reveal>Thirty seconds, <em>start to finish.</em></h3>
+        <p data-reveal>Short films made entirely with AI: the cars, the jet, the city lights. No location, no camera, no crew.</p>
+      </header>
+      <div id="filmList"></div>
+    </div>
 
     <!-- FTHIRTYTHREE: pinned horizontal reel -->
     <article class="reel" id="reel" aria-label="FTHIRTYTHREE campaign">
@@ -231,6 +240,12 @@
   <button class="lb__nav lb__prev" id="lbPrev" aria-label="Previous image">←</button>
   <figure class="lb__fig"><img id="lbImg" alt=""><figcaption id="lbCap" class="mono"></figcaption></figure>
   <button class="lb__nav lb__next" id="lbNext" aria-label="Next image">→</button>
+</dialog>
+
+<dialog class="player" id="player" aria-label="Film player">
+  <p class="player__cap mono" id="playerCap"></p>
+  <button class="lb__close" id="playerClose" aria-label="Close film">✕</button>
+  <video id="playerVideo" controls playsinline preload="none"></video>
 </dialog>
 
 <!-- MW signature: two pen strokes, drawn on with stroke-dashoffset -->

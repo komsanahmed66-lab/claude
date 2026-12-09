@@ -3,8 +3,18 @@
    To add work: drop the file in assets/work/ and add a line below.
    Images:  { src: 'assets/work/name.webp', w: 1600, h: 900, place: '…', note: '…', alt: '…' }
    Videos:  add  video: 'assets/work/name.mp4'  (src then acts as the poster image)
+   Films:   add an entry to films below: a full film with sound (src), a short silent loop (preview)
+            and a still (poster). Keep the full film around 1080p H.264 so it plays on every phone.
 ------------------------------------------------------------------- */
 window.MW_WORK = {
+  films: [
+    { title: 'Business in Egypt', client: 'FTHIRTYTHREE', kind: 'Brand film', length: '0:33',
+      src: 'assets/films/f33-business.mp4', preview: 'assets/films/f33-business-preview.mp4', poster: 'assets/films/f33-business-poster.webp',
+      alt: 'A man in a black FTHIRTYTHREE hoodie drives a dark sports car onto an airfield and boards a private jet with the F33 logo' },
+    { title: 'Night run', client: 'Dubai', kind: 'Automotive film', length: '0:34',
+      src: 'assets/films/night-run.mp4', preview: 'assets/films/night-run-preview.mp4', poster: 'assets/films/night-run-poster.webp',
+      alt: 'A red sports car speeding down a highway between Dubai skyscrapers at night, filmed from the air and from inside the car' }
+  ],
   f33: [
     { src: 'assets/work/f33-01.webp', w: 2000, h: 1129, place: 'Giza Plateau', note: 'Two classics, four looks', alt: 'Four models in knitwear and zip hoodies sitting on a black and a silver vintage convertible in front of a pyramid' },
     { src: 'assets/work/f33-02.webp', w: 1600, h: 903, place: 'Karnak', note: 'Red and black, between the columns', alt: 'Two men in cropped red and black zip hoodies and wide white trousers leaning on a carved temple column' },

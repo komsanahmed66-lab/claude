@@ -42,6 +42,23 @@
       </figure>
     </li>`).join('');
 
+  const FILMS = DATA.films || [];
+  const filmList = $('#filmList');
+  if (filmList) filmList.innerHTML = FILMS.map((f, i) => `
+    <article class="film" data-reveal>
+      <div class="film__frame">
+        <video class="film__prev" muted loop playsinline preload="none" poster="${esc(f.poster)}" data-src="${esc(f.preview)}" aria-hidden="true" tabindex="-1"></video>
+        <div class="film__shade" aria-hidden="true"></div>
+        <button class="film__hit" data-film="${i}" data-cursor="Play" aria-label="Play ${esc(f.title)} with sound, ${esc(f.length)}">
+          <span class="film__pill"><i aria-hidden="true">▶</i>Play with sound</span>
+        </button>
+      </div>
+      <div class="film__info">
+        <p class="mono">${esc(f.client)} · ${esc(f.kind)} · ${esc(f.length)}</p>
+        <h4 class="film__title">${esc(f.title)}</h4>
+      </div>
+    </article>`).join('');
+
   /* ---------------- smooth scroll ---------------- */
   let lenis = null;
   // smooth wheel scrolling is for mouse and trackpad only; touch screens keep the phone's own native scroll
@@ -140,6 +157,16 @@
     gsap.registerPlugin(ScrollTrigger);
     // the phone's address bar showing/hiding should not re-measure the pinned reel mid-scroll
     ScrollTrigger.config({ ignoreMobileResize: true });
+    // films open up from a rounded inset to full bleed as they scroll in
+    if (!reduced) $$('.film__frame').forEach((fr) => {
+      gsap.fromTo(fr, { clipPath: 'inset(8% 7% 8% 7% round 18px)' }, {
+        clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
+        scrollTrigger: { trigger: fr, start: 'top bottom', end: 'center 58%', scrub: true }
+      });
+      gsap.fromTo($('.film__prev', fr), { scale: 1.16 }, {
+        scale: 1, ease: 'none', scrollTrigger: { trigger: fr, start: 'top bottom', end: 'bottom top', scrub: true }
+      });
+    });
     const mm = gsap.matchMedia();
     // scrolling down slides the reel sideways on every screen size, phones included
     mm.add('(min-width: 0px)', () => {
@@ -192,6 +219,43 @@
     const n = DATA.zamSwatches.length, i = (zamI + k + n) % n;
     setSwatch(i); $$('.swatch', sw)[i].focus();
   });
+
+  /* ---------------- films ---------------- */
+  const player = $('#player'), pVid = $('#playerVideo'), pCap = $('#playerCap');
+  const previews = $$('.film__prev');
+  const playSafe = (v) => { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); };
+  const prevIO = new IntersectionObserver((ents) => ents.forEach((en) => {
+    const v = en.target;
+    v.dataset.vis = en.isIntersecting ? '1' : '';
+    if (en.isIntersecting) {
+      if (!v.getAttribute('src')) v.src = v.dataset.src;
+      if (!player.open) playSafe(v);
+    } else v.pause();
+  }), { threshold: 0.2 });
+  if (!reduced) previews.forEach((v) => prevIO.observe(v));
+
+  function playFilm(i) {
+    const f = FILMS[i];
+    if (!f) return;
+    previews.forEach((v) => v.pause());
+    pVid.poster = f.poster;
+    pVid.src = f.src;
+    pVid.setAttribute('aria-label', f.alt);
+    pCap.textContent = `${f.client} — ${f.title} · ${f.kind}`;
+    if (player.showModal) player.showModal(); else player.setAttribute('open', '');
+    if (lenis) lenis.stop();
+    playSafe(pVid);
+  }
+  function closeFilm() { if (player.close) player.close(); else player.removeAttribute('open'); afterFilm(); }
+  function afterFilm() {
+    pVid.pause(); pVid.removeAttribute('src'); pVid.load();
+    if (lenis) lenis.start();
+    if (!reduced) previews.forEach((v) => { if (v.dataset.vis) playSafe(v); });
+  }
+  player.addEventListener('close', afterFilm);
+  $('#playerClose').addEventListener('click', closeFilm);
+  player.addEventListener('click', (e) => { if (e.target === player) closeFilm(); });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-film]'); if (b) playFilm(+b.dataset.film); });
 
   /* ---------------- Real or AI? ---------------- */
   const Q = DATA.quiz.filter((i) => DATA.f33[i]);

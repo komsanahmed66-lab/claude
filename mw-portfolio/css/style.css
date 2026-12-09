@@ -223,6 +223,35 @@ html.pin .reel__btns { display: none; }
 }
 
 
+/* films */
+.films { padding-bottom: clamp(100px, 13vw, 200px); }
+.films__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px 40px; flex-wrap: wrap; padding: 0 var(--pad) clamp(36px, 5vw, 72px); }
+.films__head p { margin: 0; max-width: 38ch; color: var(--cream2); }
+.film { position: relative; }
+.film + .film { margin-top: clamp(70px, 11vh, 150px); }
+.film__frame { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 100vh; max-height: 100svh; overflow: hidden; background: var(--ink2); }
+.film__prev { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film__shade { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgba(6, 6, 7, .82) 0%, rgba(6, 6, 7, 0) 46%), linear-gradient(to bottom, rgba(6, 6, 7, .4), rgba(6, 6, 7, 0) 20%); }
+.film__hit { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; }
+.film__hit:focus-visible { outline-offset: -8px; }
+.film__pill { position: absolute; right: var(--pad); bottom: clamp(24px, 4vw, 60px); display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 24px 0 8px;
+  border-radius: 99px; border: 1px solid rgba(232, 234, 237, .3); background: rgba(6, 6, 7, .5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  font-size: 15px; font-weight: 500; color: var(--cream); transition: background-color .3s, border-color .3s, transform .5s var(--ease); }
+.film__pill i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--chrome-soft); color: var(--ink); font-style: normal; font-size: 13px; padding-left: 2px; }
+.film__hit:hover .film__pill, .film__hit:focus-visible .film__pill { background: rgba(6, 6, 7, .78); border-color: var(--cream); transform: scale(1.05); }
+.film__info { position: absolute; z-index: 3; left: var(--pad); right: 42%; bottom: clamp(24px, 4vw, 60px); pointer-events: none; }
+.film__info .mono { margin: 0 0 12px; color: var(--cream2); }
+.film__title { margin: 0; width: max-content; max-width: 100%; padding-right: .06em; font: 400 clamp(44px, 6.4vw, 112px)/.92 var(--serif); letter-spacing: -.02em;
+  background: var(--chrome-soft); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (max-width: 700px) {
+  .film__info { position: static; padding: 18px var(--pad) 0; }
+  .film__title { font-size: 44px; }
+  .film__shade { background: linear-gradient(to top, rgba(6, 6, 7, .55) 0%, rgba(6, 6, 7, 0) 40%); }
+  .film__pill { right: 12px; bottom: 12px; min-height: 44px; gap: 10px; padding: 0 16px 0 6px; font-size: 13px; }
+  .film__pill i { width: 32px; height: 32px; font-size: 11px; }
+}
+
 /* ZAM */
 .zam { padding-top: clamp(110px, 14vw, 220px); }
 .zam__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(30px, 6vw, 110px); align-items: end; margin-bottom: clamp(50px, 7vw, 110px); }
@@ -340,6 +369,14 @@ html.pin .reel__btns { display: none; }
 
 /* lightbox */
 html.has-cursor .lb { cursor: auto; }
+html.has-cursor .player { cursor: auto; }
+html.has-cursor .player button { cursor: pointer; }
+.player { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; color: var(--cream); }
+.player[open] { display: grid; place-items: center; animation: lbIn .5s var(--ease); }
+.player::backdrop { background: #000; }
+.player video { display: block; width: 100%; height: 100%; max-height: 100dvh; object-fit: contain; background: #000; }
+.player__cap { position: absolute; z-index: 2; left: 22px; top: 32px; right: 90px; margin: 0; color: var(--cream2); pointer-events: none; }
+.player .lb__close { z-index: 2; background: rgba(6, 6, 7, .6); }
 html.has-cursor .lb button { cursor: pointer; }
 .lb { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(6, 6, 7, .96); color: var(--cream); }
 .lb[open] { display: grid; grid-template-columns: 80px minmax(0, 1fr) 80px; align-items: center; animation: lbIn .5s var(--ease); }
