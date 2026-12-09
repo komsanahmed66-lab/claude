@@ -2,7 +2,7 @@
    The latent lens — MW's answer to the "helmet reveal".
    The portrait is drawn in WebGL. A liquid trail follows the cursor;
    inside it the photo is shown as the model "sees" it: a field of
-   glowing glyphs, gold for skin, linen-white for the shirt.
+   glowing glyphs in silver and white, with a chrome rim.
    On load the whole portrait denoises from that state, like a
    diffusion model finishing its last steps.
 ------------------------------------------------------------------- */
@@ -27,7 +27,7 @@ uniform float uIntro;    // 1 -> 0 while the portrait "generates"
 uniform float uScroll;   // 0 -> 1 as the hero scrolls away
 uniform float uCell;     // glyph cell, css px
 uniform float uGlyphN;
-uniform vec3  uInk, uGold, uLinen;
+uniform vec3  uInk, uSilver, uLinen;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){
@@ -78,14 +78,14 @@ void main(){
   float chaos = step(1. - (0.06 + uIntro * 0.85), hash(cid * 1.7 + floor(uTime * 16.)));
   idx = mix(idx, floor(flick * uGlyphN), chaos);
   float g = texture2D(uGlyph, vec2((idx + cuv.x) / uGlyphN, cuv.y)).r;
-  vec3 gcol = mix(uGold, uLinen, smoothstep(0.55, 0.9, lum));
+  vec3 gcol = mix(uSilver, uLinen, smoothstep(0.55, 0.9, lum));
   vec3 under = uInk * 0.85 * s.a + c0.rgb * 0.3;
   vec3 subj = mix(under, gcol * 1.15 * s.a, g);
 
   // the empty latent field around him
   float bidx = floor(hash(cid + floor(uTime * 2.5)) * uGlyphN * 0.55);
   float gb = texture2D(uGlyph, vec2((bidx + cuv.x) / uGlyphN, cuv.y)).r * 0.28 * (1. - s.a);
-  vec4 machine = vec4(subj + uGold * gb, s.a + gb);
+  vec4 machine = vec4(subj + uSilver * gb, s.a + gb);
   machine.rgb *= 0.9 + 0.1 * sin(px.y * 1.6);
 
   float dissolve = smoothstep(0.18, 0.95, uScroll);
@@ -93,7 +93,7 @@ void main(){
   vec4 col = mix(base, machine, L);
 
   float ra = rim * 0.85 * (0.55 + 0.45 * n) * (1. - uIntro);
-  col.rgb += uGold * ra;
+  col.rgb += uSilver * ra;
   col.a = max(col.a, ra);
   gl_FragColor = col;
 }`;
@@ -141,7 +141,7 @@ void main(){
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
     const U = {};
-    ['uImg', 'uMask', 'uGlyph', 'uRes', 'uRect', 'uTime', 'uIntro', 'uScroll', 'uCell', 'uGlyphN', 'uInk', 'uGold', 'uLinen']
+    ['uImg', 'uMask', 'uGlyph', 'uRes', 'uRect', 'uTime', 'uIntro', 'uScroll', 'uCell', 'uGlyphN', 'uInk', 'uSilver', 'uLinen']
       .forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
 
     const tex = (unit, source, premult) => {
@@ -167,9 +167,9 @@ void main(){
 
     gl.uniform1i(U.uImg, 0); gl.uniform1i(U.uMask, 1); gl.uniform1i(U.uGlyph, 2);
     gl.uniform1f(U.uGlyphN, CHARS.length);
-    gl.uniform3fv(U.uInk, hex('#0B1413'));
-    gl.uniform3fv(U.uGold, hex('#DDB37F'));
-    gl.uniform3fv(U.uLinen, hex('#E8EAE0'));
+    gl.uniform3fv(U.uInk, hex('#060607'));
+    gl.uniform3fv(U.uSilver, hex('#C4CAD2'));
+    gl.uniform3fv(U.uLinen, hex('#FFFFFF'));
 
     let W = 1, H = 1, rect = [0, 0, 1, 1];
     const ptr = { x: 0, y: 0, tx: 0, ty: 0, px: 0, py: 0, last: -1e9, seeded: false, inside: false };

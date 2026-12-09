@@ -28,7 +28,7 @@
     <li class="card card--${i % 3}">
       <figure>
         <button class="card__btn" data-lb="${i}" data-cursor="View" aria-label="Open ${esc(it.place)}: ${esc(it.note)}">
-          <div class="card__media gen">${media(it, false)}</div>
+          <div class="card__media">${media(it, false)}</div>
         </button>
         <figcaption><span>${esc(it.place)}</span><span class="mono">${esc(it.note)}</span></figcaption>
       </figure>
@@ -37,7 +37,7 @@
   $('#zamRow').innerHTML = DATA.zamMore.map((it, j) => `
     <li data-reveal>
       <figure>
-        <button class="zam__media gen" data-lb="${F + j}" data-cursor="View" aria-label="Open ${esc(it.note)}">${media(it)}</button>
+        <button class="zam__media" data-lb="${F + j}" data-cursor="View" aria-label="Open ${esc(it.note)}">${media(it)}</button>
         <figcaption><span>${esc(it.place)}</span><span class="mono">${esc(it.note)}</span></figcaption>
       </figure>
     </li>`).join('');
@@ -103,58 +103,6 @@
     if (en.isIntersecting) { sigIO.unobserve(en.target); drawSig(en.target, 0.2); }
   }), { threshold: 0.5 });
   $$('.sig--about, .sig--foot').forEach((s) => sigIO.observe(s));
-
-  /* ---------------- "generate" reveal: pixels -> photo ---------------- */
-  function pixelate(box, img) {
-    const r = box.getBoundingClientRect();
-    const W = Math.max(2, r.width), H = Math.max(2, r.height);
-    if (!img.naturalWidth) { box.classList.add('is-gen'); box.dataset.gen = 'done'; return; }
-    $$('.gen__cv, .gen__lbl', box).forEach((n) => n.remove());
-    const cv = document.createElement('canvas');
-    const ctx = cv.getContext('2d');
-    const d = Math.min(window.devicePixelRatio || 1, 1.5);
-    cv.width = Math.round(W * d); cv.height = Math.round(H * d); cv.className = 'gen__cv';
-    const lbl = document.createElement('span'); lbl.className = 'gen__lbl mono'; lbl.setAttribute('aria-hidden', 'true');
-    box.append(cv, lbl);
-    const small = document.createElement('canvas'), sctx = small.getContext('2d');
-    const ar = W / H, iar = img.naturalWidth / img.naturalHeight;
-    let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
-    if (iar > ar) { sw = sh * ar; sx = (img.naturalWidth - sw) / 2; } else { sh = sw / ar; sy = (img.naturalHeight - sh) / 2; }
-    const steps = [4, 7, 12, 20, 32, 52, 84, 136, 220];
-    let i = 0;
-    const tick = () => {
-      if (i < steps.length) {
-        const w = steps[i], h = Math.max(1, Math.round(steps[i] / ar));
-        small.width = w; small.height = h;
-        sctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(small, 0, 0, w, h, 0, 0, cv.width, cv.height);
-        lbl.textContent = `Generating · ${Math.round(((i + 1) / steps.length) * 100)}%`;
-        i += 1;
-        setTimeout(tick, 60 + i * 14);
-      } else {
-        box.classList.add('is-gen'); cv.classList.add('is-out'); lbl.classList.add('is-out');
-        box.dataset.gen = 'done';
-        setTimeout(() => { cv.remove(); lbl.remove(); }, 800);
-      }
-    };
-    tick();
-  }
-  function generate(box) {
-    if (box.dataset.gen === 'run') return;
-    const img = $('img', box);
-    if (!img || reduced) { box.classList.add('is-gen'); return; }
-    box.dataset.gen = 'run';
-    box.classList.remove('is-gen');
-    const ready = img.complete && img.naturalWidth
-      ? Promise.resolve()
-      : new Promise((res) => { img.addEventListener('load', res, { once: true }); img.addEventListener('error', res, { once: true }); });
-    ready.then(() => pixelate(box, img));
-  }
-  const genIO = new IntersectionObserver((ents) => ents.forEach((en) => {
-    if (en.isIntersecting) { genIO.unobserve(en.target); generate(en.target); }
-  }), { threshold: 0.3 });
-  $$('.gen').forEach((b) => genIO.observe(b));
 
   /* ---------------- reveals ---------------- */
   $$('[data-reveal]').forEach((el) => {
@@ -226,7 +174,10 @@
     $$('.swatch', sw).forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
     const s = DATA.zamSwatches[i];
     zamMain.dataset.lb = String(F + Z + i);
-    const go = () => { zamImg.src = s.src; zamImg.alt = s.alt; zamMain.dataset.gen = ''; generate(zamMain); };
+    const go = () => {
+      zamImg.classList.add('is-swap');
+      setTimeout(() => { zamImg.src = s.src; zamImg.alt = s.alt; zamImg.classList.remove('is-swap'); }, reduced ? 0 : 220);
+    };
     const pre = new Image(); pre.onload = go; pre.onerror = go; pre.src = s.src;
   }
   sw.addEventListener('click', (e) => { const b = e.target.closest('.swatch'); if (b) setSwatch(+b.dataset.i); });
