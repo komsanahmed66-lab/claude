@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MW — AI Artist</title>
+<meta name="claude:search" content="Portfolio website for MW, an AI artist who makes realistic AI images and short videos for brands. Visitors move the cursor over his portrait to reveal a glowing machine view made of characters, scroll a pinned reel of a fashion campaign for FTHIRTYTHREE and a colourway switcher for ZAM Studios, and play a Real or AI guessing game. Night palette with champagne gold, a giant serif MW monogram and a hand-drawn signature, like an award-winning creative portfolio.">
+<meta name="description" content="MW — AI artist. Realistic AI visuals and short videos for brands in fashion, real estate, cosmetics, sports, film and music.">
+<meta name="theme-color" content="#0B1413">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="preload" as="image" href="assets/portrait/mw-cutout.webp">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="is-loading">
+
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><span class="cursor__label"></span></span></div>
+
+<!-- Loader: the page "generates" itself -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__top mono"><span>MW — generator</span><span id="ldSeed">seed</span></div>
+  <p class="loader__prompt mono"><span class="loader__caret">›</span> <span id="ldPrompt"></span><span class="loader__blink"></span></p>
+  <div class="loader__bottom">
+    <span class="mono" id="ldStep">Denoising · step 0 of 50</span>
+    <span class="loader__pct" id="ldPct">0</span>
+  </div>
+  <div class="loader__bar"><i id="ldBar"></i></div>
+</div>
+
+<header class="nav" id="nav">
+  <a href="#top" class="nav__logo" aria-label="MW, back to top">MW</a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="#work">Work</a><a href="#about">About</a><a href="#services">Services</a><a href="#contact">Contact</a>
+  </nav>
+  <a class="nav__cta magnetic" href="#contact"><span class="pulse"></span>Available for projects</a>
+  <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav aria-label="Mobile">
+    <a href="#work">Work</a><a href="#about">About</a><a href="#services">Services</a><a href="#contact">Contact</a>
+  </nav>
+  <p class="mono">AI visuals &amp; short videos for brands</p>
+</div>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" id="hero" data-cursor-mode="lens">
+    <div class="hero__mono" aria-hidden="true"><span class="hero__m">M</span><span class="hero__w">W</span></div>
+    <img class="hero__img" id="heroImg" src="assets/portrait/mw-cutout.webp" width="2104" height="2417" alt="MW in a white linen shirt, photographed at night">
+    <canvas class="hero__gl" id="heroGl" aria-hidden="true"></canvas>
+    <div class="hero__shade" aria-hidden="true"></div>
+
+    <svg class="sig sig--hero" id="sigHero" viewBox="0 0 520 250" aria-hidden="true"><use href="#sigPaths"/></svg>
+
+    <div class="hero__copy">
+      <h1 class="hero__title"><span class="sr">MW — </span><em>AI artist.</em> Realistic visuals and short videos for brands.</h1>
+    </div>
+    <p class="hero__hint mono"><span class="hint-desk">Move across the photo — see what the machine sees</span><span class="hint-touch">Drag across the photo</span></p>
+    <a class="hero__scroll mono" href="#intro">Scroll<i></i></a>
+  </section>
+
+  <!-- MANIFESTO -->
+  <section class="manifesto band" id="intro">
+    <p class="manifesto__text" id="manifesto">I transform ideas — even the most <em>imaginative</em> concepts — into visuals so <em>real</em>, it's hard to tell they were generated.</p>
+    <div class="manifesto__foot">
+      <p data-reveal>Highly realistic images and professional-quality videos that look completely natural and authentic.</p>
+      <p class="mono" data-reveal>Images · Short videos · Campaigns</p>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <section class="marquee" aria-label="Industries">
+    <div class="marquee__track" id="marquee">
+      <span>Real estate</span><i></i><span class="o">Artists</span><i></i><span>Filmmakers</span><i></i><span class="o">Cosmetics</span><i></i><span>Sports</span><i></i><span class="o">Fashion</span><i></i>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section class="work" id="work">
+    <header class="work__head band">
+      <h2 class="h2" data-reveal>Selected <em>work</em></h2>
+      <p class="work__lede" data-reveal>Two brands. Eighteen frames. Not one photoshoot.</p>
+    </header>
+
+    <!-- FTHIRTYTHREE: pinned horizontal reel -->
+    <article class="reel" id="reel" aria-label="FTHIRTYTHREE campaign">
+      <div class="reel__viewport" id="reelViewport">
+        <ul class="reel__track" id="reelTrack">
+          <li class="reel__intro">
+            <img class="reel__logo" src="assets/logos/f33.png" width="1428" height="328" alt="FTHIRTYTHREE">
+            <dl class="meta">
+              <div><dt>Client</dt><dd>FTHIRTYTHREE</dd></div>
+              <div><dt>Work</dt><dd>Fashion campaign</dd></div>
+              <div><dt>Locations</dt><dd>Giza · Karnak · Abu Simbel · The museum</dd></div>
+            </dl>
+            <p>A streetwear campaign staged across Egypt's monuments — pyramids at noon, temples after dark, gold behind museum glass. No permits, no flights, no crew. Just the vision, made real.</p>
+            <p class="mono reel__drag">Scroll to travel →</p>
+          </li>
+          <!-- cards rendered from js/data.js -->
+        </ul>
+      </div>
+      <div class="reel__ui">
+        <div class="reel__bar"><i id="reelBar"></i></div>
+        <div class="reel__btns">
+          <button class="rbtn" id="reelPrev" aria-label="Previous frame">←</button>
+          <button class="rbtn" id="reelNext" aria-label="Next frame">→</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- ZAM Studios -->
+    <article class="zam band" id="zam" aria-label="ZAM Studios">
+      <div class="zam__head">
+        <img class="zam__logo" src="assets/logos/zam.png" width="1112" height="738" alt="ZAM, established 2023" data-reveal>
+        <div data-reveal>
+          <dl class="meta">
+            <div><dt>Client</dt><dd>ZAM Studios</dd></div>
+            <div><dt>Work</dt><dd>Loungewear lookbook</dd></div>
+            <div><dt>Set</dt><dd>The velvet room</dd></div>
+          </dl>
+          <p>Blue velvet, a red shag rug and one orange arc lamp — a single studio set that carries the whole line.</p>
+        </div>
+      </div>
+
+      <div class="zam__switch">
+        <button class="zam__main gen" id="zamMain" data-cursor="View" aria-label="Open this colourway full screen">
+          <img id="zamImg" src="assets/work/zam-03.webp" width="1275" height="1700" alt="" loading="lazy" decoding="async">
+        </button>
+        <div class="zam__side">
+          <h3 class="h3" data-reveal>Same set. Same pose. <em>Every colourway.</em></h3>
+          <p data-reveal>Pick a colour and watch the frame regenerate. Matching light, framing and fit across a whole line is where AI earns its place in a lookbook.</p>
+          <div class="swatches" id="swatches" role="radiogroup" aria-label="Colourway"></div>
+        </div>
+      </div>
+
+      <ul class="zam__row" id="zamRow"></ul>
+    </article>
+  </section>
+
+  <!-- REAL OR AI -->
+  <section class="quiz band" id="quiz">
+    <div class="quiz__head">
+      <h2 class="h2" data-reveal>Real or <em>AI?</em></h2>
+      <p data-reveal>Look closely. Then make your call.</p>
+    </div>
+    <div class="quiz__stage">
+      <figure class="quiz__frame" id="quizFrame">
+        <img id="quizImg" src="assets/work/f33-08.webp" width="2000" height="1129" alt="" loading="lazy" decoding="async">
+        <div class="quiz__scan" aria-hidden="true"></div>
+        <div class="quiz__verdict" id="quizVerdict" hidden>
+          <span class="quiz__stamp mono">AI-generated</span>
+          <p class="quiz__big" id="quizBig"></p>
+        </div>
+      </figure>
+      <div class="quiz__ctrl">
+        <p class="mono quiz__round" id="quizRound">Frame 1 of 4</p>
+        <div class="quiz__btns" id="quizBtns">
+          <button class="btn" data-guess="real">Real photo</button>
+          <button class="btn btn--gold" data-guess="ai">AI-generated</button>
+        </div>
+        <p class="quiz__msg" id="quizMsg" aria-live="polite"></p>
+        <button class="btn btn--line" id="quizNext" hidden>Next frame →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about band" id="about">
+    <figure class="about__photo" data-reveal>
+      <div class="about__frame"><img id="aboutImg" src="assets/portrait/mw-portrait.webp" width="1400" height="1799" alt="MW at night in a white linen shirt, city lights behind him" loading="lazy" decoding="async"></div>
+      <svg class="sig sig--about" viewBox="0 0 520 250" aria-hidden="true"><use href="#sigPaths"/></svg>
+    </figure>
+    <div class="about__text">
+      <h2 class="h2" data-reveal>Six months. <em>Six industries.</em></h2>
+      <p class="about__lead" data-reveal>I've been working in the AI industry for the past six months, collaborating with a wide range of industries and creative fields — real estate, artists, filmmakers, cosmetics, sports and fashion.</p>
+      <p data-reveal>I specialize in transforming ideas — even the most imaginative concepts — into highly realistic visuals, including professional-quality videos and images that look completely natural and authentic.</p>
+      <blockquote class="about__quote" data-reveal>My goal is to bring any vision to life through AI — simply, efficiently, professionally.</blockquote>
+      <ul class="facts" data-reveal>
+        <li><b>6</b><span>industries served</span></li>
+        <li><b>2</b><span>formats — images and short videos</span></li>
+        <li><b>∞</b><span>locations, without leaving the studio</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="services band" id="services">
+    <h2 class="h2" data-reveal>Why brands <em>go AI</em></h2>
+    <div class="why">
+      <div class="why__item" data-reveal><h3>Faster.</h3><p>Faster turnaround times — from brief to finished visuals in a fraction of a traditional production schedule.</p></div>
+      <div class="why__item" data-reveal><h3>Leaner.</h3><p>Lower production costs than traditional methods. No locations, travel, sets or crews — the budget goes into the idea.</p></div>
+      <div class="why__item" data-reveal><h3>Limitless.</h3><p>Any vision, even the most imaginative, brought to life in a simple, efficient and professional way.</p></div>
+    </div>
+    <ul class="svc">
+      <li class="svc__row" data-reveal><span class="svc__name">AI visuals &amp; campaigns</span><span class="svc__desc">Key visuals, lookbooks and campaign imagery that read as photography.</span><span class="svc__arrow">↗</span></li>
+      <li class="svc__row" data-reveal><span class="svc__name">Short videos &amp; ads</span><span class="svc__desc">Short-form films and ads for social, with motion that feels shot, not rendered.</span><span class="svc__arrow">↗</span></li>
+      <li class="svc__row" data-reveal><span class="svc__name">Fashion &amp; cosmetics</span><span class="svc__desc">Products and looks on any model, in any place, in every colourway.</span><span class="svc__arrow">↗</span></li>
+      <li class="svc__row" data-reveal><span class="svc__name">Real estate</span><span class="svc__desc">Spaces visualized before they are built, staged or finished.</span><span class="svc__arrow">↗</span></li>
+      <li class="svc__row" data-reveal><span class="svc__name">Artists, film &amp; sports</span><span class="svc__desc">Covers, concept frames and scenes for musicians, filmmakers and athletes.</span><span class="svc__arrow">↗</span></li>
+    </ul>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact">
+    <p class="mono" data-reveal>Got an idea, however wild?</p>
+    <h2 class="contact__title" data-reveal>Let's make it <em>real.</em></h2>
+    <div class="contact__row" data-reveal>
+      <a class="contact__btn magnetic" href="https://www.instagram.com/muhabelwakeell/" target="_blank" rel="noopener" data-cursor="Say hi">Start a project <span>↗</span></a>
+      <p>Send a message on <a href="https://www.instagram.com/muhabelwakeell/" target="_blank" rel="noopener">Instagram</a> — briefs, references, half-ideas welcome.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <svg class="sig sig--foot" id="sigFoot" viewBox="0 0 520 250" aria-hidden="true"><use href="#sigPaths"/></svg>
+  <div class="footer__row">
+    <span>© 2026 MW — AI artist</span>
+    <a href="https://www.instagram.com/muhabelwakeell/" target="_blank" rel="noopener">Instagram ↗</a>
+    <a href="#top" id="toTop">Back to top ↑</a>
+  </div>
+</footer>
+
+<!-- Lightbox -->
+<dialog class="lb" id="lb" aria-label="Image viewer">
+  <button class="lb__close" id="lbClose" aria-label="Close">✕</button>
+  <button class="lb__nav lb__prev" id="lbPrev" aria-label="Previous image">←</button>
+  <figure class="lb__fig"><img id="lbImg" alt=""><figcaption id="lbCap" class="mono"></figcaption></figure>
+  <button class="lb__nav lb__next" id="lbNext" aria-label="Next image">→</button>
+</dialog>
+
+<!-- MW signature: two pen strokes, drawn on with stroke-dashoffset -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="sigPaths" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path class="sig__a" d="M22 194 C34 190 50 152 64 114 C76 82 88 54 98 36 C102 30 107 31 107 40 C107 70 109 96 113 118 C115 125 119 125 123 117 C135 90 147 62 161 40 C165 34 170 36 170 45 C168 90 162 140 158 184 C157 193 162 194 168 187"/>
+      <path class="sig__b" d="M198 56 C202 45 212 42 216 52 C216 100 219 150 229 184 C232 192 237 192 241 184 C249 160 257 134 265 116 C269 110 273 112 274 120 C277 146 283 170 291 184 C295 192 300 192 304 184 C319 148 335 92 353 46 C368 26 388 42 378 84 C368 124 340 172 290 198 C230 228 110 234 62 226 C34 220 40 206 82 206 C184 204 344 206 498 196"/>
+    </g>
+  </defs>
+</svg>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/lens.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

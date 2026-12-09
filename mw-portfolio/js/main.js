@@ -1,0 +1,487 @@
+{
+  'use strict';
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement;
+  const body = document.body;
+  const DATA = window.MW_WORK || { f33: [], zamSwatches: [], zamMore: [], quiz: [] };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const hasGsap = !!(window.gsap && window.ScrollTrigger);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+  /* ---------------- content ---------------- */
+  const media = (it, lazy = true) => it.video
+    ? `<video src="${esc(it.video)}" poster="${esc(it.src)}" muted loop playsinline autoplay preload="metadata" aria-label="${esc(it.alt)}"></video>`
+    : `<img src="${esc(it.src)}" width="${+it.w || 1600}" height="${+it.h || 900}" alt="${esc(it.alt)}"${lazy ? ' loading="lazy"' : ''} decoding="async">`;
+
+  const F = DATA.f33.length, Z = DATA.zamMore.length;
+  const LB = [
+    ...DATA.f33.map((it) => ({ ...it, brand: 'FTHIRTYTHREE' })),
+    ...DATA.zamMore.map((it) => ({ ...it, brand: 'ZAM Studios' })),
+    ...DATA.zamSwatches.map((it) => ({ ...it, brand: 'ZAM Studios', place: it.name, note: 'Colourway' }))
+  ];
+
+  $('#reelTrack').insertAdjacentHTML('beforeend', DATA.f33.map((it, i) => `
+    <li class="card card--${i % 3}">
+      <figure>
+        <button class="card__btn" data-lb="${i}" data-cursor="View" aria-label="Open ${esc(it.place)}: ${esc(it.note)}">
+          <div class="card__media gen">${media(it, false)}</div>
+        </button>
+        <figcaption><span>${esc(it.place)}</span><span class="mono">${esc(it.note)}</span></figcaption>
+      </figure>
+    </li>`).join(''));
+
+  $('#zamRow').innerHTML = DATA.zamMore.map((it, j) => `
+    <li data-reveal>
+      <figure>
+        <button class="zam__media gen" data-lb="${F + j}" data-cursor="View" aria-label="Open ${esc(it.note)}">${media(it)}</button>
+        <figcaption><span>${esc(it.place)}</span><span class="mono">${esc(it.note)}</span></figcaption>
+      </figure>
+    </li>`).join('');
+
+  /* ---------------- smooth scroll ---------------- */
+  let lenis = null;
+  if (window.Lenis && !reduced) {
+    lenis = new window.Lenis({ lerp: 0.085, smoothWheel: true });
+    if (hasGsap) {
+      lenis.on('scroll', window.ScrollTrigger.update);
+      window.gsap.ticker.add((t) => lenis.raf(t * 1000));
+      window.gsap.ticker.lagSmoothing(0);
+    } else {
+      const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+      requestAnimationFrame(raf);
+    }
+    lenis.stop();
+  }
+
+  /* ---------------- menu ---------------- */
+  const burger = $('#burger'), menu = $('#menu');
+  const openMenu = () => { menu.hidden = false; burger.setAttribute('aria-expanded', 'true'); burger.setAttribute('aria-label', 'Close menu'); if (lenis) lenis.stop(); };
+  const closeMenu = () => {
+    if (menu.hidden) return;
+    menu.hidden = true; burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Open menu');
+    if (lenis) lenis.start();
+  };
+  burger.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu()));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const id = a.getAttribute('href');
+    const target = id === '#top' ? 0 : (id.length > 1 ? document.getElementById(id.slice(1)) : null);
+    if (target === null) return;
+    e.preventDefault();
+    closeMenu();
+    if (lenis) lenis.scrollTo(target, { duration: 1.6 });
+    else if (target === 0) window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    else target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  });
+
+  /* ---------------- signature ---------------- */
+  const sigTpl = $('#sigPaths');
+  $$('svg.sig').forEach((svg) => { const g = sigTpl.cloneNode(true); g.removeAttribute('id'); svg.replaceChildren(g); });
+  function drawSig(svg, delay = 0) {
+    if (!svg || svg.dataset.drawn) return;
+    svg.dataset.drawn = '1';
+    let t = delay;
+    $$('path', svg).forEach((p) => {
+      const L = p.getTotalLength();
+      p.style.strokeDasharray = String(L);
+      p.style.strokeDashoffset = reduced || !p.animate ? '0' : String(L);
+      if (reduced || !p.animate) return;
+      const dur = Math.max(0.55, L / 560);
+      p.animate([{ strokeDashoffset: String(L) }, { strokeDashoffset: '0' }],
+        { duration: dur * 1000, delay: t * 1000, easing: 'cubic-bezier(.55,.08,.3,1)', fill: 'forwards' });
+      t += dur + 0.05;
+    });
+  }
+  const sigIO = new IntersectionObserver((ents) => ents.forEach((en) => {
+    if (en.isIntersecting) { sigIO.unobserve(en.target); drawSig(en.target, 0.2); }
+  }), { threshold: 0.5 });
+  $$('.sig--about, .sig--foot').forEach((s) => sigIO.observe(s));
+
+  /* ---------------- "generate" reveal: pixels -> photo ---------------- */
+  function pixelate(box, img) {
+    const r = box.getBoundingClientRect();
+    const W = Math.max(2, r.width), H = Math.max(2, r.height);
+    if (!img.naturalWidth) { box.classList.add('is-gen'); box.dataset.gen = 'done'; return; }
+    $$('.gen__cv, .gen__lbl', box).forEach((n) => n.remove());
+    const cv = document.createElement('canvas');
+    const ctx = cv.getContext('2d');
+    const d = Math.min(window.devicePixelRatio || 1, 1.5);
+    cv.width = Math.round(W * d); cv.height = Math.round(H * d); cv.className = 'gen__cv';
+    const lbl = document.createElement('span'); lbl.className = 'gen__lbl mono'; lbl.setAttribute('aria-hidden', 'true');
+    box.append(cv, lbl);
+    const small = document.createElement('canvas'), sctx = small.getContext('2d');
+    const ar = W / H, iar = img.naturalWidth / img.naturalHeight;
+    let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
+    if (iar > ar) { sw = sh * ar; sx = (img.naturalWidth - sw) / 2; } else { sh = sw / ar; sy = (img.naturalHeight - sh) / 2; }
+    const steps = [4, 7, 12, 20, 32, 52, 84, 136, 220];
+    let i = 0;
+    const tick = () => {
+      if (i < steps.length) {
+        const w = steps[i], h = Math.max(1, Math.round(steps[i] / ar));
+        small.width = w; small.height = h;
+        sctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(small, 0, 0, w, h, 0, 0, cv.width, cv.height);
+        lbl.textContent = `Generating · ${Math.round(((i + 1) / steps.length) * 100)}%`;
+        i += 1;
+        setTimeout(tick, 60 + i * 14);
+      } else {
+        box.classList.add('is-gen'); cv.classList.add('is-out'); lbl.classList.add('is-out');
+        box.dataset.gen = 'done';
+        setTimeout(() => { cv.remove(); lbl.remove(); }, 800);
+      }
+    };
+    tick();
+  }
+  function generate(box) {
+    if (box.dataset.gen === 'run') return;
+    const img = $('img', box);
+    if (!img || reduced) { box.classList.add('is-gen'); return; }
+    box.dataset.gen = 'run';
+    box.classList.remove('is-gen');
+    const ready = img.complete && img.naturalWidth
+      ? Promise.resolve()
+      : new Promise((res) => { img.addEventListener('load', res, { once: true }); img.addEventListener('error', res, { once: true }); });
+    ready.then(() => pixelate(box, img));
+  }
+  const genIO = new IntersectionObserver((ents) => ents.forEach((en) => {
+    if (en.isIntersecting) { genIO.unobserve(en.target); generate(en.target); }
+  }), { threshold: 0.3 });
+  $$('.gen').forEach((b) => genIO.observe(b));
+
+  /* ---------------- reveals ---------------- */
+  $$('[data-reveal]').forEach((el) => {
+    const sibs = [...el.parentElement.children].filter((c) => c.hasAttribute('data-reveal'));
+    el.style.setProperty('--d', `${sibs.indexOf(el) * 0.09}s`);
+  });
+  const revIO = new IntersectionObserver((ents) => ents.forEach((en) => {
+    if (en.isIntersecting) { en.target.classList.add('is-in'); revIO.unobserve(en.target); }
+  }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  $$('[data-reveal]').forEach((el) => revIO.observe(el));
+
+  /* ---------------- FTHIRTYTHREE reel ---------------- */
+  const vp = $('#reelViewport'), reelBar = $('#reelBar');
+  vp.addEventListener('scroll', () => {
+    if (root.classList.contains('pin')) return;
+    const m = vp.scrollWidth - vp.clientWidth;
+    reelBar.style.width = `${m > 0 ? (vp.scrollLeft / m) * 100 : 0}%`;
+  }, { passive: true });
+  const stepReel = (dir) => {
+    const card = $('.card', vp);
+    const w = card ? card.getBoundingClientRect().width + 16 : vp.clientWidth * 0.8;
+    vp.scrollBy({ left: dir * w, behavior: reduced ? 'auto' : 'smooth' });
+  };
+  $('#reelPrev').addEventListener('click', () => stepReel(-1));
+  $('#reelNext').addEventListener('click', () => stepReel(1));
+  vp.addEventListener('keydown', (e) => {
+    if (root.classList.contains('pin')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); stepReel(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stepReel(-1); }
+  });
+
+  if (hasGsap) {
+    const { gsap, ScrollTrigger } = window;
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 900px)', () => {
+      root.classList.add('pin');
+      const track = $('#reelTrack'), reel = $('#reel');
+      const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
+      const tween = gsap.to(track, {
+        x: () => -dist(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: reel, start: 'top top', end: () => `+=${dist()}`,
+          pin: true, scrub: reduced ? true : 0.8, invalidateOnRefresh: true, anticipatePin: 1,
+          onUpdate: (st) => { reelBar.style.width = `${st.progress * 100}%`; }
+        }
+      });
+      if (!reduced) {
+        $$('.card__media img', track).forEach((im) => gsap.fromTo(im, { xPercent: -5 }, {
+          xPercent: 5, ease: 'none',
+          scrollTrigger: { trigger: im.closest('.card'), containerAnimation: tween, start: 'left right', end: 'right left', scrub: true }
+        }));
+      }
+      return () => { root.classList.remove('pin'); };
+    });
+    window.addEventListener('load', () => ScrollTrigger.refresh());
+  }
+
+  /* ---------------- ZAM colourways ---------------- */
+  const sw = $('#swatches'), zamMain = $('#zamMain'), zamImg = $('#zamImg');
+  let zamI = 0;
+  sw.innerHTML = DATA.zamSwatches.map((s, i) => `<button class="swatch" role="radio" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-i="${i}" style="--c:${esc(s.color)}">${esc(s.name)}</button>`).join('');
+  if (DATA.zamSwatches[0]) { zamImg.alt = DATA.zamSwatches[0].alt; zamMain.dataset.lb = String(F + Z); }
+  DATA.zamSwatches.forEach((s) => { const im = new Image(); im.src = s.src; });
+  function setSwatch(i) {
+    if (i === zamI) return;
+    zamI = i;
+    $$('.swatch', sw).forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+    const s = DATA.zamSwatches[i];
+    zamMain.dataset.lb = String(F + Z + i);
+    const go = () => { zamImg.src = s.src; zamImg.alt = s.alt; zamMain.dataset.gen = ''; generate(zamMain); };
+    const pre = new Image(); pre.onload = go; pre.onerror = go; pre.src = s.src;
+  }
+  sw.addEventListener('click', (e) => { const b = e.target.closest('.swatch'); if (b) setSwatch(+b.dataset.i); });
+  sw.addEventListener('keydown', (e) => {
+    const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!k) return;
+    e.preventDefault();
+    const n = DATA.zamSwatches.length, i = (zamI + k + n) % n;
+    setSwatch(i); $$('.swatch', sw)[i].focus();
+  });
+
+  /* ---------------- Real or AI? ---------------- */
+  const Q = DATA.quiz.filter((i) => DATA.f33[i]);
+  let qi = 0, right = 0, answered = false;
+  const qFrame = $('#quizFrame'), qImg = $('#quizImg'), qMsg = $('#quizMsg'), qNext = $('#quizNext');
+  function showQ() {
+    const it = DATA.f33[Q[qi]];
+    qImg.src = it.src; qImg.alt = `Frame to judge: ${it.alt}`;
+    qFrame.classList.remove('is-revealed', 'is-scanning');
+    $('#quizVerdict').hidden = true;
+    $('#quizRound').textContent = `Frame ${qi + 1} of ${Q.length}`;
+    qMsg.textContent = '';
+    $$('#quizBtns .btn').forEach((b) => { b.disabled = false; });
+    qNext.hidden = true; answered = false;
+  }
+  function answer(g) {
+    if (answered) return;
+    answered = true;
+    if (g === 'ai') right += 1;
+    $$('#quizBtns .btn').forEach((b) => { b.disabled = true; });
+    qFrame.classList.add('is-scanning');
+    setTimeout(() => {
+      qFrame.classList.add('is-revealed');
+      $('#quizBig').textContent = g === 'real' ? 'Fooled you.' : 'Sharp eye.';
+      $('#quizVerdict').hidden = false;
+      const last = qi === Q.length - 1;
+      qMsg.textContent = last
+        ? `You called ${right} of ${Q.length}. Every frame on this page is AI — imagine what that does for your brand.`
+        : g === 'real'
+          ? 'It never happened. No set, no camera — every pixel was generated.'
+          : "Right, it's AI. But it took you a second, didn't it?";
+      qNext.hidden = false;
+      qNext.textContent = last ? 'Play again ↺' : 'Next frame →';
+      qNext.focus({ preventScroll: true });
+    }, reduced ? 0 : 750);
+  }
+  $('#quizBtns').addEventListener('click', (e) => { const b = e.target.closest('[data-guess]'); if (b) answer(b.dataset.guess); });
+  qNext.addEventListener('click', () => {
+    if (qi === Q.length - 1) { qi = 0; right = 0; } else qi += 1;
+    showQ();
+  });
+  if (Q.length) showQ();
+
+  /* ---------------- lightbox ---------------- */
+  const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
+  let lbI = 0;
+  function lbShow(i) {
+    lbI = (i + LB.length) % LB.length;
+    const it = LB[lbI];
+    lbImg.src = it.src; lbImg.alt = it.alt;
+    lbCap.textContent = `${it.brand} — ${it.place} · ${it.note}   (${lbI + 1} of ${LB.length})`;
+  }
+  function lbOpen(i) {
+    lbShow(i);
+    if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
+    if (lenis) lenis.stop();
+  }
+  const lbClose = () => { if (lb.close) lb.close(); else { lb.removeAttribute('open'); if (lenis) lenis.start(); } };
+  lb.addEventListener('close', () => { if (lenis) lenis.start(); });
+  $('#lbClose').addEventListener('click', lbClose);
+  $('#lbPrev').addEventListener('click', () => lbShow(lbI - 1));
+  $('#lbNext').addEventListener('click', () => lbShow(lbI + 1));
+  lb.addEventListener('click', (e) => { if (e.target === lb) lbClose(); });
+  lb.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') lbShow(lbI - 1);
+    if (e.key === 'ArrowRight') lbShow(lbI + 1);
+  });
+  let sx0 = null;
+  lb.addEventListener('pointerdown', (e) => { sx0 = e.clientX; });
+  lb.addEventListener('pointerup', (e) => {
+    if (sx0 === null) return;
+    const dx = e.clientX - sx0; sx0 = null;
+    if (Math.abs(dx) > 60) lbShow(lbI + (dx < 0 ? 1 : -1));
+  });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-lb]');
+    if (b && LB.length) { e.preventDefault(); lbOpen(+b.dataset.lb); }
+  });
+
+  /* ---------------- cursor + magnetic ---------------- */
+  if (fine) {
+    root.classList.add('has-cursor');
+    const cur = $('.cursor'), dot = $('.cursor__dot'), ring = $('.cursor__ring'), lbl = $('.cursor__label');
+    let mx = -100, my = -100, rx = -100, ry = -100;
+    window.addEventListener('pointermove', (e) => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
+    }, { passive: true });
+    const loop = () => {
+      rx += (mx - rx) * 0.2; ry += (my - ry) * 0.2;
+      ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    document.addEventListener('pointerover', (e) => {
+      const lab = e.target.closest('[data-cursor]');
+      const link = e.target.closest('a, button, .svc__row');
+      const lensZone = e.target.closest('[data-cursor-mode="lens"]');
+      cur.classList.toggle('is-label', !!lab);
+      cur.classList.toggle('is-link', !lab && !!link);
+      cur.classList.toggle('is-lens', !lab && !link && !!lensZone);
+      if (lab) lbl.textContent = lab.dataset.cursor;
+    });
+    document.documentElement.addEventListener('mouseleave', () => { cur.style.opacity = '0'; });
+    document.documentElement.addEventListener('mouseenter', () => { cur.style.opacity = '1'; });
+
+    if (!reduced) {
+      $$('.magnetic').forEach((el) => {
+        el.addEventListener('pointermove', (e) => {
+          const r = el.getBoundingClientRect();
+          el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.25}px, ${(e.clientY - r.top - r.height / 2) * 0.35}px)`;
+        });
+        el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+      });
+    }
+  }
+
+  /* ---------------- marquee ---------------- */
+  const mq = $('#marquee');
+  mq.innerHTML += mq.innerHTML;
+  $$(':scope > *', mq).slice(mq.children.length / 2).forEach((n) => n.setAttribute('aria-hidden', 'true'));
+  let mqX = 0, mqDir = -1, lastSY = window.scrollY;
+  const mqLoop = () => {
+    const y = window.scrollY, v = y - lastSY;
+    lastSY = y;
+    if (v) mqDir = v > 0 ? -1 : 1;
+    if (!reduced) {
+      mqX += mqDir * (0.6 + Math.min(Math.abs(v) * 0.35, 14));
+      const half = mq.scrollWidth / 2;
+      if (half > 0) { if (mqX <= -half) mqX += half; if (mqX > 0) mqX -= half; }
+      mq.style.transform = `translate3d(${mqX}px,0,0)`;
+    }
+    requestAnimationFrame(mqLoop);
+  };
+  requestAnimationFrame(mqLoop);
+
+  /* ---------------- scroll-driven bits ---------------- */
+  const hero = $('#hero'), heroMono = $('.hero__mono'), heroCopy = $('.hero__copy'), sigHero = $('#sigHero');
+  const nav = $('#nav');
+  const manifesto = $('#manifesto');
+  const aboutImg = $('#aboutImg');
+  let lens = null;
+
+  function splitWords(el) {
+    const out = [];
+    const walk = (node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.append(part); return; }
+            const s = document.createElement('span'); s.className = 'w'; s.textContent = part;
+            frag.append(s); out.push(s);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1) walk(n);
+      });
+    };
+    walk(el);
+    return out;
+  }
+  const words = reduced ? [] : splitWords(manifesto);
+
+  let lastY = window.scrollY, ticking = false;
+  function onScroll() {
+    ticking = false;
+    const y = window.scrollY, vh = window.innerHeight;
+    if (y > lastY + 6 && y > 240 && menu.hidden) nav.classList.add('is-hidden');
+    else if (y < lastY - 6) nav.classList.remove('is-hidden');
+    nav.classList.toggle('is-solid', y > vh * 0.85);
+    lastY = y;
+
+    const hp = clamp(y / (hero.offsetHeight || vh));
+    if (lens) lens.setScroll(hp);
+    if (!reduced) heroMono.style.transform = `translate3d(0, ${(hp * 22).toFixed(2)}%, 0)`;
+    const fade = hp > 0 ? String(clamp(1 - hp * 2.2)) : '';
+    heroCopy.style.opacity = fade; sigHero.style.opacity = fade;
+
+    if (words.length) {
+      const r = manifesto.getBoundingClientRect();
+      const lit = clamp((vh * 0.85 - r.top) / (r.height + vh * 0.35)) * (words.length + 3);
+      words.forEach((w, i) => w.style.setProperty('--o', (0.14 + 0.86 * clamp(lit - i)).toFixed(3)));
+    }
+    if (aboutImg && !reduced) {
+      const r = aboutImg.parentElement.getBoundingClientRect();
+      const t = clamp((r.top + r.height / 2 - vh / 2) / vh, -1, 1);
+      aboutImg.style.transform = `translate3d(0, ${(-7.5 - t * 7).toFixed(2)}%, 0)`;
+    }
+  }
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------------- loader -> hero ---------------- */
+  const PROMPT = 'portrait of an AI artist at night, white linen shirt, warm bar lights, 85mm, hyper-real';
+  const heroImg = $('#heroImg');
+  const imgReady = heroImg.complete && heroImg.naturalWidth
+    ? Promise.resolve()
+    : new Promise((res) => { heroImg.addEventListener('load', res, { once: true }); heroImg.addEventListener('error', res, { once: true }); });
+  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+  let assetsLoaded = false;
+  Promise.all([imgReady, fontsReady]).then(() => {
+    assetsLoaded = true;
+    try {
+      if (window.MWLens && heroImg.naturalWidth) lens = window.MWLens.init({ hero, canvas: $('#heroGl'), img: heroImg, reduced });
+    } catch (err) { console.warn('[lens]', err); lens = null; }
+    if (lens && finished) lens.startIntro();
+  });
+
+  let finished = false;
+  function finish() {
+    if (finished) return;
+    finished = true;
+    const loader = $('#loader');
+    loader.classList.add('is-done');
+    body.classList.remove('is-loading');
+    if (lenis) lenis.start();
+    if (lens) lens.startIntro();
+    hero.classList.add('is-ready');
+    setTimeout(() => hero.classList.add('is-settled'), 3200);
+    drawSig(sigHero, reduced ? 0 : 1.9);
+    onScroll();
+    setTimeout(() => loader.remove(), 1500);
+  }
+
+  (function runLoader() {
+    const pEl = $('#ldPrompt'), pct = $('#ldPct'), step = $('#ldStep'), bar = $('#ldBar');
+    $('#ldSeed').textContent = `seed ${Math.floor(1e6 + Math.random() * 9e6)}`;
+    const MIN = reduced ? 300 : 2700, t0 = performance.now();
+    let shown = 0;
+    const tick = (t) => {
+      if (finished) return;
+      const target = Math.min(clamp((t - t0) / MIN), assetsLoaded ? 1 : 0.9) * 100;
+      shown += (target - shown) * 0.12;
+      if (target === 100 && shown > 99.4) shown = 100;
+      const v = Math.floor(shown);
+      pct.textContent = String(v);
+      bar.style.width = `${shown}%`;
+      step.textContent = `Denoising · step ${Math.round(v / 2)} of 50`;
+      pEl.textContent = PROMPT.slice(0, Math.floor(clamp((t - t0) / (MIN * 0.75)) * PROMPT.length));
+      if (shown >= 100) { setTimeout(finish, reduced ? 0 : 280); return; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    setTimeout(finish, 9000);
+  })();
+}
