@@ -1,0 +1,135 @@
+{%- paginate collection.products by section.settings.per_page -%}
+  <div class="collection-hero{% if section.settings.dark_header %} collection-hero--dark{% endif %}">
+    <div class="page-width">
+      <span class="eyebrow">{{ collection.products_count }} products</span>
+      <h1>{{ collection.title }}</h1>
+      {%- if collection.description != blank and section.settings.show_description -%}
+        <div class="rte">{{ collection.description }}</div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <section class="section section--tight">
+    <div class="page-width">
+      <form class="toolbar" data-filter-form action="{{ collection.url }}" method="get">
+        <div class="toolbar__controls">
+          {%- if section.settings.enable_filters -%}
+            {%- for filter in collection.filters -%}
+              <details class="filter-pill">
+                <summary>
+                  {{ filter.label }}
+                  {%- if filter.active_values.size > 0 %} ({{ filter.active_values.size }}){% endif -%}
+                  <span aria-hidden="true">▾</span>
+                </summary>
+                <div class="filter-pill__panel">
+                  {%- case filter.type -%}
+                    {%- when 'price_range' -%}
+                      <div class="filter-pill__price">
+                        <input class="input" type="number" name="{{ filter.min_value.param_name }}" placeholder="Min" min="0"
+                          {%- if filter.min_value.value %} value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}"{% endif %}>
+                        <input class="input" type="number" name="{{ filter.max_value.param_name }}" placeholder="Max" min="0"
+                          {%- if filter.max_value.value %} value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}"{% endif %}>
+                      </div>
+                      <button type="submit" class="btn btn--full" style="min-height: 40px; margin-top: 10px;">Apply</button>
+                    {%- else -%}
+                      {%- for value in filter.values -%}
+                        <label>
+                          <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}"{% if value.active %} checked{% endif %}{% if value.count == 0 and value.active == false %} disabled{% endif %}>
+                          {{ value.label }} <span style="opacity:.5;">({{ value.count }})</span>
+                        </label>
+                      {%- endfor -%}
+                  {%- endcase -%}
+                </div>
+              </details>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+        <div class="toolbar__controls">
+          <span class="toolbar__count">{{ collection.products_count }} items</span>
+          {%- assign sort_by = collection.sort_by | default: collection.default_sort_by -%}
+          <label class="visually-hidden" for="SortBy">Sort by</label>
+          <select class="select" name="sort_by" id="SortBy">
+            {%- for option in collection.sort_options -%}
+              <option value="{{ option.value | escape }}"{% if option.value == sort_by %} selected{% endif %}>{{ option.name }}</option>
+            {%- endfor -%}
+          </select>
+        </div>
+      </form>
+
+      {%- liquid
+        assign active_count = 0
+        for filter in collection.filters
+          assign active_count = active_count | plus: filter.active_values.size
+          if filter.type == 'price_range'
+            if filter.min_value.value or filter.max_value.value
+              assign active_count = active_count | plus: 1
+            endif
+          endif
+        endfor
+      -%}
+      {%- if active_count > 0 -%}
+        <div class="active-filters">
+          {%- for filter in collection.filters -%}
+            {%- for value in filter.active_values -%}
+              <a href="{{ value.url_to_remove }}">{{ value.label }} ✕</a>
+            {%- endfor -%}
+            {%- if filter.type == 'price_range' -%}
+              {%- if filter.min_value.value or filter.max_value.value -%}
+                <a href="{{ filter.url_to_remove }}">Price ✕</a>
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+          <a href="{{ collection.url }}?sort_by={{ sort_by }}" style="background: none; text-decoration: underline;">Clear all</a>
+        </div>
+      {%- endif -%}
+
+      {%- if collection.products.size > 0 -%}
+        <ul class="product-grid" style="--cols: {{ section.settings.columns }};">
+          {%- for product in collection.products -%}
+            <li>{% render 'product-card', product: product %}</li>
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <div class="empty-state">
+          <h2>Nothing here yet</h2>
+          <p>New drops are on the way. Check back soon or browse everything.</p>
+          <a href="{{ routes.all_products_collection_url }}" class="btn">Shop all</a>
+        </div>
+      {%- endif -%}
+
+      {%- if paginate.pages > 1 -%}
+        <nav aria-label="Pagination">
+          <ul class="pagination">
+            {%- if paginate.previous -%}<li><a href="{{ paginate.previous.url }}" aria-label="Previous page">←</a></li>{%- endif -%}
+            {%- for part in paginate.parts -%}
+              <li>
+                {%- if part.is_link -%}
+                  <a href="{{ part.url }}">{{ part.title }}</a>
+                {%- elsif part.title == paginate.current_page -%}
+                  <span class="current" aria-current="page">{{ part.title }}</span>
+                {%- else -%}
+                  <span>{{ part.title }}</span>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+            {%- if paginate.next -%}<li><a href="{{ paginate.next.url }}" aria-label="Next page">→</a></li>{%- endif -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+    </div>
+  </section>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Collection products",
+  "class": "section-main-collection",
+  "settings": [
+    { "type": "range", "id": "per_page", "min": 8, "max": 48, "step": 4, "label": "Products per page", "default": 24 },
+    { "type": "range", "id": "columns", "min": 2, "max": 5, "step": 1, "label": "Columns on desktop", "default": 4 },
+    { "type": "checkbox", "id": "enable_filters", "label": "Enable filters", "info": "Set up filters with the Shopify Search & Discovery app (e.g. Brand, Size, Colour, Price).", "default": true },
+    { "type": "checkbox", "id": "show_description", "label": "Show collection description", "default": true },
+    { "type": "checkbox", "id": "dark_header", "label": "Black header background", "default": false }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,52 @@
+<div class="collection-hero">
+  <div class="page-width">
+    <h1>Search</h1>
+    <form action="{{ routes.search_url }}" method="get" role="search" style="display: flex; gap: 10px; max-width: 620px; margin-top: 16px;">
+      <input type="hidden" name="type" value="product">
+      <input class="input" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search products" aria-label="Search">
+      <button type="submit" class="btn">Search</button>
+    </form>
+  </div>
+</div>
+
+<section class="section section--tight">
+  <div class="page-width">
+    {%- if search.performed -%}
+      {%- paginate search.results by 24 -%}
+        <p class="toolbar__count" style="margin-bottom: 24px;">{{ search.results_count }} result{% if search.results_count != 1 %}s{% endif %} for “{{ search.terms }}”</p>
+        {%- if search.results_count > 0 -%}
+          <ul class="product-grid" style="--cols: 4;">
+            {%- for item in search.results -%}
+              <li>
+                {%- if item.object_type == 'product' -%}
+                  {% render 'product-card', product: item %}
+                {%- else -%}
+                  <a href="{{ item.url }}" class="card" style="padding: 20px; border-radius: 14px; background: var(--c-blue-soft);">
+                    <span class="card__vendor">{{ item.object_type }}</span>
+                    <h3 class="card__title">{{ item.title }}</h3>
+                  </a>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- else -%}
+          <div class="empty-state">
+            <h2>No results</h2>
+            <p>Try a different search term, or shop by brand.</p>
+            <a href="{{ routes.all_products_collection_url }}" class="btn">Shop all</a>
+          </div>
+        {%- endif -%}
+        {%- if paginate.pages > 1 -%}
+          <div class="pagination">{{ paginate | default_pagination }}</div>
+        {%- endif -%}
+      {%- endpaginate -%}
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Search results",
+  "class": "section-main-search"
+}
+{% endschema %}

@@ -1,0 +1,29 @@
+{%- assign uid = address.id | default: 'new' -%}
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap: 0 14px;">
+  <div class="field"><label for="FirstName-{{ uid }}">First name</label><input class="input" id="FirstName-{{ uid }}" name="address[first_name]" value="{{ form.first_name }}" autocomplete="given-name"></div>
+  <div class="field"><label for="LastName-{{ uid }}">Last name</label><input class="input" id="LastName-{{ uid }}" name="address[last_name]" value="{{ form.last_name }}" autocomplete="family-name"></div>
+</div>
+<div class="field"><label for="Company-{{ uid }}">Company</label><input class="input" id="Company-{{ uid }}" name="address[company]" value="{{ form.company }}" autocomplete="organization"></div>
+<div class="field"><label for="Address1-{{ uid }}">Address</label><input class="input" id="Address1-{{ uid }}" name="address[address1]" value="{{ form.address1 }}" autocomplete="address-line1"></div>
+<div class="field"><label for="Address2-{{ uid }}">Apartment, suite, etc.</label><input class="input" id="Address2-{{ uid }}" name="address[address2]" value="{{ form.address2 }}" autocomplete="address-line2"></div>
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap: 0 14px;">
+  <div class="field"><label for="City-{{ uid }}">City</label><input class="input" id="City-{{ uid }}" name="address[city]" value="{{ form.city }}" autocomplete="address-level2"></div>
+  <div class="field"><label for="Zip-{{ uid }}">Postal / ZIP code</label><input class="input" id="Zip-{{ uid }}" name="address[zip]" value="{{ form.zip }}" autocomplete="postal-code"></div>
+</div>
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap: 0 14px;">
+  <div class="field">
+    <label for="Country-{{ uid }}">Country</label>
+    <select class="select" id="Country-{{ uid }}" name="address[country]" autocomplete="country">{{ all_country_option_tags }}</select>
+  </div>
+  <div class="field"><label for="Province-{{ uid }}">State / Province</label><input class="input" id="Province-{{ uid }}" name="address[province]" value="{{ form.province }}" autocomplete="address-level1"></div>
+</div>
+<div class="field"><label for="Phone-{{ uid }}">Phone</label><input class="input" type="tel" id="Phone-{{ uid }}" name="address[phone]" value="{{ form.phone }}" autocomplete="tel"></div>
+<label style="display:flex; gap:10px; align-items:center; margin-bottom: 18px;">
+  {{ form.set_as_default_checkbox }} Set as default address
+</label>
+<script>
+  (function () {
+    var sel = document.getElementById('Country-{{ uid }}');
+    if (sel && {{ form.country | json }}) sel.value = {{ form.country | json }};
+  })();
+</script>

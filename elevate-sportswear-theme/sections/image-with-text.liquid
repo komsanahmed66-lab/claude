@@ -1,0 +1,96 @@
+<section class="section">
+  <div class="page-width">
+    <div class="split{% if section.settings.layout == 'right' %} split--reverse{% endif %} {% if section.settings.background == 'black' %}bg-black{% elsif section.settings.background == 'blue' %}bg-blue{% else %}bg-soft{% endif %}">
+      <div class="split__media">
+        {%- if section.settings.image != blank -%}
+          {{ section.settings.image | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '600, 900, 1400', sizes: '(min-width: 850px) 50vw, 100vw', alt: section.settings.image.alt | default: section.settings.heading }}
+        {%- else -%}
+          <div class="split__media-fallback"><span>{{ section.settings.fallback_word | newline_to_br }}</span></div>
+        {%- endif -%}
+      </div>
+      <div class="split__content">
+        {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+        <h2>{{ section.settings.heading }}</h2>
+        <div class="rte">{{ section.settings.text }}</div>
+        {%- if section.blocks.size > 0 -%}
+          <div class="split__stats">
+            {%- for block in section.blocks -%}
+              <div class="split__stat" {{ block.shopify_attributes }}>
+                <strong>{{ block.settings.number }}</strong>
+                <span>{{ block.settings.label }}</span>
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+        {%- if section.settings.button_label != blank -%}
+          <div>
+            <a href="{{ section.settings.button_link | default: routes.all_products_collection_url }}" class="btn{% if section.settings.background == 'black' %} btn--blue{% endif %}">{{ section.settings.button_label }}</a>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Image with text",
+  "class": "section-image-with-text",
+  "max_blocks": 3,
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "textarea", "id": "fallback_word", "label": "Big text (shown when no image)", "default": "Train\nDifferent" },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Image position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "Background",
+      "options": [
+        { "value": "black", "label": "Black" },
+        { "value": "blue", "label": "Light blue" },
+        { "value": "soft", "label": "Soft blue" }
+      ],
+      "default": "black"
+    },
+    { "type": "text", "id": "eyebrow", "label": "Small label", "default": "Why Elevate" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Real gear. No fakes. Ever." },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Every piece we sell is sourced and checked for authenticity before it ships. We hunt down the drops that sell out fast so you can grab your size without the stress.</p>"
+    },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop the collection" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Stat",
+      "settings": [
+        { "type": "text", "id": "number", "label": "Number", "default": "100%" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Authentic" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image with text",
+      "blocks": [
+        { "type": "stat", "settings": { "number": "100%", "label": "Authentic" } },
+        { "type": "stat", "settings": { "number": "3", "label": "Top brands" } },
+        { "type": "stat", "settings": { "number": "30", "label": "Day returns" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

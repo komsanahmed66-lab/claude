@@ -1,0 +1,91 @@
+<section class="section brands">
+  <div class="page-width">
+    <div class="section-head">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+        <h2>{{ section.settings.heading }}</h2>
+        {%- if section.settings.text != blank -%}<p>{{ section.settings.text }}</p>{%- endif -%}
+      </div>
+    </div>
+
+    <div class="brands__grid" style="--cols: {{ section.blocks.size | at_least: 1 | at_most: 4 }};">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign bs = block.settings
+          if bs.collection != blank
+            assign tile_url = bs.collection.url
+          else
+            assign tile_handle = bs.name | handleize
+            assign tile_url = routes.collections_url | append: '/' | append: tile_handle
+          endif
+          assign tile_image = bs.image | default: bs.collection.featured_image
+        -%}
+        <a href="{{ tile_url }}" class="brand-tile brand-tile--{{ bs.style }}{% if tile_image != blank %} brand-tile--has-img{% endif %}" {{ block.shopify_attributes }}>
+          {%- if tile_image != blank -%}
+            <div class="brand-tile__img">
+              {{ tile_image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '500, 800, 1200', sizes: '(min-width: 990px) 33vw, 100vw', alt: bs.name }}
+            </div>
+          {%- else -%}
+            <span class="brand-tile__bigword" aria-hidden="true">{{ bs.name }}</span>
+          {%- endif -%}
+          <span class="brand-tile__mark">{% render 'icon', name: 'arrow-up-right' %}</span>
+          <h3 class="brand-tile__name">{{ bs.name }}</h3>
+          {%- if bs.tagline != blank -%}<p class="brand-tile__tag">{{ bs.tagline }}</p>{%- endif -%}
+          <span class="brand-tile__cta">{{ bs.cta | default: 'Shop now' }}</span>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Shop by brand",
+  "class": "section-brands",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Small label", "default": "The brands" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shop by brand" },
+    { "type": "text", "id": "text", "label": "Text", "default": "Three of the most wanted names in training, all 100% authentic." }
+  ],
+  "blocks": [
+    {
+      "type": "brand",
+      "name": "Brand",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Brand name", "default": "Gymshark" },
+        { "type": "text", "id": "tagline", "label": "Tagline", "default": "Lifting, training & seamless essentials" },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection",
+          "info": "If empty, links to /collections/[brand-name] (e.g. /collections/gymshark)"
+        },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Optional. Uses the collection image if empty." },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Tile color (when no image)",
+          "options": [
+            { "value": "black", "label": "Black" },
+            { "value": "blue", "label": "Light blue" },
+            { "value": "soft", "label": "Soft blue" }
+          ],
+          "default": "black"
+        },
+        { "type": "text", "id": "cta", "label": "Link label", "default": "Shop now" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop by brand",
+      "blocks": [
+        { "type": "brand", "settings": { "name": "Gymshark", "tagline": "Lifting, training & seamless essentials", "style": "black", "cta": "Shop Gymshark" } },
+        { "type": "brand", "settings": { "name": "YoungLA", "tagline": "Bodybuilding fits built for the pump", "style": "blue", "cta": "Shop YoungLA" } },
+        { "type": "brand", "settings": { "name": "On Cloud", "tagline": "Swiss-engineered running & training shoes", "style": "soft", "cta": "Shop On Cloud" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

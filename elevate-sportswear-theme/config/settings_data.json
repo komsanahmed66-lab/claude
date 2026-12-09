@@ -1,0 +1,13 @@
+{
+  "current": "Default",
+  "presets": {
+    "Default": {
+      "color_black": "#0A0A0B",
+      "color_white": "#FFFFFF",
+      "color_blue": "#8FD3F7",
+      "color_blue_soft": "#EAF6FD",
+      "color_blue_deep": "#2A9FD8",
+      "color_sale": "#E5484D"
+    }
+  }
+}

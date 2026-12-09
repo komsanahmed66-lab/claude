@@ -1,0 +1,25 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "vendor": { "type": "vendor", "settings": {} },
+        "title": { "type": "title", "settings": {} },
+        "price": { "type": "price", "settings": {} },
+        "buy": { "type": "buy_buttons", "settings": { "show_dynamic_checkout": true } },
+        "perks": { "type": "perks", "settings": { "perk_1": "100% authentic — guaranteed", "perk_2": "Free shipping on orders over $100", "perk_3": "30-day easy returns" } },
+        "description": { "type": "description", "settings": { "open": true } },
+        "sizing": { "type": "collapsible", "settings": { "heading": "Size & fit", "content": "<p>Gymshark and YoungLA generally fit true to size. For a looser fit, size up. On Cloud shoes run true to size for most — if you're between sizes, go half a size up.</p>" } },
+        "shipping": { "type": "collapsible", "settings": { "heading": "Shipping & returns", "content": "<p>Orders ship within 1–2 business days. Returns accepted within 30 days on unworn items with tags attached.</p>" } },
+        "authentic": { "type": "collapsible", "settings": { "heading": "Authenticity guarantee", "content": "<p>Every item is 100% genuine and inspected before it ships. If you ever have a doubt, contact us and we'll make it right.</p>" } }
+      },
+      "block_order": ["vendor", "title", "price", "buy", "perks", "description", "sizing", "shipping", "authentic"],
+      "settings": {}
+    },
+    "recommendations": {
+      "type": "product-recommendations",
+      "settings": { "heading": "Complete the fit", "limit": 4 }
+    }
+  },
+  "order": ["main", "recommendations"]
+}

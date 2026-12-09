@@ -1,0 +1,104 @@
+{%- assign menu_blocks = section.blocks | where: 'type', 'menu' -%}
+<footer class="footer">
+  <div class="page-width">
+    <div class="footer__top" style="--menus: {{ menu_blocks.size | at_least: 1 }};">
+      <div>
+        {%- if settings.logo_light != blank -%}
+          {{ settings.logo_light | image_url: width: 400 | image_tag: alt: shop.name, style: 'max-width: 180px; height: auto; margin-bottom: 16px;' }}
+        {%- else -%}
+          <div style="margin-bottom: 16px;">{% render 'text-logo', light: true %}</div>
+        {%- endif -%}
+        <p class="footer__about">{{ section.settings.about }}</p>
+        {% render 'social-icons' %}
+      </div>
+
+      {%- for block in menu_blocks -%}
+        {%- assign footer_menu = linklists[block.settings.menu] -%}
+        <div {{ block.shopify_attributes }}>
+          <h3>{{ block.settings.heading | default: footer_menu.title }}</h3>
+          <ul class="footer__links">
+            {%- if footer_menu.links.size > 0 -%}
+              {%- for link in footer_menu.links -%}
+                <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+              {%- endfor -%}
+            {%- else -%}
+              <li><a href="{{ routes.all_products_collection_url }}">Shop all</a></li>
+              <li><a href="{{ routes.collections_url }}/gymshark">Gymshark</a></li>
+              <li><a href="{{ routes.collections_url }}/youngla">YoungLA</a></li>
+              <li><a href="{{ routes.collections_url }}/on-cloud">On Cloud</a></li>
+            {%- endif -%}
+          </ul>
+        </div>
+      {%- endfor -%}
+
+      <div>
+        <h3>{{ section.settings.newsletter_heading }}</h3>
+        <p class="footer__about">{{ section.settings.newsletter_text }}</p>
+        {%- form 'customer', id: 'footer-newsletter' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          {%- if form.posted_successfully? -%}
+            <p class="form-message form-message--success" style="color: var(--c-black);">Thanks for subscribing!</p>
+          {%- endif -%}
+          <div class="newsletter__form" style="margin-top: 14px;">
+            <input class="input" style="background:#1b1b1e;border-color:#2b2b30;color:#fff;" type="email" name="contact[email]" placeholder="Your email" aria-label="Email" required autocomplete="email">
+            <button type="submit" class="btn btn--blue" aria-label="Subscribe">{% render 'icon', name: 'arrow' %}</button>
+          </div>
+        {%- endform -%}
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <div>&copy; {{ 'now' | date: '%Y' }} {{ shop.name | link_to: routes.root_url }}. All rights reserved.</div>
+      {%- if section.settings.show_payment_icons -%}
+        <ul class="footer__payments" aria-label="Payment methods">
+          {%- for type in shop.enabled_payment_types -%}
+            <li>{{ type | payment_type_svg_tag }}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+    {%- if section.settings.disclaimer != blank -%}
+      <p class="footer__disclaimer">{{ section.settings.disclaimer }}</p>
+    {%- endif -%}
+    {%- if section.settings.show_giant -%}
+      <div class="footer__giant" aria-hidden="true">Elevate</div>
+    {%- endif -%}
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "class": "section-footer",
+  "enabled_on": { "groups": ["footer"] },
+  "max_blocks": 3,
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "about",
+      "label": "About text",
+      "default": "Your source for authentic Gymshark, YoungLA and On Cloud. Hand-picked gym wear and running shoes, shipped fast."
+    },
+    { "type": "text", "id": "newsletter_heading", "label": "Newsletter heading", "default": "Stay in the loop" },
+    { "type": "textarea", "id": "newsletter_text", "label": "Newsletter text", "default": "New drops and restocks, straight to your inbox." },
+    { "type": "checkbox", "id": "show_payment_icons", "label": "Show payment icons", "default": true },
+    {
+      "type": "textarea",
+      "id": "disclaimer",
+      "label": "Reseller disclaimer",
+      "default": "Elevate Sportswear is an independent retailer. We are not affiliated with, endorsed by or sponsored by Gymshark, YoungLA or On. All brand names and trademarks belong to their respective owners."
+    },
+    { "type": "checkbox", "id": "show_giant", "label": "Show large 'Elevate' wordmark", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Menu",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Shop" },
+        { "type": "link_list", "id": "menu", "label": "Menu", "default": "footer" }
+      ]
+    }
+  ]
+}
+{% endschema %}

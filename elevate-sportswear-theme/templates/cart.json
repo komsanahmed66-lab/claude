@@ -1,0 +1,10 @@
+{
+  "sections": {
+    "main": { "type": "main-cart", "settings": { "show_note": false } },
+    "suggested": {
+      "type": "featured-collection",
+      "settings": { "eyebrow": "Don't miss out", "heading": "You might also like", "limit": 4, "columns": 4, "show_view_all": false, "background": "white" }
+    }
+  },
+  "order": ["main", "suggested"]
+}

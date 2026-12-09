@@ -1,0 +1,22 @@
+<article class="section">
+  <div class="page-width">
+    <div class="page-narrow">
+      <span class="blog-card__date">{{ article.published_at | date: '%B %d, %Y' }}</span>
+      <h1 class="page-title" style="margin-top: 8px;">{{ article.title }}</h1>
+      {%- if article.image -%}
+        <div class="blog-card__img" style="margin: 24px 0;">
+          {{ article.image | image_url: width: 1600 | image_tag: alt: article.title, widths: '600, 1000, 1600', sizes: '(min-width: 800px) 780px, 100vw' }}
+        </div>
+      {%- endif -%}
+      <div class="rte">{{ article.content }}</div>
+      <p style="margin-top: 40px;"><a href="{{ blog.url }}" class="link-arrow">← Back to {{ blog.title }}</a></p>
+    </div>
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "Blog post",
+  "class": "section-main-article"
+}
+{% endschema %}

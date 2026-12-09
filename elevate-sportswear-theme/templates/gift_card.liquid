@@ -1,0 +1,68 @@
+{% layout none %}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Your {{ gift_card.balance | money }} gift card — {{ shop.name }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,700;0,800;1,900&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --c-black: {{ settings.color_black }};
+        --c-white: {{ settings.color_white }};
+        --c-blue: {{ settings.color_blue }};
+        --c-blue-soft: {{ settings.color_blue_soft }};
+        --c-blue-deep: {{ settings.color_blue_deep }};
+        --c-sale: {{ settings.color_sale }};
+        --radius: {{ settings.button_radius }}px;
+        --page-width: {{ settings.page_width }}px;
+      }
+      .gc { min-height: 100vh; display: grid; place-items: center; padding: 40px 16px; background: var(--c-blue-soft); }
+      .gc__card { width: min(460px, 100%); background: var(--c-white); border-radius: 22px; padding: 36px; text-align: center; box-shadow: 0 24px 60px rgba(10,10,11,.12); }
+      .gc__visual { background: var(--c-black); color: var(--c-white); border-radius: 16px; padding: 28px; margin: 24px 0; text-align: left; position: relative; overflow: hidden; }
+      .gc__visual::after { content: ''; position: absolute; width: 260px; height: 260px; right: -80px; top: -80px; background: radial-gradient(circle, var(--c-blue), transparent 65%); opacity: .6; }
+      .gc__amount { font-size: 2.6rem; font-weight: 900; font-style: italic; }
+      .gc__code { font-family: monospace; font-size: 1.2rem; letter-spacing: .12em; padding: 14px; border: 2px dashed var(--c-blue-deep); border-radius: 12px; margin-bottom: 20px; }
+      .gc__qr { display: flex; justify-content: center; margin: 16px 0; }
+    </style>
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'vendor/qrcode.js' | shopify_asset_url }}" defer></script>
+    {{ content_for_header }}
+  </head>
+  <body>
+    <main class="gc">
+      <div class="gc__card">
+        {% render 'text-logo' %}
+        <div class="gc__visual">
+          <div style="font-size:.75rem; letter-spacing:.16em; text-transform:uppercase; opacity:.7;">Gift card</div>
+          <div class="gc__amount">{{ gift_card.balance | money }}</div>
+          {%- if gift_card.balance != gift_card.initial_value -%}
+            <div style="opacity:.7; font-size:.9rem;">Initial value {{ gift_card.initial_value | money }}</div>
+          {%- endif -%}
+          {%- if gift_card.expired or gift_card.enabled == false -%}
+            <div style="color: var(--c-sale); font-weight: 700; margin-top: 8px;">{% if gift_card.expired %}Expired{% else %}Disabled{% endif %}</div>
+          {%- elsif gift_card.expires_on -%}
+            <div style="opacity:.7; font-size:.9rem;">Expires {{ gift_card.expires_on | date: '%B %d, %Y' }}</div>
+          {%- endif -%}
+        </div>
+        <div class="gc__code">{{ gift_card.code | format_code }}</div>
+        <div class="gc__qr" id="QrCode" data-identifier="{{ gift_card.qr_identifier }}"></div>
+        <div style="display: grid; gap: 10px;">
+          <a href="{{ shop.url }}" class="btn btn--full">Start shopping</a>
+          <button type="button" class="btn btn--outline btn--full" onclick="window.print()">Print</button>
+          {%- if gift_card.pass_url -%}
+            <a href="{{ gift_card.pass_url }}"><img src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}" width="120" height="40" alt="Add to Apple Wallet" style="margin: 8px auto 0;"></a>
+          {%- endif -%}
+        </div>
+      </div>
+    </main>
+    <script>
+      window.addEventListener('load', function () {
+        var el = document.getElementById('QrCode');
+        if (window.QRCode && el) new QRCode(el, { text: el.dataset.identifier, width: 120, height: 120 });
+      });
+    </script>
+  </body>
+</html>

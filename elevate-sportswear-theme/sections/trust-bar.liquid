@@ -1,0 +1,70 @@
+<div class="trust{% if section.settings.style == 'soft' %} bg-soft{% endif %}">
+  <div class="page-width">
+    <div class="trust__grid">
+      {%- for block in section.blocks -%}
+        <div class="trust__item" {{ block.shopify_attributes }}>
+          <span class="trust__icon">{% render 'icon', name: block.settings.icon %}</span>
+          <div>
+            <div class="trust__title">{{ block.settings.title }}</div>
+            <div class="trust__text">{{ block.settings.text }}</div>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Trust bar",
+  "class": "section-trust",
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Background",
+      "options": [
+        { "value": "white", "label": "White" },
+        { "value": "soft", "label": "Light blue" }
+      ],
+      "default": "white"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "shield", "label": "Shield" },
+            { "value": "truck", "label": "Truck" },
+            { "value": "return", "label": "Return" },
+            { "value": "lock", "label": "Lock" },
+            { "value": "bolt", "label": "Bolt" },
+            { "value": "star", "label": "Star" }
+          ],
+          "default": "shield"
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "100% Authentic" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Every item verified genuine" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust bar",
+      "blocks": [
+        { "type": "item", "settings": { "icon": "shield", "title": "100% Authentic", "text": "Every item verified genuine" } },
+        { "type": "item", "settings": { "icon": "truck", "title": "Fast shipping", "text": "Free over $100" } },
+        { "type": "item", "settings": { "icon": "return", "title": "Easy returns", "text": "30-day hassle-free returns" } },
+        { "type": "item", "settings": { "icon": "lock", "title": "Secure checkout", "text": "Encrypted & protected" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

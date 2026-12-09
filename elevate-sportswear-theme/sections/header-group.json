@@ -1,0 +1,21 @@
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "blocks": {
+        "msg-1": { "type": "message", "settings": { "text": "Free shipping on orders over $100" } },
+        "msg-2": { "type": "message", "settings": { "text": "100% authentic — guaranteed" } },
+        "msg-3": { "type": "message", "settings": { "text": "Gymshark · YoungLA · On Cloud" } }
+      },
+      "block_order": ["msg-1", "msg-2", "msg-3"],
+      "settings": { "scroll": true }
+    },
+    "header": {
+      "type": "header",
+      "settings": { "menu": "main-menu" }
+    }
+  },
+  "order": ["announcement-bar", "header"]
+}

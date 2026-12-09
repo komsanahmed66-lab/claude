@@ -1,0 +1,110 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "overlay": 35,
+        "height": 660,
+        "align": "left",
+        "eyebrow": "New season drop",
+        "heading": "Elevate your training",
+        "text": "Authentic Gymshark, YoungLA and On Cloud — the gear the gym actually wears, in one place.",
+        "button_label": "Shop now",
+        "button_label_2": "Shop by brand",
+        "show_brands": true,
+        "background_word": "Elevate"
+      }
+    },
+    "trust": {
+      "type": "trust-bar",
+      "blocks": {
+        "t1": { "type": "item", "settings": { "icon": "shield", "title": "100% Authentic", "text": "Every item verified genuine" } },
+        "t2": { "type": "item", "settings": { "icon": "truck", "title": "Fast shipping", "text": "Free over $100" } },
+        "t3": { "type": "item", "settings": { "icon": "return", "title": "Easy returns", "text": "30-day hassle-free returns" } },
+        "t4": { "type": "item", "settings": { "icon": "lock", "title": "Secure checkout", "text": "Encrypted & protected" } }
+      },
+      "block_order": ["t1", "t2", "t3", "t4"],
+      "settings": { "style": "white" }
+    },
+    "brands": {
+      "type": "brand-tiles",
+      "blocks": {
+        "b1": { "type": "brand", "settings": { "name": "Gymshark", "tagline": "Lifting, training & seamless essentials", "style": "black", "cta": "Shop Gymshark" } },
+        "b2": { "type": "brand", "settings": { "name": "YoungLA", "tagline": "Bodybuilding fits built for the pump", "style": "blue", "cta": "Shop YoungLA" } },
+        "b3": { "type": "brand", "settings": { "name": "On Cloud", "tagline": "Swiss-engineered running & training shoes", "style": "soft", "cta": "Shop On Cloud" } }
+      },
+      "block_order": ["b1", "b2", "b3"],
+      "settings": {
+        "eyebrow": "The brands",
+        "heading": "Shop by brand",
+        "text": "Three of the most wanted names in training, all 100% authentic."
+      }
+    },
+    "new-arrivals": {
+      "type": "featured-collection",
+      "settings": {
+        "eyebrow": "Just landed",
+        "heading": "New arrivals",
+        "limit": 8,
+        "columns": 4,
+        "show_view_all": true,
+        "background": "white"
+      }
+    },
+    "why": {
+      "type": "image-with-text",
+      "blocks": {
+        "s1": { "type": "stat", "settings": { "number": "100%", "label": "Authentic" } },
+        "s2": { "type": "stat", "settings": { "number": "3", "label": "Top brands" } },
+        "s3": { "type": "stat", "settings": { "number": "30", "label": "Day returns" } }
+      },
+      "block_order": ["s1", "s2", "s3"],
+      "settings": {
+        "fallback_word": "Train\nDifferent",
+        "layout": "left",
+        "background": "black",
+        "eyebrow": "Why Elevate",
+        "heading": "Real gear. No fakes. Ever.",
+        "text": "<p>Every piece we sell is sourced and checked for authenticity before it ships. We hunt down the drops that sell out fast so you can grab your size without the stress.</p>",
+        "button_label": "Shop the collection"
+      }
+    },
+    "categories": {
+      "type": "collection-list",
+      "blocks": {
+        "c1": { "type": "collection", "settings": { "title": "Men" } },
+        "c2": { "type": "collection", "settings": { "title": "Women" } },
+        "c3": { "type": "collection", "settings": { "title": "Footwear" } },
+        "c4": { "type": "collection", "settings": { "title": "Accessories" } }
+      },
+      "block_order": ["c1", "c2", "c3", "c4"],
+      "settings": {
+        "eyebrow": "Find your fit",
+        "heading": "Shop by category",
+        "background": "white"
+      }
+    },
+    "best-sellers": {
+      "type": "featured-collection",
+      "settings": {
+        "eyebrow": "Fan favourites",
+        "heading": "Best sellers",
+        "limit": 4,
+        "columns": 4,
+        "show_view_all": true,
+        "background": "soft"
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "background": "black",
+        "eyebrow": "Join the squad",
+        "heading": "Get first dibs on drops",
+        "text": "Restocks, new arrivals and members-only discounts. No spam, just gains.",
+        "button_label": "Sign up"
+      }
+    }
+  },
+  "order": ["hero", "trust", "brands", "new-arrivals", "why", "categories", "best-sellers", "newsletter"]
+}

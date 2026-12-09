@@ -1,0 +1,69 @@
+{%- comment -%}
+  Product card. Accepts: product (optional — renders a placeholder when blank), index
+{%- endcomment -%}
+{%- liquid
+  assign ratio_class = ''
+  if settings.card_image_ratio == 'square'
+    assign ratio_class = ' card__media--square'
+  elsif settings.card_image_ratio == 'tall'
+    assign ratio_class = ' card__media--tall'
+  endif
+-%}
+{%- if product != blank -%}
+  <div class="card">
+    <div class="card__media{{ ratio_class }}">
+      {%- if product.featured_media -%}
+        {{ product.featured_media | image_url: width: 900 | image_tag:
+          loading: 'lazy',
+          widths: '300, 450, 600, 900',
+          sizes: '(min-width: 990px) 25vw, 50vw',
+          alt: product.featured_media.alt | default: product.title
+        }}
+        {%- if settings.card_hover_image and product.media[1] -%}
+          {{ product.media[1] | image_url: width: 900 | image_tag:
+            loading: 'lazy',
+            class: 'card__img-2',
+            widths: '300, 450, 600, 900',
+            sizes: '(min-width: 990px) 25vw, 50vw',
+            alt: product.media[1].alt | default: product.title
+          }}
+        {%- endif -%}
+      {%- else -%}
+        {{ 'apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
+      <div class="card__badges">
+        {%- if product.available == false -%}
+          <span class="badge badge--soldout">Sold out</span>
+        {%- elsif product.compare_at_price > product.price -%}
+          <span class="badge badge--sale">Sale</span>
+        {%- endif -%}
+        {%- if product.tags contains 'new' or product.tags contains 'New' -%}
+          <span class="badge badge--new">New</span>
+        {%- endif -%}
+      </div>
+    </div>
+    <div class="card__info">
+      {%- if settings.card_show_vendor -%}
+        <span class="card__vendor">{{ product.vendor }}</span>
+      {%- endif -%}
+      <h3 class="card__title"><a href="{{ product.url }}">{{ product.title }}</a></h3>
+      {% render 'price', product: product %}
+      {%- assign color_option = product.options_with_values | where: 'name', 'Color' | first -%}
+      {%- if color_option and color_option.values.size > 1 -%}
+        <span class="card__swatches">{{ color_option.values.size }} colours</span>
+      {%- endif -%}
+    </div>
+  </div>
+{%- else -%}
+  {%- assign placeholder_index = index | default: 1 | modulo: 6 | plus: 1 -%}
+  <div class="card">
+    <div class="card__media{{ ratio_class }}">
+      {{ 'apparel-' | append: placeholder_index | placeholder_svg_tag: 'placeholder-svg' }}
+    </div>
+    <div class="card__info">
+      <span class="card__vendor">Brand</span>
+      <h3 class="card__title">Product title</h3>
+      <div class="price"><span class="price__current">{{ 4999 | money }}</span></div>
+    </div>
+  </div>
+{%- endif -%}

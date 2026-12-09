@@ -1,0 +1,113 @@
+{%- liquid
+  assign menu = linklists[section.settings.menu]
+  assign logo_style = 'width: ' | append: settings.logo_width | append: 'px; height: auto;'
+-%}
+<div class="header-wrapper">
+  <div class="page-width">
+    <header class="header">
+      <div class="header__left">
+        <button type="button" class="icon-btn menu-toggle" data-menu-open aria-expanded="false" aria-label="Open menu">
+          {% render 'icon', name: 'menu' %}
+        </button>
+        <nav class="header__nav" aria-label="Main">
+          {%- if menu.links.size > 0 -%}
+            {%- for link in menu.links -%}
+              <div class="header__nav-item">
+                <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+                {%- if link.links.size > 0 -%}
+                  <ul class="header__dropdown">
+                    {%- for child in link.links -%}
+                      <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+              </div>
+            {%- endfor -%}
+          {%- else -%}
+            <a href="{{ routes.all_products_collection_url }}">Shop all</a>
+            <a href="{{ routes.collections_url }}/gymshark">Gymshark</a>
+            <a href="{{ routes.collections_url }}/youngla">YoungLA</a>
+            <a href="{{ routes.collections_url }}/on-cloud">On Cloud</a>
+          {%- endif -%}
+        </nav>
+      </div>
+
+      <a href="{{ routes.root_url }}" class="header__logo" aria-label="{{ shop.name }}">
+        {%- if settings.logo != blank -%}
+          {{ settings.logo | image_url: width: 600 | image_tag: style: logo_style, alt: shop.name, widths: '150, 300, 600', sizes: '300px' }}
+        {%- else -%}
+          {% render 'text-logo' %}
+        {%- endif -%}
+      </a>
+
+      <div class="header__icons">
+        <button type="button" class="icon-btn" data-search-toggle aria-expanded="false" aria-label="Search">
+          {% render 'icon', name: 'search' %}
+        </button>
+        {%- if shop.customer_accounts_enabled -%}
+          <a href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}" class="icon-btn" aria-label="Account">
+            {% render 'icon', name: 'account' %}
+          </a>
+        {%- endif -%}
+        <a href="{{ routes.cart_url }}" class="icon-btn" aria-label="Cart">
+          {% render 'icon', name: 'cart' %}
+          <span class="cart-count" data-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span>
+        </a>
+      </div>
+    </header>
+  </div>
+
+  <div class="header-search" data-header-search hidden>
+    <div class="page-width">
+      <form action="{{ routes.search_url }}" method="get" role="search">
+        <input type="hidden" name="type" value="product">
+        <input class="input" type="search" name="q" placeholder="Search Gymshark, YoungLA, On Cloud…" aria-label="Search">
+        <button type="submit" class="btn">Search</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="mobile-nav" data-mobile-nav>
+  <div class="mobile-nav__overlay" data-menu-close></div>
+  <div class="mobile-nav__panel" role="dialog" aria-label="Menu">
+    <div class="mobile-nav__head">
+      {% render 'text-logo' %}
+      <button type="button" class="icon-btn" data-menu-close aria-label="Close menu">{% render 'icon', name: 'close' %}</button>
+    </div>
+    <ul class="mobile-nav__links">
+      {%- if menu.links.size > 0 -%}
+        {%- for link in menu.links -%}
+          <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+          {%- for child in link.links -%}
+            <li class="sub"><a href="{{ child.url }}">{{ child.title }}</a></li>
+          {%- endfor -%}
+        {%- endfor -%}
+      {%- else -%}
+        <li><a href="{{ routes.all_products_collection_url }}">Shop all</a></li>
+        <li><a href="{{ routes.collections_url }}/gymshark">Gymshark</a></li>
+        <li><a href="{{ routes.collections_url }}/youngla">YoungLA</a></li>
+        <li><a href="{{ routes.collections_url }}/on-cloud">On Cloud</a></li>
+      {%- endif -%}
+      {%- if shop.customer_accounts_enabled -%}
+        <li class="sub"><a href="{{ routes.account_url }}">Account</a></li>
+      {%- endif -%}
+    </ul>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Header",
+  "class": "section-header",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
+    }
+  ]
+}
+{% endschema %}

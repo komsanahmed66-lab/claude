@@ -1,0 +1,43 @@
+<section class="section">
+  <div class="page-width">
+    <div style="display:flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 32px;">
+      <h1 class="page-title mt-0">My account</h1>
+      <a href="{{ routes.account_logout_url }}" class="btn btn--outline">Log out</a>
+    </div>
+    <div style="display:grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 40px;">
+      <div>
+        <h2 class="h3">Order history</h2>
+        {%- paginate customer.orders by 20 -%}
+          {%- if customer.orders.size > 0 -%}
+            <table class="table">
+              <thead><tr><th>Order</th><th>Date</th><th>Payment</th><th>Fulfillment</th><th>Total</th></tr></thead>
+              <tbody>
+                {%- for order in customer.orders -%}
+                  <tr>
+                    <td><a href="{{ order.customer_url }}" style="text-decoration: underline;">{{ order.name }}</a></td>
+                    <td>{{ order.created_at | date: '%b %d, %Y' }}</td>
+                    <td>{{ order.financial_status_label }}</td>
+                    <td>{{ order.fulfillment_status_label }}</td>
+                    <td>{{ order.total_price | money }}</td>
+                  </tr>
+                {%- endfor -%}
+              </tbody>
+            </table>
+          {%- else -%}
+            <p>You haven't placed any orders yet.</p>
+            <a href="{{ routes.all_products_collection_url }}" class="btn">Start shopping</a>
+          {%- endif -%}
+          {%- if paginate.pages > 1 -%}<div class="pagination">{{ paginate | default_pagination }}</div>{%- endif -%}
+        {%- endpaginate -%}
+      </div>
+      <aside class="cart-summary" style="position: static;">
+        <h2 class="h3">Account details</h2>
+        <p><strong>{{ customer.name }}</strong><br>{{ customer.email }}</p>
+        {%- if customer.default_address -%}
+          <p>{{ customer.default_address | format_address }}</p>
+        {%- endif -%}
+        <a href="{{ routes.account_addresses_url }}" class="link-arrow">Addresses ({{ customer.addresses_count }})</a>
+      </aside>
+    </div>
+  </div>
+</section>

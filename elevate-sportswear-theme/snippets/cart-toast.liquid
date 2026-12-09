@@ -1,0 +1,19 @@
+<div class="cart-toast" data-cart-toast role="status" aria-live="polite">
+  <div class="cart-toast__head">
+    <span>Added to cart</span>
+    <button type="button" class="icon-btn" data-toast-close aria-label="Close">{% render 'icon', name: 'close' %}</button>
+  </div>
+  <div class="cart-toast__item">
+    <img data-toast-img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="64" height="80">
+    <div>
+      <strong data-toast-title></strong>
+      <small data-toast-variant></small>
+    </div>
+  </div>
+  <div class="cart-toast__actions">
+    <a href="{{ routes.cart_url }}" class="btn btn--outline">View cart</a>
+    <form action="{{ routes.cart_url }}" method="post">
+      <button type="submit" name="checkout" class="btn btn--full">Checkout</button>
+    </form>
+  </div>
+</div>

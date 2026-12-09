@@ -1,0 +1,36 @@
+<section class="section" data-recommendations data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.limit }}&intent=related">
+  {%- if recommendations.performed and recommendations.products_count > 0 -%}
+    <div class="page-width">
+      <div class="section-head"><h2>{{ section.settings.heading }}</h2></div>
+      <ul class="product-grid" style="--cols: 4;">
+        {%- for product in recommendations.products -%}
+          <li>{% render 'product-card', product: product %}</li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+</section>
+<script>
+  (function () {
+    var el = document.currentScript.previousElementSibling;
+    if (!el || !el.dataset.url || el.querySelector('.product-grid')) return;
+    fetch(el.dataset.url).then(function (r) { return r.text(); }).then(function (html) {
+      var tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      var inner = tmp.querySelector('[data-recommendations]');
+      if (inner && inner.innerHTML.trim().length) el.innerHTML = inner.innerHTML;
+      else el.style.display = 'none';
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Product recommendations",
+  "class": "section-recommendations",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Complete the fit" },
+    { "type": "range", "id": "limit", "min": 2, "max": 8, "step": 1, "label": "Products to show", "default": 4 }
+  ]
+}
+{% endschema %}
