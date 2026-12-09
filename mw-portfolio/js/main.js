@@ -44,7 +44,8 @@
 
   /* ---------------- smooth scroll ---------------- */
   let lenis = null;
-  if (window.Lenis && !reduced) {
+  // smooth wheel scrolling is for mouse and trackpad only; touch screens keep the phone's own native scroll
+  if (window.Lenis && !reduced && fine) {
     lenis = new window.Lenis({ lerp: 0.085, smoothWheel: true });
     if (hasGsap) {
       lenis.on('scroll', window.ScrollTrigger.update);
@@ -137,8 +138,11 @@
   if (hasGsap) {
     const { gsap, ScrollTrigger } = window;
     gsap.registerPlugin(ScrollTrigger);
+    // the phone's address bar showing/hiding should not re-measure the pinned reel mid-scroll
+    ScrollTrigger.config({ ignoreMobileResize: true });
     const mm = gsap.matchMedia();
-    mm.add('(min-width: 900px)', () => {
+    // scrolling down slides the reel sideways on every screen size, phones included
+    mm.add('(min-width: 0px)', () => {
       root.classList.add('pin');
       const track = $('#reelTrack'), reel = $('#reel');
       const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);

@@ -216,6 +216,11 @@ html.pin .card--1 { --w: 36vw; align-self: flex-end; }
 html.pin .card--2 { --w: 44vw; align-self: flex-start; }
 html.pin .card img { width: 114%; max-width: none; margin-left: -7%; }
 html.pin .reel__btns { display: none; }
+@media (max-width: 899px) {
+  html.pin .reel__track { gap: 18px; }
+  html.pin .reel__intro { width: 84vw; }
+  html.pin .card, html.pin .card--1, html.pin .card--2 { --w: 82vw; width: 82vw; align-self: center; }
+}
 
 
 /* ZAM */
