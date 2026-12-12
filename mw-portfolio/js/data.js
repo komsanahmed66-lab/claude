@@ -42,6 +42,15 @@ window.MW_WORK = {
     { src: 'assets/work/zam-06.webp', w: 1283, h: 1700, place: 'Velvet room', note: 'Profile', alt: 'A model in a charcoal tracksuit standing in profile on a red shag rug by a blue velvet sofa' }
   ],
 
+  // HHK Perfumes — RICHE campaign (stacked frames). fx = where the product sits across the frame, used for phone crops
+  hhk: [
+    { src: 'assets/work/hhk-01.webp', w: 2000, h: 1129, fx: '49%', place: 'The salon', note: 'Candlelight and white roses', alt: 'A bottle of HHK RICHE perfume and its burgundy box on a marble ledge among white roses, a chandelier glowing behind' },
+    { src: 'assets/work/hhk-02.webp', w: 2000, h: 1129, fx: '48%', place: 'Golden hour', note: 'On the terrace', alt: 'The RICHE bottle and its burgundy box on a stone wall at sunset, white arches behind' },
+    { src: 'assets/work/hhk-03.webp', w: 2000, h: 1129, fx: '54%', place: 'The courtyard', note: 'Poolside, late afternoon', alt: 'The burgundy box and the RICHE bottle on a travertine ledge above a courtyard pool lined with arches' },
+    { src: 'assets/work/hhk-04.webp', w: 2000, h: 1129, fx: '56%', place: 'The notes', note: 'Oud wood and amber', alt: 'The RICHE bottle and box on dark wood beside pieces of oud wood and a polished amber stone' },
+    { src: 'assets/work/hhk-05.webp', w: 2000, h: 1129, fx: '50%', place: 'In hand', note: 'Silk cuff, red lacquer', alt: 'A hand with long red nails and a cream silk cuff holding the RICHE bottle up in warm light' }
+  ],
+
   // "Real or AI?" rounds (indexes into f33)
   quiz: [7, 6, 2, 3]
 };

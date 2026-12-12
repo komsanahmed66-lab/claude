@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MW — AI Artist</title>
-<meta name="claude:search" content="Portfolio website for MW, an AI artist who makes realistic AI images and short videos for brands. Visitors move the cursor over his portrait to reveal a glowing machine view made of characters, watch short AI films for a fashion brand and a car, scroll a pinned reel of a fashion campaign for FTHIRTYTHREE and a colourway switcher for ZAM Studios, and play a Real or AI guessing game. Black chrome and silver palette, a giant chrome serif MW monogram and a hand-drawn signature, like an award-winning creative portfolio.">
+<meta name="claude:search" content="Portfolio website for MW, an AI artist who makes realistic AI images and short videos for brands. Visitors move the cursor over his portrait to reveal a glowing machine view made of characters, watch short AI films for a fashion brand and a car, jump between brands from a clickable logo line, scroll a pinned reel of a fashion campaign for FTHIRTYTHREE, a colourway switcher for ZAM Studios and a stack of perfume frames for HHK Perfumes, and play a Real or AI guessing game. Black chrome and silver palette, a giant chrome serif MW monogram and a hand-drawn signature, like an award-winning creative portfolio.">
 <meta name="description" content="MW — AI artist. Realistic AI visuals and short videos for brands in fashion, real estate, cosmetics, sports, film and music.">
 <meta name="theme-color" content="#060607">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -76,7 +76,7 @@
   <!-- MARQUEE -->
   <section class="marquee" aria-label="Industries">
     <div class="marquee__track" id="marquee">
-      <span>Real estate</span><i></i><span class="o">Artists</span><i></i><span>Filmmakers</span><i></i><span class="o">Cosmetics</span><i></i><span>Sports</span><i></i><span class="o">Fashion</span><i></i>
+      <span>Real estate</span><i></i><span class="o">Artists</span><i></i><span>Filmmakers</span><i></i><span class="o">Cosmetics</span><i></i><span>Sports</span><i></i><span class="o">Fashion</span><i></i><span>Automotive</span><i></i><span class="o">Fragrance</span><i></i>
     </div>
   </section>
 
@@ -84,8 +84,30 @@
   <section class="work" id="work">
     <header class="work__head band">
       <h2 class="h2" data-reveal>Selected <em>work</em></h2>
-      <p class="work__lede" data-reveal>Two films. Eighteen frames. Not one photoshoot.</p>
+      <p class="work__lede" data-reveal>Three brands. Two films. Twenty-three frames. Not one photoshoot.</p>
     </header>
+
+    <!-- Brands: one line, each logo jumps to that brand's work -->
+    <nav class="brands" aria-label="Brands">
+      <div class="brands__top mono" data-reveal><span>Brands</span><span>Jump to a brand ↓</span></div>
+      <ul class="brands__list" data-reveal>
+        <li><a class="brand" href="#reel" data-cursor="Go">
+          <span class="brand__no mono">01</span><span class="brand__go" aria-hidden="true">↓</span>
+          <img class="brand__logo brand__logo--wide" src="assets/logos/f33.png" width="1428" height="328" alt="FTHIRTYTHREE" loading="lazy" decoding="async">
+          <span class="brand__meta mono">Fashion<span class="brand__more"> · campaign + film</span></span>
+        </a></li>
+        <li><a class="brand" href="#zam" data-cursor="Go">
+          <span class="brand__no mono">02</span><span class="brand__go" aria-hidden="true">↓</span>
+          <img class="brand__logo" src="assets/logos/zam.png" width="1112" height="738" alt="ZAM Studios" loading="lazy" decoding="async">
+          <span class="brand__meta mono">Loungewear<span class="brand__more"> · lookbook</span></span>
+        </a></li>
+        <li><a class="brand" href="#hhk" data-cursor="Go">
+          <span class="brand__no mono">03</span><span class="brand__go" aria-hidden="true">↓</span>
+          <img class="brand__logo" src="assets/logos/hhk.png" width="940" height="597" alt="HHK Perfumes" loading="lazy" decoding="async">
+          <span class="brand__meta mono">Fragrance<span class="brand__more"> · RICHE</span></span>
+        </a></li>
+      </ul>
+    </nav>
 
     <!-- Films: silent previews loop while in view; "Play with sound" opens the full film -->
     <div class="films" id="films">
@@ -148,6 +170,26 @@
       </div>
 
       <ul class="zam__row" id="zamRow"></ul>
+    </article>
+
+    <!-- HHK Perfumes: frames stack on top of each other as you scroll -->
+    <article class="hhk band" id="hhk" aria-label="HHK Perfumes">
+      <div class="zam__head">
+        <img class="hhk__logo" src="assets/logos/hhk.png" width="940" height="597" alt="HHK Perfumes" loading="lazy" decoding="async" data-reveal>
+        <div data-reveal>
+          <dl class="meta">
+            <div><dt>Client</dt><dd>HHK Perfumes</dd></div>
+            <div><dt>Work</dt><dd>Fragrance campaign</dd></div>
+            <div><dt>Product</dt><dd>RICHE</dd></div>
+          </dl>
+          <p>One bottle, five settings: a candlelit salon, a terrace at golden hour, a poolside courtyard, raw oud and amber, and a single hand. Every reflection in the glass, made with AI.</p>
+        </div>
+      </div>
+      <div class="hhk__lead">
+        <h3 class="h3" data-reveal>One bottle. <em>Five worlds.</em></h3>
+        <p class="mono" data-reveal>05 frames · keep scrolling</p>
+      </div>
+      <ol class="hhk__stack" id="hhkStack"></ol>
     </article>
   </section>
 

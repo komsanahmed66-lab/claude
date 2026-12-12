@@ -5,7 +5,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const root = document.documentElement;
   const body = document.body;
-  const DATA = window.MW_WORK || { f33: [], zamSwatches: [], zamMore: [], quiz: [] };
+  const DATA = Object.assign({ films: [], f33: [], zamSwatches: [], zamMore: [], hhk: [], quiz: [] }, window.MW_WORK);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const hasGsap = !!(window.gsap && window.ScrollTrigger);
@@ -17,11 +17,12 @@
     ? `<video src="${esc(it.video)}" poster="${esc(it.src)}" muted loop playsinline autoplay preload="metadata" aria-label="${esc(it.alt)}"></video>`
     : `<img src="${esc(it.src)}" width="${+it.w || 1600}" height="${+it.h || 900}" alt="${esc(it.alt)}"${lazy ? ' loading="lazy"' : ''} decoding="async">`;
 
-  const F = DATA.f33.length, Z = DATA.zamMore.length;
+  const F = DATA.f33.length, Z = DATA.zamMore.length, ZS = DATA.zamSwatches.length;
   const LB = [
     ...DATA.f33.map((it) => ({ ...it, brand: 'FTHIRTYTHREE' })),
     ...DATA.zamMore.map((it) => ({ ...it, brand: 'ZAM Studios' })),
-    ...DATA.zamSwatches.map((it) => ({ ...it, brand: 'ZAM Studios', place: it.name, note: 'Colourway' }))
+    ...DATA.zamSwatches.map((it) => ({ ...it, brand: 'ZAM Studios', place: it.name, note: 'Colourway' })),
+    ...DATA.hhk.map((it) => ({ ...it, brand: 'HHK Perfumes' }))
   ];
 
   $('#reelTrack').insertAdjacentHTML('beforeend', DATA.f33.map((it, i) => `
@@ -42,7 +43,18 @@
       </figure>
     </li>`).join('');
 
-  const FILMS = DATA.films || [];
+  const HN = DATA.hhk.length, pad2 = (n) => String(n).padStart(2, '0');
+  const hhkStack = $('#hhkStack');
+  if (hhkStack) hhkStack.innerHTML = DATA.hhk.map((it, k) => `
+    <li class="hhk__card" style="--i:${k}">
+      <button class="hhk__btn" style="--fx:${esc(it.fx || '50%')}" data-lb="${F + Z + ZS + k}" data-cursor="View" aria-label="Open ${esc(it.place)}: ${esc(it.note)}">
+        ${media(it)}
+        <span class="hhk__cap"><span class="mono">${pad2(k + 1)} / ${pad2(HN)}</span><span class="hhk__name">${esc(it.place)}</span><span class="mono">${esc(it.note)}</span></span>
+        <span class="hhk__dim" aria-hidden="true"></span>
+      </button>
+    </li>`).join('');
+
+  const FILMS = DATA.films;
   const filmList = $('#filmList');
   if (filmList) filmList.innerHTML = FILMS.map((f, i) => `
     <article class="film" data-reveal>
@@ -94,7 +106,13 @@
     if (target === null) return;
     e.preventDefault();
     closeMenu();
-    if (lenis) lenis.scrollTo(target, { duration: 1.6 });
+    // a pinned section (the reel) is reached through its spacer, so it lands exactly where the pin starts
+    const spacer = target && target.parentElement && target.parentElement.classList.contains('pin-spacer') ? target.parentElement : null;
+    if (spacer) {
+      const top = spacer.getBoundingClientRect().top + window.scrollY;
+      if (lenis) lenis.scrollTo(top, { duration: 1.6 });
+      else window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+    } else if (lenis) lenis.scrollTo(target, { duration: 1.6 });
     else if (target === 0) window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
     else target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
   });
@@ -191,6 +209,30 @@
       return () => { root.classList.remove('pin'); };
     });
     window.addEventListener('load', () => ScrollTrigger.refresh());
+  }
+
+  /* ---------------- HHK stack ---------------- */
+  // each frame sinks and darkens as the next one slides over it; position: sticky does the stacking
+  const hhkCards = $$('.hhk__card'), hhkBtns = hhkCards.map((c) => $('.hhk__btn', c)), hhkDims = hhkCards.map((c) => $('.hhk__dim', c));
+  if (hhkCards.length > 1 && !reduced) {
+    let ticking = false, tops = [];
+    const measure = () => { tops = hhkCards.map((c) => parseFloat(getComputedStyle(c).top) || 0); };
+    const stackFx = () => {
+      ticking = false;
+      const vh = window.innerHeight;
+      const p = hhkCards.map((c, j) => clamp((vh - c.getBoundingClientRect().top) / Math.max(1, vh - tops[j])));
+      for (let k = 0; k < hhkCards.length - 1; k++) {
+        let cover = 0;
+        for (let j = k + 1; j < p.length; j++) cover += p[j];
+        if (cover === 0 && !hhkBtns[k].style.transform) continue;
+        hhkBtns[k].style.transform = cover ? `scale(${(1 - Math.min(cover, 3) * 0.045).toFixed(4)})` : '';
+        hhkDims[k].style.opacity = (Math.min(cover, 1.4) * 0.45).toFixed(3);
+      }
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(stackFx); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', () => { measure(); onScroll(); });
+    measure(); stackFx();
   }
 
   /* ---------------- ZAM colourways ---------------- */
