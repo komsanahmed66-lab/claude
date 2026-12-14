@@ -10,6 +10,8 @@
   --color-line-ink: rgb(4 19 14 / 0.14); /* hairlines on light */
 
   --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-curtain: cubic-bezier(0.76, 0, 0.18, 1);
 }
 
 @theme inline {
@@ -24,6 +26,10 @@
   --frame: 24px;
   --gutter: 24px;
   --header-h: 64px;
+  --hero-shift-x: -16px;
+  /* Distance from the content edge to the viewport edge, for full-bleed photos. */
+  --edge: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter)));
+  --dir: 1;
 }
 
 :root:lang(ar) {
@@ -31,16 +37,21 @@
   --ff-body: var(--font-plex-arabic), var(--font-jost), 'Geeza Pro', Tahoma, sans-serif;
 }
 
+[dir='rtl'] {
+  --dir: -1;
+}
+
 @media (min-width: 768px) {
   :root {
     --gutter: 48px;
     --header-h: 84px;
+    --hero-shift-x: -8px;
   }
 }
 
 @media (min-width: 1280px) {
   :root {
-    --gutter: 72px;
+    --gutter: 80px;
   }
 }
 
@@ -64,11 +75,13 @@
     font-weight: 300;
     font-size: 17px;
     line-height: 1.7;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   :lang(ar) body {
+    font-size: 18px;
     line-height: 1.9;
   }
 
@@ -89,25 +102,28 @@
 
   :focus-visible {
     outline: 1px solid currentColor;
-    outline-offset: 4px;
+    outline-offset: 6px;
   }
 
-  /* No italics, uppercase or tracking in Arabic. */
+  /* No italics (or a synthetic slant), uppercase or tracking in Arabic. */
   :lang(ar) em,
   :lang(ar) i {
     font-style: normal;
+  }
+  :lang(ar) * {
+    font-synthesis: none;
   }
 }
 
 /* ---------- Type ---------- */
 @layer components {
-  /* Headings: Bodoni Moda 400, one accent word in italic. */
+  /* Headings: Bodoni Moda 400 (Amiri in Arabic), one accent word in italic. */
   .display {
     font-family: var(--ff-display);
     font-weight: 400;
     font-optical-sizing: auto;
-    line-height: 1.04;
-    letter-spacing: -0.012em;
+    line-height: 1;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
   .display em {
@@ -117,274 +133,564 @@
     line-height: 1.5;
     letter-spacing: 0;
   }
-  /* Never italic (or a synthetic slant) in Arabic. */
-  :lang(ar) .display em,
-  :lang(ar) em {
+  :lang(ar) .display em {
     font-style: normal;
   }
-  :lang(ar) * {
-    font-synthesis: none;
-  }
 
-  .h-display {
-    font-size: clamp(2.6rem, 1.7rem + 4.4vw, 6rem);
+  .t-xxl {
+    font-size: clamp(2.6rem, 0.5rem + 11vw, 3.5rem);
   }
-  .h-section {
-    font-size: clamp(2.5rem, 1.75rem + 3.4vw, 4.75rem);
+  @media (min-width: 640px) {
+    .t-xxl {
+      font-size: clamp(3.4rem, 1.6rem + 7.4vw, 10rem);
+    }
   }
-  .h-item {
-    font-size: clamp(1.55rem, 1.3rem + 0.9vw, 2.1rem);
+  .t-xl {
+    font-size: clamp(2.9rem, 1.5rem + 5.4vw, 7.75rem);
+  }
+  .t-l {
+    font-size: clamp(2.6rem, 1.55rem + 3.9vw, 6rem);
+  }
+  .t-m {
+    font-size: clamp(1.75rem, 1.25rem + 1.7vw, 2.9rem);
+    line-height: 1.08;
+  }
+  .t-s {
+    font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.9rem);
     line-height: 1.15;
   }
-  :lang(ar) .h-item {
+  :lang(ar) .t-m,
+  :lang(ar) .t-s {
     line-height: 1.5;
   }
 
-  /* Labels: Jost, uppercase, tracked out. */
+  /* Labels: Jost 400, uppercase, 0.3em. */
   .label {
-    font-family: var(--ff-body);
+    font-family: var(--ff-latin);
     font-weight: 400;
     font-size: 13px;
     line-height: 1.6;
     letter-spacing: 0.3em;
     text-transform: uppercase;
   }
-  @media (min-width: 768px) {
-    .label {
-      font-size: 14px;
-    }
-  }
-  .label {
-    text-wrap: balance;
-  }
-
-  /* Letter-spacing trails after the last glyph; balance it when centred. */
-  .label-center {
-    padding-inline-start: 0.3em;
-  }
-  /* Arabic glyphs sit smaller than Latin at the same size. */
-  :lang(ar) body {
-    font-size: 18px;
-  }
-  :lang(ar) .lede {
-    font-size: 19px;
-  }
-  @media (min-width: 768px) {
-    :lang(ar) .lede {
-      font-size: 21px;
-    }
-  }
   :lang(ar) .label {
+    font-family: var(--ff-body);
     font-size: 15px;
-    line-height: 1.7;
     letter-spacing: 0;
     text-transform: none;
+    line-height: 1.7;
   }
-  :lang(ar) .label-center {
-    padding-inline-start: 0;
-  }
-
-  /* Latin strings inside the Arabic page (email, numbers, brand names). */
-  .latin {
+  /* Latin text inside Arabic pages (contact details, the language switcher). */
+  .latin,
+  :lang(ar) .latin {
     font-family: var(--ff-latin);
   }
-  :lang(ar) .label.latin,
-  .label.latin {
-    letter-spacing: 0.18em;
+  :lang(ar) .label.latin {
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  /* Contact details: Latin, in Bodoni, on every page (Arabic included). */
+  .latin-display {
+    font-family: var(--font-bodoni), 'Bodoni 72', Didot, 'Times New Roman', serif;
+    font-weight: 400;
+    letter-spacing: -0.005em;
+    /* A smaller optical size keeps the hairlines (the + in phone numbers) visible on phones. */
+    font-variation-settings: 'opsz' 12;
+  }
+  @media (min-width: 768px) {
+    .latin-display {
+      font-variation-settings: normal;
+    }
   }
 
   .lede {
     font-size: 18px;
-    line-height: 1.75;
+    line-height: 1.65;
   }
   @media (min-width: 768px) {
     .lede {
       font-size: 19px;
     }
   }
+  :lang(ar) .lede {
+    font-size: 19px;
+    line-height: 1.9;
+  }
 
-  /* Accent inside body text: the heading face, in italic. */
+  /* The accent word inside body copy: Bodoni italic, a touch larger. */
   .accent {
     font-family: var(--ff-display);
     font-style: italic;
-    font-optical-sizing: auto;
     font-size: 1.12em;
     line-height: 1;
   }
   :lang(ar) .accent {
     font-style: normal;
-    font-size: 1.08em;
+    font-size: 1em;
+    line-height: inherit;
   }
 
-  .hairline {
+  /* ---------- Lines and frames ---------- */
+  .rule {
     display: block;
-    width: 48px;
+    width: 56px;
     height: 1px;
     /* Translucent colour, not opacity, so the reveal fade can't override it. */
-    background: color-mix(in srgb, currentColor 35%, transparent);
+    background: color-mix(in srgb, currentColor 40%, transparent);
+    transform-origin: left center;
+  }
+  [dir='rtl'] .rule {
+    transform-origin: right center;
+  }
+  .rule-center,
+  [dir='rtl'] .rule-center {
+    transform-origin: center;
   }
 
-  /* Text link: label style with a thin rule that draws in on hover. */
-  .text-link {
+  /* The signature 1px frame, inset from the section edge; four lines so it can draw itself. */
+  .frame {
+    position: absolute;
+    inset: var(--frame);
+    pointer-events: none;
+  }
+  .frame > span {
+    position: absolute;
+    background: rgb(255 255 255 / 0.26);
+  }
+  .frame > :nth-child(1) {
+    inset: 0 0 auto 0;
+    height: 1px;
+    transform-origin: left;
+  }
+  .frame > :nth-child(2) {
+    inset: 0 0 0 auto;
+    width: 1px;
+    transform-origin: top;
+  }
+  .frame > :nth-child(3) {
+    inset: auto 0 0 0;
+    height: 1px;
+    transform-origin: right;
+  }
+  .frame > :nth-child(4) {
+    inset: 0 auto 0 0;
+    width: 1px;
+    transform-origin: bottom;
+  }
+
+  /* Underline that draws in on hover. */
+  .link-line {
     position: relative;
     display: inline-block;
-    padding-block: 6px;
   }
-  .text-link::after {
+  .link-line::after {
     content: '';
     position: absolute;
     inset-inline: 0;
-    bottom: 0;
+    bottom: -4px;
     height: 1px;
     background: currentColor;
-    opacity: 0.45;
-    transform-origin: var(--origin, left);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.9s var(--ease-silk);
+  }
+  [dir='rtl'] .link-line::after {
+    transform-origin: left;
+  }
+  .link-line:hover::after,
+  .link-line:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  [dir='rtl'] .link-line:hover::after,
+  [dir='rtl'] .link-line:focus-visible::after {
+    transform-origin: right;
+  }
+
+  /* "Contact us ———": the line stretches on hover. */
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .cta::after {
+    content: '';
+    display: block;
+    width: 48px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
     transition:
-      opacity 0.6s var(--ease-soft),
-      transform 0.6s var(--ease-soft);
+      width 1s var(--ease-silk),
+      opacity 1s var(--ease-silk);
   }
-  :lang(ar) .text-link::after {
-    --origin: right;
+  .cta:hover::after,
+  .cta:focus-visible::after {
+    width: 88px;
+    opacity: 1;
   }
-  .label.text-link::after {
-    inset-inline-end: 0.3em;
+
+  /* ---------- Layout ---------- */
+  .wrap {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
   }
-  :lang(ar) .label.text-link::after {
-    inset-inline-end: 0;
+  .sec {
+    padding-block: 112px;
   }
-  @media (hover: hover) {
-    .text-link:hover::after {
-      opacity: 1;
+  @media (min-width: 768px) {
+    .sec {
+      padding-block: 168px;
+    }
+  }
+  @media (min-width: 1280px) {
+    .sec {
+      padding-block: 208px;
     }
   }
 
-  /* Header row. Over the hero it drops inside the 1px frame (and, on
-     phones, steps 16px in from the sides) using a transform, so the
-     change to the solid bar never shifts layout. */
+  /* Sections well below the fold are not laid out or painted until they come
+     near the viewport, so the first paint is quicker and their fonts and photos
+     are not fetched ahead of it. Not on the service index: its hover preview is
+     position: fixed, which paint containment would trap. */
+  .cv {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1200px;
+  }
+
+  /* Photos: a frame the image fills; the placeholder colour shows until it loads. */
+  .ph {
+    position: relative;
+    overflow: hidden;
+  }
+  .ph-curtain {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #0b1f18;
+  }
+  .ph img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .bleed {
+    margin-inline: calc(var(--gutter) * -1);
+  }
+
+  /* Services: text head, photos, text body. Side by side from 1024px. */
+  .svc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'media' 'body';
+  }
+  .svc-head {
+    grid-area: head;
+  }
+  .svc-media {
+    grid-area: media;
+  }
+  .svc-body {
+    grid-area: body;
+  }
+  @media (min-width: 1024px) {
+    .svc {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: 1fr auto auto 1fr;
+      grid-template-areas: none;
+      column-gap: 24px;
+    }
+    .svc-media {
+      grid-column: 1 / 8;
+      grid-row: 1 / 5;
+    }
+    .svc-head,
+    .svc-body {
+      grid-column: 9 / 13;
+    }
+    .svc-head {
+      grid-row: 2;
+    }
+    .svc-body {
+      grid-row: 3;
+    }
+    .svc[data-flip] .svc-media {
+      grid-column: 6 / 13;
+    }
+    .svc[data-flip] .svc-head,
+    .svc[data-flip] .svc-body {
+      grid-column: 1 / 5;
+    }
+    .svc-media.to-edge {
+      margin-inline-start: calc(var(--edge) * -1);
+    }
+    .svc[data-flip] .svc-media.to-edge {
+      margin-inline: 0 calc(var(--edge) * -1);
+    }
+  }
+
+  /* Header: tucked inside the hero frame until the hero is behind us. */
   .header-row {
     padding-inline: var(--gutter);
-    transition: transform 0.7s var(--ease-soft);
+    transition: transform 0.9s var(--ease-silk);
   }
   header:not([data-solid]) .header-row {
-    transform: translate3d(var(--hero-shift-x, 0px), var(--frame), 0);
+    transform: translate3d(calc(var(--hero-shift-x) * var(--dir)), var(--frame), 0);
   }
-  @media (max-width: 767px) {
-    :root {
-      --hero-shift-x: -16px;
-    }
-    :root[dir='rtl'] {
-      --hero-shift-x: 16px;
-    }
-  }
-  /* Narrow phones: tighter tracking so the longest label (FR) fits. */
   @media (max-width: 389px) {
     .header-nav .label {
       letter-spacing: 0.16em;
     }
   }
 
-  /* Signature 1px frame, inset from the section edge. */
-  .frame {
-    position: relative;
+  /* Index: hovering one service dims the rest (pointer devices only). */
+  .index-row {
+    transition: opacity 0.8s var(--ease-silk);
   }
-  .frame::before {
+  @media (hover: hover) and (pointer: fine) {
+    .index-list:hover .index-row:not(:hover) {
+      opacity: 0.32;
+    }
+  }
+  .index-title {
+    transition: transform 0.9s var(--ease-silk);
+  }
+  .index-row:hover .index-title,
+  .index-row:focus-visible .index-title {
+    transform: translateX(calc(14px * var(--dir)));
+  }
+  .index-row:hover .index-title:not(:lang(ar)),
+  .index-row:focus-visible .index-title:not(:lang(ar)) {
+    font-style: italic;
+  }
+  .index-preview {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+    .index-preview {
+      display: block;
+    }
+  }
+
+  /* Journeys: a deep green panel rises behind the card on hover. */
+  .journey::before {
     content: '';
     position: absolute;
-    inset: var(--frame);
-    border: 1px solid rgb(255 255 255 / 0.24);
+    inset: 0;
+    background: var(--color-deep);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.9s var(--ease-silk);
+  }
+  .journey:hover::before,
+  .journey:focus-visible::before {
+    transform: scaleY(1);
+  }
+
+  /* Velvet grain over the whole page; it only shows on the dark sections. */
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
     pointer-events: none;
-  }
-
-  .container-x {
-    width: 100%;
-    max-width: 1440px;
-    margin-inline: auto;
-    padding-inline: var(--gutter);
-  }
-
-  .section-y {
-    padding-block: 96px;
-  }
-  @media (min-width: 768px) {
-    .section-y {
-      padding-block: 160px;
-    }
-  }
-  @media (min-width: 1280px) {
-    .section-y {
-      padding-block: 200px;
-    }
-  }
-
-  /* Services sit closer together than the main sections. */
-  .service-y {
-    padding-block: 88px;
-  }
-  @media (min-width: 768px) {
-    .service-y {
-      padding-block: 120px;
-    }
-  }
-  @media (min-width: 1280px) {
-    .service-y {
-      padding-block: 140px;
-    }
-  }
-
-  /* Dark scrim for text over photography. */
-  .scrim {
-    background: linear-gradient(
-      to top,
-      rgb(4 19 14 / 0.92) 0%,
-      rgb(4 19 14 / 0.62) 38%,
-      rgb(4 19 14 / 0.18) 72%,
-      rgb(4 19 14 / 0.28) 100%
-    );
-  }
-
-  .photo {
-    position: relative;
-    overflow: hidden;
-    background: rgb(255 255 255 / 0.04);
-  }
-  .photo picture,
-  .photo img {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  .photo img {
-    object-fit: cover;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
 
-/* ---------- Motion: slow fades, 12px rises. Off for reduced motion. ---------- */
+/* ---------- Motion ----------
+   Hidden states only apply under html.motion, which the head script sets
+   unless the visitor prefers reduced motion. Without JavaScript nothing hides. */
+
+/* Words of a heading rise into place, one after another. */
+.w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.04em 0.16em 0.2em;
+  margin: -0.04em -0.16em -0.2em;
+}
+.w > span {
+  display: inline-block;
+}
+.motion [data-reveal='words'] .w > span {
+  translate: 0 112%;
+  transition: translate 1.6s var(--ease-silk);
+  transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 75ms);
+}
+.motion [data-reveal='words'].is-in .w > span {
+  translate: 0 0;
+}
+
+/* Text and small things: a slow fade and a 12px rise. */
+.motion [data-reveal='fade'] {
+  opacity: 0;
+  translate: 0 12px;
+  transition:
+    opacity 1.6s var(--ease-soft),
+    translate 1.6s var(--ease-soft);
+  transition-delay: var(--d, 0ms);
+}
+.motion [data-reveal='fade'].is-in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Photos: a curtain lifts while the image settles from a slow zoom. */
+.motion [data-reveal='photo'] .ph-curtain {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1.8s var(--ease-curtain);
+  transition-delay: var(--d, 0ms);
+}
+.motion [data-reveal='photo'] img {
+  scale: 1.22;
+  transition: scale 3s var(--ease-silk);
+  transition-delay: var(--d, 0ms);
+}
+.motion [data-reveal='photo'].is-in .ph-curtain {
+  clip-path: inset(0 0 0 0);
+}
+.motion [data-reveal='photo'].is-in img {
+  scale: 1;
+}
+
+/* Hairlines draw from their start. */
+.motion [data-reveal='line'] {
+  scale: 0 1;
+  transition: scale 1.8s var(--ease-silk);
+  transition-delay: var(--d, 0ms);
+}
+.motion [data-reveal='line'].is-in {
+  scale: 1 1;
+}
+
+/* Frames draw their four sides. */
+.motion [data-reveal='frame'] > :nth-child(odd) {
+  scale: 0 1;
+}
+.motion [data-reveal='frame'] > :nth-child(even) {
+  scale: 1 0;
+}
+.motion [data-reveal='frame'] > span {
+  transition: scale 2.4s var(--ease-curtain);
+}
+.motion [data-reveal='frame'].is-in > span {
+  scale: 1 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .motion [data-reveal] {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0);
-    transition:
-      opacity 1.4s var(--ease-soft),
-      transform 1.4s var(--ease-soft);
-    transition-delay: var(--delay, 0ms);
+  /* Hero, on load: the frame draws, the wordmark is written in, the rest follows. */
+  .hero .frame > :nth-child(odd) {
+    animation: draw-x 2.4s var(--ease-curtain) 0.1s both;
   }
-  .motion [data-reveal].is-in {
-    opacity: 1;
-    transform: none;
+  .hero .frame > :nth-child(even) {
+    animation: draw-y 2.4s var(--ease-curtain) 0.1s both;
+  }
+  .hero-write {
+    -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+    mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+    -webkit-mask-size: 260% 100%;
+    mask-size: 260% 100%;
+    animation: write 3.2s cubic-bezier(0.55, 0.1, 0.3, 1) 0.4s both;
+  }
+  .hero-rise {
+    animation: rise 1.8s var(--ease-soft) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .hero-mask {
+    animation: mask-up 1.8s var(--ease-silk) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .hero-line {
+    animation: draw-x 2s var(--ease-silk) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .hero-cue::after {
+    animation: cue 3.2s var(--ease-curtain) 3s infinite;
   }
 
-  .hero-in {
-    animation: hero-in 2s var(--ease-soft) both;
-    animation-delay: var(--delay, 0ms);
-  }
-  @keyframes hero-in {
+  @keyframes draw-x {
     from {
-      opacity: 0;
-      transform: translate3d(0, 12px, 0);
+      scale: 0 1;
+    }
+  }
+  @keyframes draw-y {
+    from {
+      scale: 1 0;
+    }
+  }
+  @keyframes write {
+    from {
+      -webkit-mask-position: 100% 0;
+      mask-position: 100% 0;
     }
     to {
-      opacity: 1;
-      transform: none;
+      -webkit-mask-position: 0 0;
+      mask-position: 0 0;
+    }
+  }
+  @keyframes mask-up {
+    from {
+      translate: 0 112%;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+  @keyframes cue {
+    0% {
+      scale: 1 0;
+      transform-origin: top;
+    }
+    45% {
+      scale: 1 1;
+      transform-origin: top;
+    }
+    55% {
+      scale: 1 1;
+      transform-origin: bottom;
+    }
+    100% {
+      scale: 1 0;
+      transform-origin: bottom;
+    }
+  }
+
+  /* Scroll-linked depth where supported: photos drift inside their frames, the hero recedes. */
+  @supports (animation-timeline: view()) {
+    .drift img {
+      inset: -9% 0;
+      height: 118%;
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+    .hero-out {
+      animation: hero-out linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 90%;
+    }
+    @keyframes drift {
+      from {
+        translate: 0 -7%;
+      }
+      to {
+        translate: 0 7%;
+      }
+    }
+    @keyframes hero-out {
+      to {
+        opacity: 0;
+        translate: 0 -10vh;
+      }
     }
   }
 }

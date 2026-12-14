@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { Frame } from '@/components/Frame';
 import { Photo } from '@/components/Photo';
 import { jost } from '@/lib/fonts/latin';
 
@@ -12,7 +13,8 @@ export default function GlobalNotFound() {
   return (
     <html lang="en" dir="ltr" className={jost.variable}>
       <body>
-        <main className="frame flex min-h-svh items-center justify-center px-10">
+        <main className="hero relative flex min-h-svh items-center justify-center px-10">
+          <Frame />
           {/* "/" is under another root layout, so a full page load is the right navigation. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/" className="block w-[min(70vw,420px)]">

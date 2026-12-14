@@ -68,7 +68,7 @@ export function Header({ locale, contactLabel, contactHref, monogram }: HeaderPr
               );
             })}
           </ul>
-          <a href={contactHref} target="_blank" rel="noopener noreferrer" className="label text-link whitespace-nowrap text-white">
+          <a href={contactHref} target="_blank" rel="noopener noreferrer" className="label link-line whitespace-nowrap text-white">
             {contactLabel}
           </a>
         </nav>

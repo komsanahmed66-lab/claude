@@ -1,240 +1,289 @@
 import { type Dictionary, type ServiceId, serviceIds } from '@/content';
 import { serviceMedia } from '@/content/media';
 import { primaryWhatsApp, whatsappUrl } from '@/content/site';
-import { delay } from '@/lib/style';
+import { d } from '@/lib/style';
+import { Display } from '../Display';
+import { IndexList } from '../IndexList';
 import { Photo } from '../Photo';
-import { Dotted, Rich } from '../Rich';
+import { Dotted, plain } from '../Rich';
+import { Shot } from '../Shot';
 
-function interestLink(d: Dictionary, id: ServiceId) {
-  return whatsappUrl(primaryWhatsApp, d.whatsappInterest.replace('{item}', d.index.items[id].title));
-}
+/** 6. Index (green): "Everything, handled." and the eight services. */
+export function ServiceIndex({ d: t }: { d: Dictionary }) {
+  const items = serviceIds.map((id) => ({
+    href: `#${serviceMedia[id].anchor}`,
+    number: t.index.items[id].number,
+    title: t.index.items[id].title,
+  }));
+  const previews = serviceIds.map((id) => (
+    <Photo key={id} name={serviceMedia[id].photos[0]} alt="" sizes="280px" />
+  ));
 
-/** 6. Index (green): the eight services as a numbered list of anchors. */
-export function ServiceIndex({ d }: { d: Dictionary }) {
   return (
-    <section id="services" className="section-y">
-      <div className="container-x">
-        <div className="border-t border-line pt-20 md:pt-28" />
-        <p data-reveal className="label text-mute">
-          {d.index.eyebrow}
-        </p>
-        <h2 data-reveal className="display h-section mt-8" style={delay(100)}>
-          <Rich text={d.index.heading} />
-        </h2>
-        <ol className="mt-16 grid md:mt-24 md:grid-flow-col md:grid-cols-2 md:grid-rows-4 md:gap-x-16 lg:gap-x-24">
-          {serviceIds.map((id, i) => (
-            <li
-              key={id}
-              data-reveal
-              className={`border-b border-line ${i === 0 ? 'border-t' : ''} ${i === 4 ? 'md:border-t' : ''}`}
-              style={delay(160 + (i % 4) * 70)}
-            >
-              <a
-                href={`#${serviceMedia[id].anchor}`}
-                className="group flex items-baseline gap-6 py-5 md:gap-8 md:py-6"
-              >
-                <span className="label w-9 shrink-0 text-mute">{d.index.items[id].number}</span>
-                <span className="display h-item transition-[opacity,translate] duration-700 ease-soft group-hover:translate-x-1.5 group-hover:opacity-75 rtl:group-hover:-translate-x-1.5">
-                  {d.index.items[id].title}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
+    <section id="services" className="sec border-t border-line">
+      <div className="wrap grid gap-16 md:gap-20 lg:grid-cols-12 lg:gap-6">
+        <div className="lg:sticky lg:top-40 lg:col-span-4 lg:self-start">
+          <p data-reveal="fade" className="label text-mute">
+            {t.index.eyebrow}
+          </p>
+          <Display text={t.index.heading} className="t-l mt-8 md:mt-10" delay={120} />
+        </div>
+        <div className="lg:col-span-7 lg:col-start-6">
+          <IndexList items={items} previews={previews} />
+        </div>
       </div>
     </section>
   );
 }
 
-function ServiceText({ d, id, onPhoto = false }: { d: Dictionary; id: ServiceId; onPhoto?: boolean }) {
-  const s = d.services[id];
+interface BlockProps {
+  t: Dictionary;
+  id: ServiceId;
+}
+
+function contactHref(t: Dictionary, id: ServiceId) {
+  return whatsappUrl(primaryWhatsApp, t.whatsappInterest.replace('{item}', plain(t.index.items[id].title)));
+}
+
+/** N° number, title, hairline. */
+function Head({
+  t,
+  id,
+  className = '',
+  center = false,
+  size = 't-l',
+  onPhoto = false,
+}: BlockProps & { className?: string; center?: boolean; size?: string; onPhoto?: boolean }) {
+  const s = t.services[id];
   return (
-    <div>
-      <p data-reveal className={`label ${onPhoto ? 'text-white/75' : 'text-mute'}`}>
+    <div className={`svc-head ${center ? 'flex flex-col items-center text-center' : ''} ${className}`}>
+      <p data-reveal="fade" className={`label ${onPhoto ? 'text-white/80' : 'text-mute'}`}>
         {s.number}
       </p>
-      <h3 data-reveal className="display h-section mt-6 md:mt-8" style={delay(100)}>
-        <Rich text={s.title} />
-      </h3>
-      <span data-reveal aria-hidden className="hairline mt-8 md:mt-10" style={delay(180)} />
-      <ul className="lede mt-8 space-y-2 text-white/85 md:mt-10">
+      <Display as="h3" text={s.title} className={`${size} mt-6 md:mt-8`} delay={100} />
+      <span
+        data-reveal="line"
+        aria-hidden
+        className={`rule mt-8 md:mt-10 ${center ? 'rule-center' : ''}`}
+        style={d(500)}
+      />
+    </div>
+  );
+}
+
+/** The short lines and the way to ask for it. */
+function Body({ t, id, className = '', center = false }: BlockProps & { className?: string; center?: boolean }) {
+  const s = t.services[id];
+  return (
+    <div className={`svc-body ${center ? 'flex flex-col items-center text-center' : ''} ${className}`}>
+      <ul className="lede space-y-1.5 text-white/80">
         {s.lines.map((line, i) => (
-          <li key={line} data-reveal style={delay(240 + i * 70)}>
+          <li key={line} data-reveal="fade" style={d(200 + i * 90)}>
             <Dotted text={line} />
           </li>
         ))}
       </ul>
       <a
-        data-reveal
-        href={interestLink(d, id)}
+        href={contactHref(t, id)}
         target="_blank"
         rel="noopener noreferrer"
-        className="label text-link mt-10 text-white md:mt-12"
-        style={delay(240 + s.lines.length * 70)}
+        data-reveal="fade"
+        style={d(200 + s.lines.length * 90)}
+        className="cta label mt-10 text-white md:mt-12"
       >
-        {d.closing.heading}
+        {t.closing.heading}
       </a>
     </div>
   );
 }
 
-function ServicePhotos({ d, id }: { d: Dictionary; id: ServiceId }) {
-  const { layout, photos } = serviceMedia[id];
-  const alt = d.index.items[id].title;
+const rowY = 'py-20 md:py-28 lg:py-36';
 
-  if (layout === 'single') {
-    return (
-      <div
-        data-reveal
-        className="photo aspect-[4/5] max-lg:mx-[calc(var(--gutter)*-1)] md:aspect-[4/3] lg:aspect-auto lg:h-[min(86svh,900px)]"
-      >
-        <Photo
-          name={photos[0]}
-          alt={alt}
-          sizes="(min-width: 1440px) 760px, (min-width: 1024px) 55vw, 100vw"
-          className="absolute inset-0"
-        />
-      </div>
-    );
-  }
-
-  if (layout === 'pair') {
-    // Mobile: the first photo full-bleed, the second smaller at the end.
-    // Desktop: two staggered columns.
-    return (
-      <div className="grid grid-cols-5 items-start gap-3 md:gap-6 lg:grid-cols-2">
-        {photos.map((name, i) => (
-          <div
-            key={name}
-            data-reveal
-            className={`photo ${
-              i === 0
-                ? 'col-span-5 aspect-[4/5] max-lg:mx-[calc(var(--gutter)*-1)] md:aspect-[4/3] lg:col-span-1 lg:mx-0 lg:aspect-[2/3]'
-                : 'col-span-3 col-start-3 aspect-[3/4] lg:col-span-1 lg:col-start-auto lg:mt-28 lg:aspect-[2/3]'
-            }`}
-            style={delay(i * 150)}
-          >
-            <Photo
-              name={name}
-              alt={i === 0 ? alt : ''}
-              sizes={
-                i === 0
-                  ? '(min-width: 1440px) 380px, (min-width: 1024px) 28vw, 100vw'
-                  : '(min-width: 1440px) 380px, (min-width: 1024px) 28vw, 60vw'
-              }
-              className="absolute inset-0"
+/** One photo beside the text; it can run to the edge of the screen. */
+function Single({ t, id, edge = true }: BlockProps & { edge?: boolean }) {
+  const m = serviceMedia[id];
+  const title = t.index.items[id].title;
+  return (
+    <article id={m.anchor} className={`cv ${rowY}`}>
+      <div className="wrap svc" data-flip={m.photoFirst ? undefined : ''}>
+        <Head t={t} id={id} />
+        <div className={`svc-media mt-12 lg:mt-0 ${edge ? 'to-edge' : ''}`}>
+          {edge ? (
+            <Shot
+              name={m.photos[0]}
+              alt={title}
+              sizes="(min-width: 1024px) 62vw, 100vw"
+              className="bleed aspect-[4/5] md:aspect-[5/4] lg:mx-0 lg:aspect-auto lg:h-[min(96svh,980px)]"
             />
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  // trio: one large, two small
-  return (
-    <div className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-[1.35fr_1fr] lg:grid-rows-2">
-      {photos.map((name, i) => (
-        <div
-          key={name}
-          data-reveal
-          className={`photo ${
-            i === 0
-              ? 'col-span-2 aspect-[4/5] max-lg:mx-[calc(var(--gutter)*-1)] md:aspect-[4/3] lg:col-span-1 lg:row-span-2 lg:aspect-auto'
-              : 'aspect-[4/5]'
-          }`}
-          style={delay(i * 120)}
-        >
-          <Photo
-            name={name}
-            alt={i === 0 ? alt : ''}
-            sizes={
-              i === 0
-                ? '(min-width: 1440px) 440px, (min-width: 1024px) 32vw, 100vw'
-                : '(min-width: 1440px) 330px, (min-width: 1024px) 24vw, 50vw'
-            }
-            className="absolute inset-0"
-          />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function SplitService({ d, id }: { d: Dictionary; id: ServiceId }) {
-  const { anchor, photoFirst } = serviceMedia[id];
-  // Grid columns follow the writing direction, so Arabic mirrors automatically.
-  const photoCols = photoFirst ? 'lg:col-start-1' : 'lg:col-start-6';
-  const textCols = photoFirst ? 'lg:col-start-9' : 'lg:col-start-1';
-  return (
-    <section id={anchor} className="service-y">
-      <div className="container-x">
-        <div className="grid gap-14 md:gap-20 lg:grid-cols-12 lg:items-center lg:gap-x-12">
-          <div className={`lg:col-span-4 lg:row-start-1 ${textCols}`}>
-            <ServiceText d={d} id={id} />
-          </div>
-          <div className={`lg:col-span-7 lg:row-start-1 ${photoCols}`}>
-            <ServicePhotos d={d} id={id} />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** 05 Hotels & Villas: full-width photo with the title over a dark scrim. */
-function FullService({ d, id }: { d: Dictionary; id: ServiceId }) {
-  const { anchor, photos } = serviceMedia[id];
-  return (
-    <section id={anchor} className="photo relative flex min-h-svh items-end md:min-h-[min(110vh,1100px)]">
-      <div data-reveal className="absolute inset-0">
-        <Photo name={photos[0]} alt={d.index.items[id].title} sizes="100vw" className="absolute inset-0" />
-      </div>
-      <div aria-hidden className="scrim absolute inset-0" />
-      <div className="container-x relative pt-40 pb-24 md:pb-32 lg:pb-40">
-        <div className="max-w-xl">
-          <ServiceText d={d} id={id} onPhoto />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** 07 The Desert: three photos in a row, stacked on mobile. */
-function RowService({ d, id }: { d: Dictionary; id: ServiceId }) {
-  const { anchor, photos } = serviceMedia[id];
-  return (
-    <section id={anchor} className="service-y">
-      <div className="container-x">
-        <div className="max-w-xl">
-          <ServiceText d={d} id={id} />
-        </div>
-        <div className="mt-16 grid gap-3 md:mt-24 md:grid-cols-3 md:gap-6">
-          {photos.map((name, i) => (
-            <div key={name} data-reveal className="photo aspect-[4/5] md:aspect-[3/4]" style={delay(i * 150)}>
-              <Photo
-                name={name}
-                alt={i === 0 ? d.index.items[id].title : ''}
-                sizes="(min-width: 1440px) 440px, (min-width: 768px) 32vw, 100vw"
-                className="absolute inset-0"
+          ) : (
+            <div className="relative md:mx-auto md:w-[78%] lg:ms-auto lg:me-0 lg:w-[82%]">
+              {/* A second hairline frame, offset behind the photo. */}
+              <span
+                aria-hidden
+                data-reveal="fade"
+                style={d(600)}
+                className="absolute inset-0 hidden border border-line [translate:calc(28px*var(--dir))_-28px] md:block"
+              />
+              <Shot
+                name={m.photos[0]}
+                alt={title}
+                sizes="(min-width: 1024px) 46vw, (min-width: 768px) 78vw, 100vw"
+                className="bleed aspect-[4/5] md:mx-0"
               />
             </div>
-          ))}
+          )}
         </div>
+        <Body t={t} id={id} className="mt-12 lg:mt-12" />
       </div>
-    </section>
+    </article>
   );
 }
 
-/** 7. Services, one block each. */
-export function Services({ d }: { d: Dictionary }) {
+/** A tall photo with a second one laid over its lower corner. */
+function Pair({ t, id }: BlockProps) {
+  const m = serviceMedia[id];
+  const title = t.index.items[id].title;
   return (
-    <>
-      {serviceIds.map((id) => {
-        const { layout } = serviceMedia[id];
-        if (layout === 'full') return <FullService key={id} d={d} id={id} />;
-        if (layout === 'row') return <RowService key={id} d={d} id={id} />;
-        return <SplitService key={id} d={d} id={id} />;
-      })}
-    </>
+    <article id={m.anchor} className={`cv ${rowY}`}>
+      <div className="wrap svc" data-flip={m.photoFirst ? undefined : ''}>
+        <Head t={t} id={id} />
+        <div className="svc-media mt-12 lg:mt-0">
+          <div className="grid grid-cols-12">
+            <Shot
+              name={m.photos[0]}
+              alt={title}
+              sizes="(min-width: 1024px) 48vw, 100vw"
+              className="bleed col-span-12 aspect-[4/5] md:mx-0 md:col-span-10"
+            />
+            <div className="relative z-10 col-span-7 col-start-6 -mt-[52%] -me-(--gutter) border-[10px] border-e-0 border-deep md:col-span-6 md:col-start-7 md:-mt-[72%] md:me-0 md:border-[14px] md:border-e-[14px]">
+              <Shot
+                name={m.photos[1]}
+                alt=""
+                delay={350}
+                sizes="(min-width: 1024px) 30vw, 58vw"
+                className="aspect-[3/4]"
+              />
+            </div>
+          </div>
+        </div>
+        <Body t={t} id={id} className="mt-12" />
+      </div>
+    </article>
+  );
+}
+
+/** One large photo, two smaller beside it (below it on phones). */
+function Trio({ t, id }: BlockProps) {
+  const m = serviceMedia[id];
+  const title = t.index.items[id].title;
+  return (
+    <article id={m.anchor} className={`cv ${rowY}`}>
+      <div className="wrap svc" data-flip={m.photoFirst ? undefined : ''}>
+        <Head t={t} id={id} />
+        <div className="svc-media mt-12 lg:mt-0">
+          <div className="grid grid-cols-2 gap-3 md:gap-5">
+            <Shot
+              name={m.photos[0]}
+              alt={title}
+              sizes="(min-width: 1024px) 28vw, 100vw"
+              className="bleed col-span-2 aspect-[4/5] md:mx-0 md:aspect-[5/4] lg:col-span-1 lg:row-span-2 lg:aspect-auto lg:h-full"
+            />
+            <Shot
+              name={m.photos[1]}
+              alt=""
+              delay={250}
+              sizes="(min-width: 1024px) 28vw, 50vw"
+              className="aspect-[3/4] lg:mt-28"
+            />
+            <Shot
+              name={m.photos[2]}
+              alt=""
+              delay={450}
+              sizes="(min-width: 1024px) 28vw, 50vw"
+              className="mt-12 aspect-[3/4] lg:mt-0"
+            />
+          </div>
+        </div>
+        <Body t={t} id={id} className="mt-12" />
+      </div>
+    </article>
+  );
+}
+
+/** Hotels & Villas: full screen on phones; a tall portrait with the title laid across it on wide screens. */
+function Full({ t, id }: BlockProps) {
+  const m = serviceMedia[id];
+  const title = t.index.items[id].title;
+  return (
+    <article id={m.anchor} className="cv relative lg:py-36">
+      <div className="relative mx-auto lg:w-[min(56svh,560px)]">
+        <Shot
+          name={m.photos[0]}
+          alt={title}
+          sizes="(min-width: 1024px) 560px, 100vw"
+          className="h-svh min-h-[640px] lg:h-[min(100svh,1000px)] lg:min-h-[720px]"
+        />
+        {/* Dark scrim so the title reads over the photo. */}
+        <div aria-hidden className="absolute inset-0 bg-linear-to-t from-deep/90 via-deep/50 to-deep/30" />
+      </div>
+      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-(--gutter) pb-24 text-center lg:inset-y-0 lg:justify-center lg:pb-0">
+        <Head t={t} id={id} center onPhoto size="t-xxl" />
+        <Body t={t} id={id} center className="mt-10" />
+      </div>
+    </article>
+  );
+}
+
+/** The Desert: three photos in a row, offset in height; stacked on phones. */
+function Row({ t, id }: BlockProps) {
+  const m = serviceMedia[id];
+  const title = t.index.items[id].title;
+  return (
+    <article id={m.anchor} className={`cv ${rowY}`}>
+      <div className="wrap">
+        <div className="flex flex-col items-center text-center">
+          <Head t={t} id={id} center size="t-xl" />
+          <Body t={t} id={id} center className="mt-10" />
+        </div>
+        <div className="mt-16 grid gap-4 md:mt-24 md:grid-cols-3 md:items-start md:gap-5">
+          <Shot
+            name={m.photos[0]}
+            alt={title}
+            sizes="(min-width: 768px) 30vw, 100vw"
+            className="bleed aspect-[4/5] md:mx-0 md:mt-28 md:aspect-[3/4]"
+          />
+          <Shot
+            name={m.photos[1]}
+            alt=""
+            delay={200}
+            sizes="(min-width: 768px) 30vw, 78vw"
+            className="ms-auto w-[78%] aspect-[3/4] md:ms-0 md:w-full md:aspect-[9/16]"
+          />
+          <Shot
+            name={m.photos[2]}
+            alt=""
+            delay={400}
+            sizes="(min-width: 768px) 30vw, 78vw"
+            className="w-[78%] aspect-[3/4] md:mt-56 md:w-full"
+          />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** 7. Services, in the order of the index. */
+export function Services({ d: t }: { d: Dictionary }) {
+  return (
+    <div className="pb-12 md:pb-16">
+      <Single t={t} id="jets" />
+      <Single t={t} id="helicopters" edge={false} />
+      <Pair t={t} id="chauffeur" />
+      <Trio t={t} id="convoys" />
+      <Full t={t} id="stays" />
+      <Pair t={t} id="yacht" />
+      <Row t={t} id="desert" />
+      <Single t={t} id="afterdark" />
+    </div>
   );
 }
