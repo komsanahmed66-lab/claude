@@ -1,0 +1,31 @@
+{
+  "name": "house-brace",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "images": "node scripts/build-images.mjs",
+    "check:copy": "node scripts/check-copy.mjs",
+    "predev": "npm run images",
+    "dev": "next dev",
+    "prebuild": "npm run images && npm run check:copy",
+    "build": "next build",
+    "start": "npx serve@14 out -l 3000",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "sharp": "^0.35.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}
