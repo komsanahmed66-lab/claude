@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { dictionaries, type Locale } from '@/content';
+import { localPath } from '@/content/routes';
 import { localeOrder, locales, SITE_URL } from '@/content/site';
 
 export const viewport: Viewport = {
@@ -8,39 +9,56 @@ export const viewport: Viewport = {
   themeColor: '#04130E',
 };
 
-export function pageMetadata(locale: Locale): Metadata {
+/** "House Brace" (هاوس بريس in Arabic), from the home page title. */
+export function brandName(locale: Locale) {
+  return dictionaries[locale].meta.title.split(' — ')[0];
+}
+
+interface PageMeta {
+  /** Path inside the language, e.g. "/services/yachts"; "" for the home page. */
+  rest?: string;
+  /** Page name; the brand is added after it. Omit for the home page. */
+  title?: string;
+  description?: string;
+}
+
+export function pageMetadata(locale: Locale, page: PageMeta = {}): Metadata {
   const d = dictionaries[locale];
   const info = locales[locale];
+  const rest = page.rest ?? '';
+  const path = localPath(locale, rest);
+  const title = page.title ? `${page.title} — ${brandName(locale)}` : d.meta.title;
+  const description = page.description ?? d.meta.description;
   const og = { url: '/og-image.jpg', width: 1200, height: 630, alt: 'House Brace' };
 
   return {
     metadataBase: new URL(SITE_URL),
-    title: d.meta.title,
-    description: d.meta.description,
+    title,
+    description,
     applicationName: 'House Brace',
     alternates: {
-      canonical: info.path,
+      canonical: path,
       languages: {
-        en: locales.en.path,
-        ar: locales.ar.path,
-        fr: locales.fr.path,
-        'x-default': locales.en.path,
+        en: localPath('en', rest),
+        ar: localPath('ar', rest),
+        fr: localPath('fr', rest),
+        'x-default': localPath('en', rest),
       },
     },
     openGraph: {
       type: 'website',
       siteName: 'House Brace',
-      url: info.path,
-      title: d.meta.title,
-      description: d.meta.description,
+      url: path,
+      title,
+      description,
       locale: info.ogLocale,
       alternateLocale: localeOrder.filter((c) => c !== locale).map((c) => locales[c].ogLocale),
       images: [og],
     },
     twitter: {
       card: 'summary_large_image',
-      title: d.meta.title,
-      description: d.meta.description,
+      title,
+      description,
       images: [og.url],
     },
     icons: {

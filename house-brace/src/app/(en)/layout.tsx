@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import '../globals.css';
-import { motionScript } from '@/components/Reveal';
+import { Chrome } from '@/components/chrome/Chrome';
+import { motionScript } from '@/components/chrome/Motion';
 import { bodoni, jost } from '@/lib/fonts/latin';
 import { pageMetadata } from '@/lib/metadata';
 
@@ -9,11 +10,13 @@ export { viewport } from '@/lib/metadata';
 
 export default function EnglishLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" dir="ltr" className={`${bodoni.variable} ${jost.variable}`} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" dir="ltr" className={`${bodoni.variable} ${jost.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <Chrome locale="en">{children}</Chrome>
+      </body>
     </html>
   );
 }

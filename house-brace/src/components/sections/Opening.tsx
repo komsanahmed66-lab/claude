@@ -1,5 +1,7 @@
-import type { Dictionary } from '@/content';
+import Link from 'next/link';
+import { type Dictionary, dictionaries, type Locale } from '@/content';
 import { aboutPhoto } from '@/content/media';
+import { pageHref } from '@/content/routes';
 import { d } from '@/lib/style';
 import { Display } from '../Display';
 import { Frame } from '../Frame';
@@ -7,7 +9,7 @@ import { Photo } from '../Photo';
 import { Dotted, Rich } from '../Rich';
 import { Shot } from '../Shot';
 
-/** 2. Hero: deep green, framed; the wordmark is written in, the label follows. */
+/** Home hero: deep green, framed; the wordmark is written in, the label follows. */
 export function Hero({ d: t }: { d: Dictionary }) {
   return (
     <section id="top" className="hero relative h-svh min-h-[560px] overflow-hidden bg-deep">
@@ -60,7 +62,7 @@ export function Hero({ d: t }: { d: Dictionary }) {
   );
 }
 
-/** 3. Manifesto (paper). */
+/** Manifesto (paper). */
 export function Manifesto({ d: t }: { d: Dictionary }) {
   return (
     <section className="sec bg-paper text-deep">
@@ -78,13 +80,13 @@ export function Manifesto({ d: t }: { d: Dictionary }) {
   );
 }
 
-/** 4. About (paper): the arrival photo full height on one side, the story on the other. */
-export function About({ d: t }: { d: Dictionary }) {
-  const [first, ...rest] = t.about.paragraphs;
+/** Home: The House in brief. The arrival photo full height on one side, the opening line and a way in. */
+export function HouseTeaser({ locale }: { locale: Locale }) {
+  const t = dictionaries[locale];
   return (
-    <section id="about" className="cv bg-paper pb-28 text-deep md:pb-40 lg:pb-0">
+    <section className="cv bg-paper pb-28 text-deep md:pb-40 lg:pb-0">
       <div className="wrap svc lg:min-h-[max(100svh,860px)]">
-        <div className="svc-head pt-4 lg:col-start-8 lg:col-end-13 lg:pt-28">
+        <div className="svc-head pt-28 md:pt-36 lg:col-start-8 lg:col-end-13 lg:pt-28">
           <p data-reveal="fade" className="label text-mute-ink">
             {t.about.eyebrow}
           </p>
@@ -103,10 +105,35 @@ export function About({ d: t }: { d: Dictionary }) {
 
         <div className="svc-body mt-14 max-w-[34rem] lg:col-start-8 lg:col-end-13 lg:mt-12 lg:pb-28">
           <p data-reveal="fade" className="display t-s text-pretty">
+            {t.about.paragraphs[0]}
+          </p>
+          <Link href={pageHref(locale, 'house')} data-reveal="fade" style={d(200)} className="cta label mt-10 md:mt-12">
+            {t.nav.house}
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The House: the three paragraphs, the first set large. */
+export function HouseStory({ d: t }: { d: Dictionary }) {
+  const [first, ...rest] = t.about.paragraphs;
+  return (
+    <section className="sec bg-paper text-deep">
+      <div className="wrap">
+        <div className="mx-auto max-w-[60rem] text-center">
+          <div data-reveal="fade" className="mx-auto w-12 md:w-16">
+            <Photo name="house-brace-monogram-green" alt="" sizes="64px" />
+          </div>
+          <p data-reveal="fade" style={d(120)} className="display t-m mt-12 text-balance md:mt-16">
             {first}
           </p>
+          <span data-reveal="line" aria-hidden className="rule rule-center mx-auto mt-12 md:mt-16" style={d(500)} />
+        </div>
+        <div className="mx-auto mt-16 grid max-w-[60rem] gap-8 md:mt-20 md:grid-cols-2 md:gap-16">
           {rest.map((p, i) => (
-            <p key={i} data-reveal="fade" className="lede mt-6 text-deep/80" style={d(120 + i * 120)}>
+            <p key={i} data-reveal="fade" style={d(150 + i * 150)} className="lede text-deep/80">
               {p}
             </p>
           ))}
@@ -116,11 +143,11 @@ export function About({ d: t }: { d: Dictionary }) {
   );
 }
 
-/** 5. Your personal host (green): a staggered headline, then two promises. */
+/** Your personal host (green): a staggered headline, then two promises. */
 export function Host({ d: t }: { d: Dictionary }) {
   const items = [t.host.withYou, t.host.sos];
   return (
-    <section id="host" className="cv sec">
+    <section className="cv sec">
       <div className="wrap">
         <p data-reveal="fade" className="label text-mute">
           {t.host.eyebrow}

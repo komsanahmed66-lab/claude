@@ -8,6 +8,7 @@ export const en: Dictionary = {
       'Private jets, helicopters, chauffeurs, convoys, hotels and villas, yachts and the desert. One call, no limits.',
   },
   whatsappInterest: "Hello House Brace, I'm interested in: {item}",
+  nav: { home: 'Home', house: 'The House', services: 'Services', journeys: 'Journeys', menu: 'Menu', close: 'Close', next: 'Next', discover: 'Discover' },
   cover: { label: 'Private concierge · Egypt' },
   manifesto: {
     heading: 'For the few who / expect *everything.*',

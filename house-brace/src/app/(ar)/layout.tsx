@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import '../globals.css';
-import { motionScript } from '@/components/Reveal';
+import { Chrome } from '@/components/chrome/Chrome';
+import { motionScript } from '@/components/chrome/Motion';
 import { amiri, plexArabic } from '@/lib/fonts/arabic';
 import { jost } from '@/lib/fonts/latin';
 import { pageMetadata } from '@/lib/metadata';
@@ -12,6 +13,7 @@ export default function ArabicLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="ar"
+      data-scroll-behavior="smooth"
       dir="rtl"
       className={`${amiri.variable} ${plexArabic.variable} ${jost.variable}`}
       suppressHydrationWarning
@@ -19,7 +21,9 @@ export default function ArabicLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <Chrome locale="ar">{children}</Chrome>
+      </body>
     </html>
   );
 }

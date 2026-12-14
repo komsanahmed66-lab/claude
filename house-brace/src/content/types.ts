@@ -43,6 +43,20 @@ export interface Dictionary {
   };
   /** Prefilled WhatsApp message; {item} is replaced by the option's name. */
   whatsappInterest: string;
+  /**
+   * Interface labels for the menu, page names and links between pages. Not
+   * page copy: the contact page and links use closing.heading ("Contact us").
+   */
+  nav: {
+    home: string;
+    house: string;
+    services: string;
+    journeys: string;
+    menu: string;
+    close: string;
+    next: string;
+    discover: string;
+  };
   cover: { label: string };
   manifesto: { heading: RichText; line: string };
   about: { eyebrow: string; heading: RichText; paragraphs: [string, string, string] };

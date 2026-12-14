@@ -8,6 +8,7 @@ export const fr: Dictionary = {
       'Jets privés, hélicoptères, chauffeurs, convois, hôtels et villas, yachts et le désert. Un appel, aucune limite.',
   },
   whatsappInterest: 'Bonjour House Brace, je m’intéresse à : {item}',
+  nav: { home: 'Accueil', house: 'La Maison', services: 'Services', journeys: 'Voyages', menu: 'Menu', close: 'Fermer', next: 'Suivant', discover: 'Découvrir' },
   cover: { label: 'Conciergerie privée · Égypte' },
   manifesto: {
     heading: 'Pour ceux qui / attendent *tout.*',

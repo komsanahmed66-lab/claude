@@ -10,6 +10,8 @@ interface DisplayProps {
   lines?: string[];
   /** Reveal delay in ms. */
   delay?: number;
+  /** At the top of a page: rise on load instead of on scroll. */
+  load?: boolean;
   id?: string;
 }
 
@@ -28,7 +30,7 @@ function pieces(token: string, state: { accent: boolean }) {
  * *word* = accent), and every word sits in its own mask so the heading can
  * rise into place word by word.
  */
-export function Display({ text, as: Tag = 'h2', className = '', lines, delay = 0, id }: DisplayProps) {
+export function Display({ text, as: Tag = 'h2', className = '', lines, delay = 0, load = false, id }: DisplayProps) {
   let index = 0;
   const state = { accent: false };
 
@@ -60,7 +62,12 @@ export function Display({ text, as: Tag = 'h2', className = '', lines, delay = 0
   });
 
   return (
-    <Tag id={id} data-reveal="words" className={`display ${className}`} style={d(delay)}>
+    <Tag
+      id={id}
+      data-reveal={load ? undefined : 'words'}
+      className={`display ${load ? 'words-load' : ''} ${className}`}
+      style={d(delay)}
+    >
       {rendered}
     </Tag>
   );
