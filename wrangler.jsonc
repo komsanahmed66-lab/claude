@@ -1,0 +1,16 @@
+// Cloudflare Workers Builds builds this repo from its root, so this file
+// builds the House Brace site in house-brace/ and serves its static output.
+// "name" must match the Worker's name in the Cloudflare dashboard.
+{
+  "name": "claude",
+  "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "cd house-brace && npm ci --no-audit --no-fund && npm run build"
+  },
+  "assets": {
+    "directory": "./house-brace/out",
+    // /house serves house.html; unknown paths get 404.html with a 404 status.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
