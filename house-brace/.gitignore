@@ -47,3 +47,6 @@ next-env.d.ts
 /public/apple-touch-icon.png
 /public/icon-*.png
 /src/generated/
+
+# cloudflare
+/.wrangler/
