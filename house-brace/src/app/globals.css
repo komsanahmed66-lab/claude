@@ -889,14 +889,36 @@
   scale: 1 1;
 }
 
+/* The pen-drawn wordmark only exists with motion; otherwise the logo shows as is. */
+.logo-draw {
+  display: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  /* Hero, on load: the wordmark is written in, the rest follows. */
-  .hero-write {
-    -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
-    mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
-    -webkit-mask-size: 260% 100%;
-    mask-size: 260% 100%;
-    animation: write 3.2s cubic-bezier(0.55, 0.1, 0.3, 1) 0.4s both;
+  /* Hero, on load: the wordmark is written in by pen (LogoDraw), the logo
+     itself settles over the ink, and the rest follows. The ink is clipped to
+     the letterforms by a mask, so without mask support the logo shows as is. */
+  @supports (mask-image: url('')) or (-webkit-mask-image: url('')) {
+    .motion .logo-draw {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      color: #fff;
+      -webkit-mask-size: 100% 100%;
+      mask-size: 100% 100%;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+    }
+    .motion .logo-draw path {
+      stroke-dasharray: var(--l) var(--l);
+      stroke-dashoffset: var(--l);
+      animation: pen var(--t) cubic-bezier(0.45, 0.05, 0.35, 1) var(--d) forwards;
+    }
+    .motion .logo-final {
+      animation: logo-settle 1.2s var(--ease-soft) var(--end) both;
+    }
   }
   .hero-rise {
     animation: rise 1.8s var(--ease-soft) both;
@@ -916,21 +938,17 @@
       scale: 0 1;
     }
   }
-  @keyframes write {
-    from {
-      -webkit-mask-position: 100% 0;
-      mask-position: 100% 0;
-    }
+  @keyframes pen {
     to {
-      -webkit-mask-position: 0 0;
-      mask-position: 0 0;
+      stroke-dashoffset: 0;
     }
   }
-  @keyframes mask-up {
+  @keyframes logo-settle {
     from {
-      translate: 0 112%;
+      opacity: 0;
     }
   }
+
   @keyframes rise {
     from {
       opacity: 0;

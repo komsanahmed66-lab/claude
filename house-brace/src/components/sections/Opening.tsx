@@ -1,43 +1,47 @@
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { type Dictionary, dictionaries, type Locale } from '@/content';
 import { aboutPhoto } from '@/content/media';
 import { pageHref } from '@/content/routes';
 import { d } from '@/lib/style';
 import { Display } from '../Display';
+import { LogoDraw, logoDrawEnd } from '../LogoDraw';
 import { Photo } from '../Photo';
 import { Dotted, Rich } from '../Rich';
 import { Shot } from '../Shot';
 
-/** Home hero: deep green; the wordmark is written in, the label follows. */
+/** Home hero: deep green; the wordmark is written in by pen, the label follows. */
 export function Hero({ d: t }: { d: Dictionary }) {
   return (
     <section id="top" className="hero relative h-svh min-h-[560px] overflow-hidden bg-deep">
       {/* Monogram, top right (top left in Arabic), under the header controls. */}
       <div
         className="hero-rise absolute end-(--edge) top-[calc(var(--header-h)+6px)] w-10 md:w-12"
-        style={d(1500)}
+        style={d(3000)}
       >
         <Photo name="house-brace-monogram-white" alt="" sizes="48px" />
       </div>
 
       <div className="hero-out absolute inset-0 flex flex-col items-center justify-center px-12">
-        <h1 className="hero-write w-[min(74vw,620px)]">
+        <h1 className="relative w-[min(74vw,620px)]" style={{ '--end': `${logoDrawEnd}s` } as CSSProperties}>
           <Photo
             name="house-brace-logo-white"
             alt="House Brace"
             sizes="(min-width: 1024px) 620px, 74vw"
             priority
+            className="logo-final"
           />
+          <LogoDraw className="logo-draw" />
         </h1>
         <div className="mt-9 flex items-center gap-4 md:mt-12 md:gap-6">
           <span
             aria-hidden
             className="hero-line hidden h-px w-14 origin-right bg-white/35 md:block rtl:origin-left"
-            style={d(1900)}
+            style={d(2700)}
           />
           <p className="label whitespace-nowrap text-white/85">
             <span className="w">
-              <span className="hero-mask" style={d(1500)}>
+              <span className="hero-mask" style={d(2400)}>
                 <Dotted text={t.cover.label} />
               </span>
             </span>
@@ -45,7 +49,7 @@ export function Hero({ d: t }: { d: Dictionary }) {
           <span
             aria-hidden
             className="hero-line hidden h-px w-14 origin-left bg-white/35 md:block rtl:origin-right"
-            style={d(1900)}
+            style={d(2700)}
           />
         </div>
       </div>
