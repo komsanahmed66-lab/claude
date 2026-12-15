@@ -50,3 +50,6 @@ next-env.d.ts
 
 # cloudflare
 /.wrangler/
+
+# python venv for scripts/logo-strokes.py
+/.venv/
