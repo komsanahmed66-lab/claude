@@ -643,15 +643,16 @@ def drip_elements(S, t):
     z_far = S.z_frame_top + 2.5
     delta = 0.035
     # vertical offset of the whole source (entry at start / exit at end)
+    dome = dome_state(t)
     if t < 0.30:
-        return els, None
+        return els, dome
     src_off = 0.0
     if t < 0.70:
         src_off = (z_far - zh + 0.6) * (1 - ease_out((t - 0.30) / 0.40))
     if t > RETRACT[0]:
         src_off = (z_far - zh + 1.0) * ease_in((t - RETRACT[0]) / (RETRACT[1] - RETRACT[0]))
         if t > RETRACT[1]:
-            return els, None
+            return els, dome
     # current hanging bulb size
     rb_rest = 0.17
     rb = 0.15
@@ -688,7 +689,6 @@ def drip_elements(S, t):
         if rr > 0.015:
             els.append(('BALL', (x, 0, z), rr, None))
     # a falling drop + its stream
-    dome = dome_state(t)
     if falling is not None:
         d = falling
         tau = t - d['fall']
