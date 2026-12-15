@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import type { Dictionary, Locale } from '@/content';
-import { localPath, pageRest, splitPath } from '@/content/routes';
+import { localPath, splitPath } from '@/content/routes';
 import { localeOrder, locales } from '@/content/site';
 import { lockScroll } from '@/lib/scroll';
 import { CLOSE_MENU_EVENT } from './Curtain';
@@ -37,9 +37,6 @@ interface HeaderProps {
   /** The monogram, rendered on the server (next/image). */
   monogram: ReactNode;
 }
-
-/** Pages whose opening screen has the 1px frame. */
-const framedPages = ['', pageRest('services'), pageRest('journeys'), pageRest('contact')];
 
 /** EN · ع · FR, each pointing at the same page in that language. */
 function Languages({ locale, rest, className = '' }: { locale: Locale; rest: string; className?: string }) {
@@ -88,8 +85,6 @@ export function Header(props: HeaderProps) {
   const button = useRef<HTMLButtonElement>(null);
 
   const solid = passed && !open;
-  // Pages that open on a framed screen hold the header inside the frame until it is behind us.
-  const framed = framedPages.includes(rest) && !passed && !open;
   const showMark = !isHome || passed || open;
 
   useEffect(() => {
@@ -121,7 +116,7 @@ export function Header(props: HeaderProps) {
 
   return (
     <>
-      <header className="site-header fixed inset-x-0 top-0 z-50" data-solid={solid || undefined} data-framed={framed || undefined}>
+      <header className="site-header fixed inset-x-0 top-0 z-50" data-solid={solid || undefined}>
         {/* Deep green bar that fades in once the page's opening screen is behind us. */}
         <div
           aria-hidden

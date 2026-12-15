@@ -4,7 +4,7 @@ import { pageHref, pageKeys } from '@/content/routes';
 import { contact } from '@/content/site';
 import { Closing } from './sections/Closing';
 
-/** The end of every page: the framed contact section, then a quiet line of links. */
+/** The end of every page: the contact section, then a quiet line of links. */
 export function Footer({ locale, closing = true }: { locale: Locale; closing?: boolean }) {
   const t = dictionaries[locale];
   return (

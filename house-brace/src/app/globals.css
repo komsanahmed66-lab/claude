@@ -23,10 +23,8 @@
   --ff-display: var(--font-bodoni), 'Bodoni 72', Didot, 'Times New Roman', serif;
   --ff-body: var(--font-jost), 'Helvetica Neue', Arial, sans-serif;
   --ff-latin: var(--font-jost), 'Helvetica Neue', Arial, sans-serif;
-  --frame: 24px;
   --gutter: 24px;
   --header-h: 64px;
-  --hero-shift-x: -16px;
   /* Distance from the content edge to the viewport edge, for full-bleed photos. */
   --edge: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter)));
   --dir: 1;
@@ -45,7 +43,6 @@
   :root {
     --gutter: 48px;
     --header-h: 84px;
-    --hero-shift-x: -8px;
   }
 }
 
@@ -247,7 +244,7 @@
     line-height: inherit;
   }
 
-  /* ---------- Lines and frames ---------- */
+  /* ---------- Lines ---------- */
   .rule {
     display: block;
     width: 56px;
@@ -262,37 +259,6 @@
   .rule-center,
   [dir='rtl'] .rule-center {
     transform-origin: center;
-  }
-
-  /* The signature 1px frame, inset from the section edge; four lines so it can draw itself. */
-  .frame {
-    position: absolute;
-    inset: var(--frame);
-    pointer-events: none;
-  }
-  .frame > span {
-    position: absolute;
-    background: rgb(255 255 255 / 0.26);
-  }
-  .frame > :nth-child(1) {
-    inset: 0 0 auto 0;
-    height: 1px;
-    transform-origin: left;
-  }
-  .frame > :nth-child(2) {
-    inset: 0 0 0 auto;
-    width: 1px;
-    transform-origin: top;
-  }
-  .frame > :nth-child(3) {
-    inset: auto 0 0 0;
-    height: 1px;
-    transform-origin: right;
-  }
-  .frame > :nth-child(4) {
-    inset: 0 auto 0 0;
-    width: 1px;
-    transform-origin: bottom;
   }
 
   /* Underline that draws in on hover. */
@@ -449,22 +415,8 @@
     }
   }
 
-  /* Header: held inside the opening frame (home, services, journeys, contact)
-     until that screen is behind us; then it rises to the top edge. */
   .header-row {
     padding-inline: var(--gutter);
-    transition:
-      transform 0.9s var(--ease-silk),
-      padding 0.9s var(--ease-silk);
-  }
-  header[data-framed] .header-row {
-    transform: translate3d(0, var(--frame), 0);
-    padding-inline: calc(var(--frame) + 14px);
-  }
-  @media (min-width: 768px) {
-    header[data-framed] .header-row {
-      padding-inline: max(var(--gutter), calc(var(--frame) + 32px));
-    }
   }
   /* "ع" in the switcher, on every page: the Arabic display face where it is loaded. */
   .lang-ar {
@@ -908,28 +860,8 @@
   scale: 1 1;
 }
 
-/* Frames draw their four sides. */
-.motion [data-reveal='frame'] > :nth-child(odd) {
-  scale: 0 1;
-}
-.motion [data-reveal='frame'] > :nth-child(even) {
-  scale: 1 0;
-}
-.motion [data-reveal='frame'] > span {
-  transition: scale 2.4s var(--ease-curtain);
-}
-.motion [data-reveal='frame'].is-in > span {
-  scale: 1 1;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  /* Hero, on load: the frame draws, the wordmark is written in, the rest follows. */
-  .hero .frame > :nth-child(odd) {
-    animation: draw-x 2.4s var(--ease-curtain) 0.1s both;
-  }
-  .hero .frame > :nth-child(even) {
-    animation: draw-y 2.4s var(--ease-curtain) 0.1s both;
-  }
+  /* Hero, on load: the wordmark is written in, the rest follows. */
   .hero-write {
     -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
     mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
@@ -949,18 +881,10 @@
     animation: draw-x 2s var(--ease-silk) both;
     animation-delay: var(--d, 0ms);
   }
-  .hero-cue::after {
-    animation: cue 3.2s var(--ease-curtain) 3s infinite;
-  }
 
   @keyframes draw-x {
     from {
       scale: 0 1;
-    }
-  }
-  @keyframes draw-y {
-    from {
-      scale: 1 0;
     }
   }
   @keyframes write {
@@ -982,24 +906,6 @@
     from {
       opacity: 0;
       translate: 0 12px;
-    }
-  }
-  @keyframes cue {
-    0% {
-      scale: 1 0;
-      transform-origin: top;
-    }
-    45% {
-      scale: 1 1;
-      transform-origin: top;
-    }
-    55% {
-      scale: 1 1;
-      transform-origin: bottom;
-    }
-    100% {
-      scale: 1 0;
-      transform-origin: bottom;
     }
   }
 

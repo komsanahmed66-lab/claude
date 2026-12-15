@@ -2,16 +2,14 @@ import type { ReactNode } from 'react';
 import type { RichText } from '@/content';
 import { d } from '@/lib/style';
 import { Display } from '../Display';
-import { Frame } from '../Frame';
 import { type ImageName, Photo } from '../Photo';
 import { Dotted } from '../Rich';
 
-/** A page's opening screen in type only: framed, the title rising into place. */
+/** A page's opening screen in type only: the title rising into place. */
 export function PageHero({ eyebrow, title, line }: { eyebrow: string; title: RichText; line?: string }) {
   return (
     <section id="top" className="hero relative flex min-h-[max(88svh,560px)] flex-col justify-end overflow-hidden bg-deep">
-      <Frame />
-      <div className="wrap relative px-[max(var(--gutter),calc(var(--frame)+24px))] pt-40 pb-[calc(var(--frame)+88px)] md:pb-[calc(var(--frame)+112px)]">
+      <div className="wrap relative pt-40 pb-24 md:pb-32">
         <p className="label text-mute">
           <span className="w">
             <span className="hero-mask" style={d(350)}>
@@ -30,10 +28,6 @@ export function PageHero({ eyebrow, title, line }: { eyebrow: string; title: Ric
           </p>
         )}
       </div>
-      <span
-        aria-hidden
-        className="hero-cue absolute bottom-[calc(var(--frame)+28px)] left-1/2 h-14 w-px overflow-hidden bg-white/15 motion-safe:after:absolute motion-safe:after:inset-0 motion-safe:after:scale-y-0 motion-safe:after:bg-white/80 motion-safe:after:content-[''] md:h-20"
-      />
     </section>
   );
 }

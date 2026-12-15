@@ -4,20 +4,17 @@ import { aboutPhoto } from '@/content/media';
 import { pageHref } from '@/content/routes';
 import { d } from '@/lib/style';
 import { Display } from '../Display';
-import { Frame } from '../Frame';
 import { Photo } from '../Photo';
 import { Dotted, Rich } from '../Rich';
 import { Shot } from '../Shot';
 
-/** Home hero: deep green, framed; the wordmark is written in, the label follows. */
+/** Home hero: deep green; the wordmark is written in, the label follows. */
 export function Hero({ d: t }: { d: Dictionary }) {
   return (
     <section id="top" className="hero relative h-svh min-h-[560px] overflow-hidden bg-deep">
-      <Frame />
-
       {/* Monogram, top right (top left in Arabic), under the header controls. */}
       <div
-        className="hero-rise absolute end-[calc(var(--edge)-var(--hero-shift-x))] top-[calc(var(--frame)+var(--header-h)+6px)] w-10 md:w-12"
+        className="hero-rise absolute end-(--edge) top-[calc(var(--header-h)+6px)] w-10 md:w-12"
         style={d(1500)}
       >
         <Photo name="house-brace-monogram-white" alt="" sizes="48px" />
@@ -53,11 +50,6 @@ export function Hero({ d: t }: { d: Dictionary }) {
         </div>
       </div>
 
-      {/* A thin line that slowly runs downward: there is more below. */}
-      <span
-        aria-hidden
-        className="hero-cue absolute bottom-[calc(var(--frame)+28px)] left-1/2 h-14 w-px overflow-hidden bg-white/15 motion-safe:after:absolute motion-safe:after:inset-0 motion-safe:after:scale-y-0 motion-safe:after:bg-white/80 motion-safe:after:content-[''] md:h-20"
-      />
     </section>
   );
 }

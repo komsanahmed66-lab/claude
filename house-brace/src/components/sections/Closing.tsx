@@ -2,7 +2,6 @@ import { type Dictionary, journeyIds } from '@/content';
 import { contact, primaryWhatsApp, whatsappUrl } from '@/content/site';
 import { d } from '@/lib/style';
 import { Display } from '../Display';
-import { Frame } from '../Frame';
 import { Photo } from '../Photo';
 import { Dotted } from '../Rich';
 
@@ -67,7 +66,7 @@ export function Journeys({ d: t }: { d: Dictionary }) {
 }
 
 /**
- * Closing / contact (green, framed). The end of every page; on the contact
+ * Closing / contact (green). The end of every page; on the contact
  * page it is the page itself, with the heading as its title.
  */
 export function Closing({ d: t, page = false }: { d: Dictionary; page?: boolean }) {
@@ -84,7 +83,6 @@ export function Closing({ d: t, page = false }: { d: Dictionary; page?: boolean 
       id={page ? 'top' : undefined}
       className={`${page ? 'hero' : 'cv'} relative flex min-h-svh flex-col items-center justify-center overflow-hidden px-8 py-36 text-center md:px-10 md:py-44`}
     >
-      <Frame reveal={!page} />
       <div data-reveal="fade" className="w-28 md:w-44">
         <Photo name="house-brace-monogram-white" alt="House Brace" sizes="(min-width: 768px) 176px, 112px" />
       </div>
