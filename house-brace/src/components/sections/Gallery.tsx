@@ -8,9 +8,9 @@ import { Display } from '../Display';
 import { Photo } from '../Photo';
 
 /**
- * The eight services as a gallery of portraits. On wide screens the section
- * holds still while scrolling carries the row sideways; on phones (and where
- * scroll-linked animation is unavailable) the row is swiped.
+ * The eight services as a gallery of portraits. On every screen the section
+ * holds still while scrolling carries the row sideways. With reduced motion
+ * the row is swiped instead (a grid on wide screens).
  */
 export function Gallery({ locale }: { locale: Locale }) {
   const t = dictionaries[locale];

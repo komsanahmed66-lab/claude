@@ -56,6 +56,40 @@ function useSmoothScroll() {
   }, []);
 }
 
+/**
+ * The home gallery slides sideways as the page scrolls. Browsers with
+ * scroll-linked animation do this in CSS; for the rest (older iPhones
+ * among them) this sets --p, from 0 to 1, as the section passes.
+ */
+function useGallerySlide() {
+  const pathname = usePathname();
+  useEffect(() => {
+    if (!document.documentElement.classList.contains('motion')) return;
+    if (CSS.supports('animation-timeline: view()')) return;
+    const gallery = document.querySelector<HTMLElement>('.gallery');
+    if (!gallery) return;
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const travel = gallery.offsetHeight - window.innerHeight;
+      const p = travel > 0 ? Math.min(1, Math.max(0, -gallery.getBoundingClientRect().top / travel)) : 0;
+      gallery.style.setProperty('--p', p.toFixed(4));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [pathname]);
+}
+
 /** A thin ring that trails the pointer and opens up over links. Mouse only. */
 function Cursor() {
   const ring = useRef<HTMLDivElement>(null);
@@ -109,6 +143,7 @@ function Cursor() {
 export function Motion() {
   useReveals();
   useSmoothScroll();
+  useGallerySlide();
   return <Cursor />;
 }
 

@@ -575,64 +575,93 @@
     }
   }
 
-  /* Wide screens: the section holds still and scrolling carries the row sideways. */
+  /* With motion (every screen size): the section holds still and scrolling
+     carries the row sideways. Browsers with scroll-linked animation run it on
+     their own; elsewhere Motion.tsx sets --p (0 to 1) as the page scrolls. */
+  .motion .gallery {
+    --card: 68vw;
+    --intro: 80vw;
+    --gap: 20px;
+    --lift: 7svh;
+    /* How far the row travels: its width minus the screen's. */
+    --dist: calc(var(--gutter) * 2 + var(--intro) + var(--count) * (var(--card) + var(--gap)) - 100vw);
+    height: calc(100svh + var(--dist));
+    padding-block: 0;
+    view-timeline: --gallery block;
+  }
+  .motion .gallery-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .motion .gallery-track {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    width: max-content;
+    padding-inline: var(--gutter);
+    padding-top: var(--header-h);
+    translate: calc(var(--dist) * -1 * var(--dir) * var(--p, 0)) 0;
+    will-change: translate;
+  }
+  .motion .gallery-intro {
+    flex: 0 0 var(--intro);
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .motion .gallery-row {
+    display: contents;
+  }
+  .motion .gallery-card {
+    flex: none;
+    width: var(--card);
+  }
+  .motion .gallery-card:nth-child(even) {
+    margin-top: var(--lift);
+  }
+  .motion .gallery-card:nth-child(odd) {
+    margin-bottom: var(--lift);
+  }
+  .motion .gallery-photo {
+    aspect-ratio: auto;
+    height: min(calc(var(--card) * 4 / 3), 52svh);
+  }
+  @media (min-width: 768px) {
+    .motion .gallery {
+      --card: 40vw;
+      --intro: 56vw;
+      --gap: 28px;
+      --lift: 10svh;
+    }
+  }
+  @media (min-width: 1024px) {
+    .motion .gallery {
+      --card: min(30vw, 440px);
+      --intro: min(34vw, 500px);
+      --gap: clamp(32px, 4vw, 64px);
+      --lift: 14vh;
+    }
+    .motion .gallery-photo {
+      height: min(calc(var(--card) * 4 / 3), 58svh);
+    }
+  }
   @supports (animation-timeline: view()) {
-    @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-      .gallery {
-        --card: min(30vw, 440px);
-        --intro: min(34vw, 500px);
-        --gap: clamp(32px, 4vw, 64px);
-        /* How far the row travels: its width minus the screen's. */
-        --dist: calc(var(--gutter) * 2 + var(--intro) + var(--count) * (var(--card) + var(--gap)) - 100vw);
-        height: calc(100svh + var(--dist));
-        padding-block: 0;
-        view-timeline: --gallery block;
-      }
-      .gallery-pin {
-        position: sticky;
-        top: 0;
-        height: 100svh;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-      }
-      .gallery-track {
-        display: flex;
-        align-items: center;
-        gap: var(--gap);
-        width: max-content;
-        padding-inline: var(--gutter);
-        padding-top: var(--header-h);
-        animation: gallery-slide linear both;
-        animation-timeline: --gallery;
-        animation-range: contain 0% contain 100%;
-      }
-      .gallery-intro {
-        flex: 0 0 var(--intro);
-        margin: 0;
-        padding: 0;
-      }
-      .gallery-row {
-        display: contents;
-      }
-      .gallery-card {
-        width: var(--card);
-      }
-      .gallery-card:nth-child(even) {
-        margin-top: 14vh;
-      }
-      .gallery-card:nth-child(odd) {
-        margin-bottom: 14vh;
-      }
-      .gallery-photo {
-        aspect-ratio: auto;
-        height: min(calc(var(--card) * 4 / 3), 58svh);
-      }
-      @keyframes gallery-slide {
-        to {
-          translate: calc(var(--dist) * -1 * var(--dir)) 0;
-        }
-      }
+    .motion .gallery-track {
+      animation: gallery-slide linear both;
+      animation-timeline: --gallery;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+  @keyframes gallery-slide {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: calc(var(--dist) * -1 * var(--dir)) 0;
     }
   }
 
