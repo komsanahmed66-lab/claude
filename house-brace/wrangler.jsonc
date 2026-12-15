@@ -1,0 +1,12 @@
+// Cloudflare Workers: serves the static site that `npm run build` writes to out/.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "house-brace",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    // /house serves house.html; unknown paths get 404.html with a 404 status.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
