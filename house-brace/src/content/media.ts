@@ -48,7 +48,7 @@ export const serviceMedia: Record<ServiceId, ServiceMedia> = {
     photos: ['convoy-g-class', 'convoy-maybach-yacht', 'convoy-chauffeurs'],
   },
   stays: { slug: 'hotels-villas', layout: 'full', photos: ['villa'] },
-  yacht: { slug: 'yachts', layout: 'pair', photoFirst: true, photos: ['yacht', 'yacht-deck'] },
+  yacht: { slug: 'yachts', layout: 'pair', photoFirst: true, photos: ['yacht-deck', 'yacht'] },
   desert: {
     slug: 'the-desert',
     layout: 'row',
