@@ -3,7 +3,7 @@
    To add work: drop the file in assets/work/ and add a line below.
    Images:  { src: 'assets/work/name.webp', w: 1600, h: 900, place: '…', note: '…', alt: '…' }
    Videos:  add  video: 'assets/work/name.mp4'  (src then acts as the poster image)
-   Films:   add an entry to films below: a full film with sound (src), a short silent loop (preview)
+   Films:   add an entry to films below (concept: true puts it in the Spotlight, marked as a concept): a full film with sound (src), a short silent loop (preview)
             and a still (poster). Keep the full film around 1080p H.264 so it plays on every phone.
 ------------------------------------------------------------------- */
 window.MW_WORK = {
@@ -14,10 +14,10 @@ window.MW_WORK = {
     { id: 'night-run', title: 'Night run', client: 'Dubai', kind: 'Automotive film', length: '0:34',
       src: 'assets/films/night-run.mp4', preview: 'assets/films/night-run-preview.mp4', poster: 'assets/films/night-run-poster.webp',
       alt: 'A red sports car speeding down a highway between Dubai skyscrapers at night, filmed from the air and from inside the car' },
-    { id: 'luhv', title: 'Table for two', client: 'LUHV', kind: 'Restaurant film', length: '0:52',
+    { id: 'luhv', concept: true, title: 'Table for two', client: 'LUHV', kind: 'Restaurant film', length: '0:52',
       src: 'assets/films/luhv-dinner.mp4', preview: 'assets/films/luhv-dinner-preview.mp4', poster: 'assets/films/luhv-dinner-poster.webp',
       alt: 'A couple at dinner in a dim, candlelit restaurant; a plate flips and the fries fly across the room while the whole room watches' },
-    { id: 'azza', title: 'Written in silver', client: 'Azza Fahmy', kind: 'Jewellery film', length: '0:20',
+    { id: 'azza', concept: true, title: 'Written in silver', client: 'Azza Fahmy', kind: 'Jewellery film', length: '0:20',
       src: 'assets/films/azza-fahmy.mp4', preview: 'assets/films/azza-fahmy-preview.mp4', poster: 'assets/films/azza-fahmy-poster.webp',
       alt: 'A calligraphy stroke turns into a silver cuff of Arabic letters, worn by a woman in a black dress by a window at night' }
   ],

@@ -55,21 +55,27 @@
     </li>`).join('');
 
   const FILMS = DATA.films;
-  const filmList = $('#filmList');
-  if (filmList) filmList.innerHTML = FILMS.map((f, i) => `
+  const filmHTML = (f, i) => `
     <article class="film"${f.id ? ` id="film-${esc(f.id)}"` : ''} data-reveal>
       <div class="film__frame">
         <video class="film__prev" muted loop playsinline preload="none" poster="${esc(f.poster)}" data-src="${esc(f.preview)}" aria-hidden="true" tabindex="-1"></video>
         <div class="film__shade" aria-hidden="true"></div>
+        ${f.concept ? '<span class="film__chip mono" aria-hidden="true"><i></i>Spotlight · Concept</span>' : ''}
         <button class="film__hit" data-film="${i}" data-cursor="Play" aria-label="Play ${esc(f.title)} with sound, ${esc(f.length)}">
           <span class="film__pill"><i aria-hidden="true">▶</i>Play with sound</span>
         </button>
       </div>
       <div class="film__info">
-        <p class="mono">${esc(f.client)} · ${esc(f.kind)} · ${esc(f.length)}</p>
+        <p class="mono">${f.concept ? 'Concept for ' : ''}${esc(f.client)} · ${esc(f.kind)} · ${esc(f.length)}</p>
         <h4 class="film__title">${esc(f.title)}</h4>
       </div>
-    </article>`).join('');
+    </article>`;
+  // client films first; concept films go to the Spotlight, keeping their index for the player
+  const filmList = $('#filmList'), spotList = $('#spotList');
+  if (filmList) filmList.innerHTML = FILMS.map((f, i) => (f.concept && spotList ? '' : filmHTML(f, i))).join('');
+  if (spotList) spotList.innerHTML = FILMS.map((f, i) => (f.concept ? filmHTML(f, i) : '')).join('');
+  const spot = $('#spotlight');
+  if (spot && !FILMS.some((f) => f.concept)) spot.hidden = true;
 
   /* ---------------- smooth scroll ---------------- */
   let lenis = null;
@@ -147,6 +153,17 @@
     if (en.isIntersecting) { sigIO.unobserve(en.target); drawSig(en.target, 0.2); }
   }), { threshold: 0.5 });
   $$('.sig--about, .sig--foot').forEach((s) => sigIO.observe(s));
+
+  /* ---------------- spotlight ---------------- */
+  if (spot) {
+    if (reduced) spot.classList.add('is-lit');
+    else {
+      const spotIO = new IntersectionObserver((ents) => ents.forEach((en) => {
+        if (en.isIntersecting) { spot.classList.add('is-lit'); spotIO.disconnect(); }
+      }), { threshold: 0.25 });
+      spotIO.observe($('.spot__head', spot));
+    }
+  }
 
   /* ---------------- reveals ---------------- */
   $$('[data-reveal]').forEach((el) => {
@@ -291,7 +308,7 @@
     pVid.poster = f.poster;
     pVid.src = f.src;
     pVid.setAttribute('aria-label', f.alt);
-    pCap.textContent = `${f.client} — ${f.title} · ${f.kind}`;
+    pCap.textContent = `${f.concept ? 'Concept for ' : ''}${f.client} — ${f.title} · ${f.kind}`;
     if (player.showModal) player.showModal(); else player.setAttribute('open', '');
     if (lenis) lenis.stop();
     playSafe(pVid);

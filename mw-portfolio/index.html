@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MW — AI Artist</title>
-<meta name="claude:search" content="Portfolio website for MW, an AI artist who makes realistic AI images and short videos for brands. Visitors move the cursor over his portrait to reveal a glowing machine view made of characters, watch short AI films for a fashion brand, a car, a restaurant and a jeweller, jump between brands from a clickable logo line, scroll a pinned reel of a fashion campaign for FTHIRTYTHREE, a colourway switcher for ZAM Studios and a stack of perfume frames for HHK Perfumes, and play a Real or AI guessing game. Black chrome and silver palette, a giant chrome serif MW monogram and a hand-drawn signature, like an award-winning creative portfolio.">
+<meta name="claude:search" content="Portfolio website for MW, an AI artist who makes realistic AI images and short videos for brands. Visitors move the cursor over his portrait to reveal a glowing machine view made of characters, watch short AI films for a fashion brand and a car plus a Spotlight of concept films for a restaurant and a jeweller, jump between brands from a clickable logo line, scroll a pinned reel of a fashion campaign for FTHIRTYTHREE, a colourway switcher for ZAM Studios and a stack of perfume frames for HHK Perfumes, and play a Real or AI guessing game. Black chrome and silver palette, a giant chrome serif MW monogram and a hand-drawn signature, like an award-winning creative portfolio.">
 <meta name="description" content="MW — AI artist. Realistic AI visuals and short videos for brands in fashion, real estate, cosmetics, sports, film and music.">
 <meta name="theme-color" content="#060607">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,7 +84,7 @@
   <section class="work" id="work">
     <header class="work__head band">
       <h2 class="h2" data-reveal>Selected <em>work</em></h2>
-      <p class="work__lede" data-reveal>Five brands. Four films. Twenty-three frames. Not one photoshoot.</p>
+      <p class="work__lede" data-reveal>Four films. Twenty-three frames. Not one photoshoot.</p>
     </header>
 
     <!-- Brands: one line, each logo jumps to that brand's work -->
@@ -109,12 +109,12 @@
         <li><a class="brand" href="#film-luhv" data-cursor="Go">
           <span class="brand__no mono">04</span><span class="brand__go" aria-hidden="true">↓</span>
           <img class="brand__logo brand__logo--luhv" src="assets/logos/luhv.png" width="900" height="312" alt="LUHV" loading="lazy" decoding="async">
-          <span class="brand__meta mono">Restaurant<span class="brand__more"> · film</span></span>
+          <span class="brand__meta mono">Concept<span class="brand__more"> · spotlight</span></span>
         </a></li>
         <li><a class="brand" href="#film-azza" data-cursor="Go">
           <span class="brand__no mono">05</span><span class="brand__go" aria-hidden="true">↓</span>
           <img class="brand__logo brand__logo--xwide" src="assets/logos/azza-fahmy.png" width="1571" height="189" alt="Azza Fahmy" loading="lazy" decoding="async">
-          <span class="brand__meta mono">Jewellery<span class="brand__more"> · film</span></span>
+          <span class="brand__meta mono">Concept<span class="brand__more"> · spotlight</span></span>
         </a></li>
       </ul>
     </nav>
@@ -126,6 +126,17 @@
         <p data-reveal>Short films made entirely with AI: the cars, the jet, a full restaurant, silver that writes itself. No location, no camera, no crew.</p>
       </header>
       <div id="filmList"></div>
+
+      <!-- Spotlight: self-initiated concept films, not commissioned -->
+      <div class="spot" id="spotlight">
+        <div class="spot__beam" aria-hidden="true"></div>
+        <header class="spot__head">
+          <p class="spot__tag mono" data-reveal><i aria-hidden="true"></i>Spotlight · concept films</p>
+          <h3 class="h3" data-reveal>No brief. <em>Just the idea.</em></h3>
+          <p data-reveal>Spec films for brands worth dreaming about, made to show what AI could do for them. Concepts only, not commissioned by LUHV or Azza Fahmy.</p>
+        </header>
+        <div id="spotList"></div>
+      </div>
     </div>
 
     <!-- FTHIRTYTHREE: pinned horizontal reel -->

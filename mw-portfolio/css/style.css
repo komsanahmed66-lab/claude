@@ -294,6 +294,26 @@ html.pin .reel__btns { display: none; }
   .film__pill { right: 12px; bottom: 12px; min-height: 44px; gap: 10px; padding: 0 16px 0 6px; font-size: 13px; }
   .film__pill i { width: 32px; height: 32px; font-size: 11px; }
 }
+.film__chip { position: absolute; z-index: 3; left: var(--pad); top: clamp(16px, 2.6vw, 36px); display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px 7px 10px; border-radius: 99px;
+  border: 1px solid rgba(232, 234, 237, .3); background: rgba(6, 6, 7, .45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--cream); pointer-events: none; }
+.film__chip i, .spot__tag i { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 2px rgba(255, 255, 255, .7); }
+@media (max-width: 700px) { .film__chip { left: 12px; top: 12px; font-size: 11px; padding: 5px 10px 5px 8px; } }
+
+/* spotlight: a stage light switches on over the concept films */
+.spot { position: relative; isolation: isolate; overflow-x: clip; margin-top: clamp(120px, 15vw, 230px); padding-top: clamp(90px, 11vw, 170px); }
+.spot__beam { position: absolute; z-index: -1; left: 50%; top: 0; width: min(1500px, 170vw); height: clamp(560px, 62vw, 900px); transform: translateX(-50%); pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(ellipse 34% 16% at 50% 84%, rgba(236, 238, 241, .16), transparent 72%),
+    conic-gradient(from 161deg at 50% -4%, transparent 0deg, rgba(236, 238, 241, .08) 9deg, rgba(236, 238, 241, .26) 19deg, rgba(236, 238, 241, .08) 29deg, transparent 38deg);
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); filter: blur(14px); }
+.spot.is-lit .spot__beam { animation: spotOn 1.5s steps(1, end) .15s forwards, spotHum 6s ease-in-out 1.8s infinite; }
+@keyframes spotOn { 0% { opacity: .55; } 8% { opacity: .1; } 16% { opacity: .8; } 24% { opacity: .25; } 34%, 100% { opacity: 1; } }
+@keyframes spotHum { 0%, 100% { opacity: 1; } 50% { opacity: .86; } }
+.spot__head { display: grid; justify-items: center; gap: 22px; max-width: 760px; margin: 0 auto; padding: 0 var(--pad) clamp(60px, 8vw, 120px); text-align: center; }
+.spot__head p { margin: 0; color: var(--cream2); max-width: 46ch; }
+.spot__tag { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; border: 1px solid var(--line); border-radius: 99px; color: var(--cream) !important; }
+.spot .h3 { font-size: clamp(42px, 5.6vw, 92px); }
+@media (prefers-reduced-motion: reduce) { .spot.is-lit .spot__beam { animation: none; opacity: 1; } }
 
 /* ZAM */
 .zam { padding-top: clamp(110px, 14vw, 220px); }
