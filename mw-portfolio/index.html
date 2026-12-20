@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MW — AI Artist</title>
-<meta name="claude:search" content="Portfolio website for MW, an AI artist who makes realistic AI images and short videos for brands. Visitors move the cursor over his portrait to reveal a glowing machine view made of characters, watch short AI films for a fashion brand and a car, jump between brands from a clickable logo line, scroll a pinned reel of a fashion campaign for FTHIRTYTHREE, a colourway switcher for ZAM Studios and a stack of perfume frames for HHK Perfumes, and play a Real or AI guessing game. Black chrome and silver palette, a giant chrome serif MW monogram and a hand-drawn signature, like an award-winning creative portfolio.">
+<meta name="claude:search" content="Portfolio website for MW, an AI artist who makes realistic AI images and short videos for brands. Visitors move the cursor over his portrait to reveal a glowing machine view made of characters, watch short AI films for a fashion brand, a car, a restaurant and a jeweller, jump between brands from a clickable logo line, scroll a pinned reel of a fashion campaign for FTHIRTYTHREE, a colourway switcher for ZAM Studios and a stack of perfume frames for HHK Perfumes, and play a Real or AI guessing game. Black chrome and silver palette, a giant chrome serif MW monogram and a hand-drawn signature, like an award-winning creative portfolio.">
 <meta name="description" content="MW — AI artist. Realistic AI visuals and short videos for brands in fashion, real estate, cosmetics, sports, film and music.">
 <meta name="theme-color" content="#060607">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -76,7 +76,7 @@
   <!-- MARQUEE -->
   <section class="marquee" aria-label="Industries">
     <div class="marquee__track" id="marquee">
-      <span>Real estate</span><i></i><span class="o">Artists</span><i></i><span>Filmmakers</span><i></i><span class="o">Cosmetics</span><i></i><span>Sports</span><i></i><span class="o">Fashion</span><i></i><span>Automotive</span><i></i><span class="o">Fragrance</span><i></i>
+      <span>Real estate</span><i></i><span class="o">Artists</span><i></i><span>Filmmakers</span><i></i><span class="o">Cosmetics</span><i></i><span>Sports</span><i></i><span class="o">Fashion</span><i></i><span>Automotive</span><i></i><span class="o">Fragrance</span><i></i><span>Restaurants</span><i></i><span class="o">Jewellery</span><i></i>
     </div>
   </section>
 
@@ -84,7 +84,7 @@
   <section class="work" id="work">
     <header class="work__head band">
       <h2 class="h2" data-reveal>Selected <em>work</em></h2>
-      <p class="work__lede" data-reveal>Three brands. Two films. Twenty-three frames. Not one photoshoot.</p>
+      <p class="work__lede" data-reveal>Five brands. Four films. Twenty-three frames. Not one photoshoot.</p>
     </header>
 
     <!-- Brands: one line, each logo jumps to that brand's work -->
@@ -106,14 +106,24 @@
           <img class="brand__logo" src="assets/logos/hhk.png" width="940" height="597" alt="HHK Perfumes" loading="lazy" decoding="async">
           <span class="brand__meta mono">Fragrance<span class="brand__more"> · RICHE</span></span>
         </a></li>
+        <li><a class="brand" href="#film-luhv" data-cursor="Go">
+          <span class="brand__no mono">04</span><span class="brand__go" aria-hidden="true">↓</span>
+          <img class="brand__logo brand__logo--luhv" src="assets/logos/luhv.png" width="900" height="312" alt="LUHV" loading="lazy" decoding="async">
+          <span class="brand__meta mono">Restaurant<span class="brand__more"> · film</span></span>
+        </a></li>
+        <li><a class="brand" href="#film-azza" data-cursor="Go">
+          <span class="brand__no mono">05</span><span class="brand__go" aria-hidden="true">↓</span>
+          <img class="brand__logo brand__logo--xwide" src="assets/logos/azza-fahmy.png" width="1571" height="189" alt="Azza Fahmy" loading="lazy" decoding="async">
+          <span class="brand__meta mono">Jewellery<span class="brand__more"> · film</span></span>
+        </a></li>
       </ul>
     </nav>
 
     <!-- Films: silent previews loop while in view; "Play with sound" opens the full film -->
     <div class="films" id="films">
       <header class="films__head">
-        <h3 class="h3" data-reveal>Thirty seconds, <em>start to finish.</em></h3>
-        <p data-reveal>Short films made entirely with AI: the cars, the jet, the city lights. No location, no camera, no crew.</p>
+        <h3 class="h3" data-reveal>Under a minute, <em>start to finish.</em></h3>
+        <p data-reveal>Short films made entirely with AI: the cars, the jet, a full restaurant, silver that writes itself. No location, no camera, no crew.</p>
       </header>
       <div id="filmList"></div>
     </div>

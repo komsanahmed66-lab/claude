@@ -8,12 +8,18 @@
 ------------------------------------------------------------------- */
 window.MW_WORK = {
   films: [
-    { title: 'Business in Egypt', client: 'FTHIRTYTHREE', kind: 'Brand film', length: '0:33',
+    { id: 'f33', title: 'Business in Egypt', client: 'FTHIRTYTHREE', kind: 'Brand film', length: '0:33',
       src: 'assets/films/f33-business.mp4', preview: 'assets/films/f33-business-preview.mp4', poster: 'assets/films/f33-business-poster.webp',
       alt: 'A man in a black FTHIRTYTHREE hoodie drives a dark sports car onto an airfield and boards a private jet with the F33 logo' },
-    { title: 'Night run', client: 'Dubai', kind: 'Automotive film', length: '0:34',
+    { id: 'night-run', title: 'Night run', client: 'Dubai', kind: 'Automotive film', length: '0:34',
       src: 'assets/films/night-run.mp4', preview: 'assets/films/night-run-preview.mp4', poster: 'assets/films/night-run-poster.webp',
-      alt: 'A red sports car speeding down a highway between Dubai skyscrapers at night, filmed from the air and from inside the car' }
+      alt: 'A red sports car speeding down a highway between Dubai skyscrapers at night, filmed from the air and from inside the car' },
+    { id: 'luhv', title: 'Table for two', client: 'LUHV', kind: 'Restaurant film', length: '0:52',
+      src: 'assets/films/luhv-dinner.mp4', preview: 'assets/films/luhv-dinner-preview.mp4', poster: 'assets/films/luhv-dinner-poster.webp',
+      alt: 'A couple at dinner in a dim, candlelit restaurant; a plate flips and the fries fly across the room while the whole room watches' },
+    { id: 'azza', title: 'Written in silver', client: 'Azza Fahmy', kind: 'Jewellery film', length: '0:20',
+      src: 'assets/films/azza-fahmy.mp4', preview: 'assets/films/azza-fahmy-preview.mp4', poster: 'assets/films/azza-fahmy-poster.webp',
+      alt: 'A calligraphy stroke turns into a silver cuff of Arabic letters, worn by a woman in a black dress by a window at night' }
   ],
   f33: [
     { src: 'assets/work/f33-01.webp', w: 2000, h: 1129, place: 'Giza Plateau', note: 'Two classics, four looks', alt: 'Four models in knitwear and zip hoodies sitting on a black and a silver vintage convertible in front of a pyramid' },

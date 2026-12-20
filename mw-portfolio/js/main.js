@@ -57,7 +57,7 @@
   const FILMS = DATA.films;
   const filmList = $('#filmList');
   if (filmList) filmList.innerHTML = FILMS.map((f, i) => `
-    <article class="film" data-reveal>
+    <article class="film"${f.id ? ` id="film-${esc(f.id)}"` : ''} data-reveal>
       <div class="film__frame">
         <video class="film__prev" muted loop playsinline preload="none" poster="${esc(f.poster)}" data-src="${esc(f.preview)}" aria-hidden="true" tabindex="-1"></video>
         <div class="film__shade" aria-hidden="true"></div>
@@ -106,10 +106,18 @@
     if (target === null) return;
     e.preventDefault();
     closeMenu();
-    // a pinned section (the reel) is reached through its spacer, so it lands exactly where the pin starts
-    const spacer = target && target.parentElement && target.parentElement.classList.contains('pin-spacer') ? target.parentElement : null;
-    if (spacer) {
-      const top = spacer.getBoundingClientRect().top + window.scrollY;
+    // layout position, ignoring the reveal's slide-in transform
+    const docTop = (el) => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+    let top = null;
+    if (target && target.parentElement && target.parentElement.classList.contains('pin-spacer')) {
+      // a pinned section (the reel) is reached through its spacer, so it lands exactly where the pin starts
+      top = docTop(target.parentElement);
+    } else if (target && target.classList.contains('film')) {
+      // a film lands centred on screen
+      const fr = $('.film__frame', target);
+      top = docTop(fr) - Math.max(72, (window.innerHeight - fr.offsetHeight) / 2);
+    }
+    if (top !== null) {
       if (lenis) lenis.scrollTo(top, { duration: 1.6 });
       else window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
     } else if (lenis) lenis.scrollTo(target, { duration: 1.6 });
