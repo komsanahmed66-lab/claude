@@ -1,12 +1,19 @@
-// Cloudflare Worker in front of the static site, run only for Next.js's
-// prefetch files (see run_worker_first in wrangler.jsonc).
+// Cloudflare Worker in front of the static site. It runs first for every
+// page (see run_worker_first in wrangler.jsonc; images and /_next/static/
+// skip it) and does two things.
 //
-// Their names contain characters such as "!" and "$"
-// (e.g. /__next.!KGVuKQ.txt, …services.$d$slug.__PAGE__.txt). Cloudflare's
-// asset server redirects any other spelling of them ("%21", a bare "$") to
-// its own, and a client or proxy that re-spells the URL turns that into an
-// endless redirect. Asking the asset server for its own spelling (each path
-// segment as encodeURIComponent writes it) serves the file directly.
+// 1. Plain http:// requests are sent to https:// for good. Cloudflare answers
+//    on both, and the zone's "Always Use HTTPS" setting is off.
+//
+// 2. Next.js's prefetch files have names with characters such as "!" and "$"
+//    (e.g. /__next.!KGVuKQ.txt, …services.$d$slug.__PAGE__.txt). Cloudflare's
+//    asset server redirects any other spelling of them ("%21", a bare "$") to
+//    its own, and a client or proxy that re-spells the URL turns that into an
+//    endless redirect. Asking the asset server for its own spelling (each path
+//    segment as encodeURIComponent writes it) serves the file directly.
+//
+// Everything is then served from the assets, which add the headers in
+// public/_headers.
 const canonical = (segment) => {
   try {
     return encodeURIComponent(decodeURIComponent(segment));
@@ -15,11 +22,28 @@ const canonical = (segment) => {
   }
 };
 
+// `wrangler dev` serves http://localhost; leave that alone.
+const isLocal = (hostname) =>
+  hostname === 'localhost' ||
+  hostname.endsWith('.localhost') ||
+  hostname === '127.0.0.1' ||
+  hostname === '[::1]';
+
 const worker = {
   async fetch(request, env) {
     const url = new URL(request.url);
-    url.pathname = url.pathname.split('/').map(canonical).join('/');
-    return env.ASSETS.fetch(new Request(url, request));
+
+    if (url.protocol === 'http:' && !isLocal(url.hostname)) {
+      url.protocol = 'https:';
+      return Response.redirect(url.toString(), 301);
+    }
+
+    if (url.pathname.includes('__next.')) {
+      url.pathname = url.pathname.split('/').map(canonical).join('/');
+      return env.ASSETS.fetch(new Request(url, request));
+    }
+
+    return env.ASSETS.fetch(request);
   },
 };
 
