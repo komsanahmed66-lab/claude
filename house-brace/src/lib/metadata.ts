@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { dictionaries, type Locale } from '@/content';
 import { localPath } from '@/content/routes';
-import { localeOrder, locales, SITE_URL } from '@/content/site';
+import { contact, localeOrder, locales, SITE_URL } from '@/content/site';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -71,4 +71,49 @@ export function pageMetadata(locale: Locale, page: PageMeta = {}): Metadata {
     },
     formatDetection: { telephone: false, email: false, address: false },
   };
+}
+
+/**
+ * Business details for search engines (schema.org JSON-LD), from the site's
+ * contacts and the language's own description. No address: there is none in
+ * the copy yet.
+ */
+export function structuredData(locale: Locale) {
+  const org = `${SITE_URL}/#organization`;
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': org,
+        name: 'House Brace',
+        alternateName: brandName('ar'),
+        url: SITE_URL,
+        logo: `${SITE_URL}/icon-512.png`,
+        image: `${SITE_URL}/og-image.jpg`,
+        description: dictionaries[locale].meta.description,
+        email: contact.email,
+        telephone: `+${contact.whatsapp[0].number}`,
+        contactPoint: contact.whatsapp.map((w) => ({
+          '@type': 'ContactPoint',
+          telephone: `+${w.number}`,
+          contactType: 'customer service',
+          areaServed: 'EG',
+        })),
+        areaServed: { '@type': 'Country', name: 'Egypt' },
+        sameAs: [contact.instagram.url],
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: 'House Brace',
+        alternateName: brandName('ar'),
+        inLanguage: locale,
+        publisher: { '@id': org },
+      },
+    ],
+  };
+  // "<" escaped so the JSON can never close its <script> tag.
+  return JSON.stringify(data).replace(/</g, '\\u003c');
 }
