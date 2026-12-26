@@ -145,6 +145,6 @@ export function contactMetadata(locale: Locale): Metadata {
   return pageMetadata(locale, {
     rest: pageRest('contact'),
     title: t.closing.heading,
-    description: [contact.email, ...contact.whatsapp.map((w) => w.display), contact.instagram.handle].join(' · '),
+    description: [contact.email, contact.phone.display, contact.instagram.handle].join(' · '),
   });
 }

@@ -1,5 +1,5 @@
 import { type Dictionary, journeyIds } from '@/content';
-import { contact, primaryWhatsApp, whatsappUrl } from '@/content/site';
+import { contact, phoneUrl, primaryWhatsApp, whatsappUrl } from '@/content/site';
 import { d } from '@/lib/style';
 import { Display } from '../Display';
 import { Photo } from '../Photo';
@@ -75,7 +75,10 @@ export function Closing({ d: t, page = false }: { d: Dictionary; page?: boolean 
       { href: `mailto:${contact.email}`, text: contact.email },
       { href: contact.instagram.url, text: contact.instagram.handle, external: true },
     ],
-    contact.whatsapp.map((w) => ({ href: whatsappUrl(w.number), text: w.display, external: true })),
+    [
+      { href: phoneUrl, text: contact.phone.display },
+      { href: whatsappUrl(primaryWhatsApp), text: 'WhatsApp', external: true },
+    ],
   ];
 
   return (

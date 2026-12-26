@@ -139,4 +139,4 @@ Section names: cover = Hero, manifesto = Manifesto, about = About us, host = You
 
 - تواصل معنا
 - concierge@housebrace.com   ·   @housebrace
-- +20 101 923 2727   ·   +20 101 120 2164
+- +20 101 673 6442

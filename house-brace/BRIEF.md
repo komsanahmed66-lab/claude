@@ -64,7 +64,7 @@ Logo files in `assets/logo/`:
    - 06 Yachts — `yacht.jpg` + `yacht-deck.jpg`
    - 07 The Desert — `desert-buggies-parked.jpg` + `desert-horses.jpg` + `desert-buggies-sunset.jpg` (three in a row; stacked on mobile)
    - 08 After Dark — `after-dark-interior.jpg`
-8. **Choose your journey** (paper): six options in a 3×2 grid (1 column on mobile), Roman numerals I–VI (Arabic: ١–٦). Each card opens WhatsApp with a prefilled message, e.g. `https://wa.me/201019232727?text=Hello%20House%20Brace%2C%20I%27m%20interested%20in%3A%20El%20Gouna`. Prefill in the page's language.
+8. **Choose your journey** (paper): six options in a 3×2 grid (1 column on mobile), Roman numerals I–VI (Arabic: ١–٦). Each card opens WhatsApp with a prefilled message, e.g. `https://wa.me/201016736442?text=Hello%20House%20Brace%2C%20I%27m%20interested%20in%3A%20El%20Gouna`. Prefill in the page's language.
    - I Discover Egypt · II El Gouna · III Hurghada · IV North Coast · V Events · VI Made to Measure
 9. **Closing / contact** (green, framed): large monogram, "Contact us", then email, Instagram and both WhatsApp numbers as links.
 10. **Floating WhatsApp button** bottom corner on mobile (bottom-left in Arabic): a small round deep-green button with a thin white ring and the word "WhatsApp" — no green WhatsApp logo.
@@ -74,8 +74,7 @@ All exact text, in all three languages, is in `copy/`.
 ## Contact details (use exactly)
 
 - Email: `concierge@housebrace.com` → `mailto:`
-- WhatsApp 1: +20 101 923 2727 → `https://wa.me/201019232727`
-- WhatsApp 2: +20 101 120 2164 → `https://wa.me/201011202164`
+- Phone and WhatsApp (Business): +20 101 673 6442 → `tel:+201016736442`, `https://wa.me/201016736442`
 - Instagram: @housebrace → `https://instagram.com/housebrace`
 
 ## SEO and sharing

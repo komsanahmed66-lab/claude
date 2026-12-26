@@ -53,7 +53,7 @@ function visibleStrings(dict) {
 const contactParts = new Set([
   contact.email,
   contact.instagram.handle,
-  ...contact.whatsapp.map((w) => w.display),
+  contact.phone.display,
 ]);
 
 let failures = 0;

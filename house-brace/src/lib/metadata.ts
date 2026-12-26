@@ -93,13 +93,13 @@ export function structuredData(locale: Locale) {
         image: `${SITE_URL}/og-image.jpg`,
         description: dictionaries[locale].meta.description,
         email: contact.email,
-        telephone: `+${contact.whatsapp[0].number}`,
-        contactPoint: contact.whatsapp.map((w) => ({
+        telephone: `+${contact.phone.number}`,
+        contactPoint: {
           '@type': 'ContactPoint',
-          telephone: `+${w.number}`,
+          telephone: `+${contact.phone.number}`,
           contactType: 'customer service',
           areaServed: 'EG',
-        })),
+        },
         areaServed: { '@type': 'Country', name: 'Egypt' },
         sameAs: [contact.instagram.url],
       },

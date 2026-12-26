@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { dictionaries, type Locale, serviceIds } from '@/content';
 import { pagePhotos, serviceMedia } from '@/content/media';
 import { pageHref, pageKeys, serviceHref } from '@/content/routes';
-import { contact, primaryWhatsApp, whatsappUrl } from '@/content/site';
+import { contact, phoneUrl, primaryWhatsApp, whatsappUrl } from '@/content/site';
 import { pad } from '@/lib/format';
 import { Photo } from '../Photo';
 import { Curtain } from './Curtain';
@@ -13,7 +13,8 @@ import { Motion } from './Motion';
 export function contactLinks(): ContactLink[] {
   return [
     { href: `mailto:${contact.email}`, text: contact.email },
-    ...contact.whatsapp.map((w) => ({ href: whatsappUrl(w.number), text: w.display, external: true })),
+    { href: phoneUrl, text: contact.phone.display },
+    { href: whatsappUrl(primaryWhatsApp), text: 'WhatsApp', external: true },
     { href: contact.instagram.url, text: contact.instagram.handle, external: true },
   ];
 }
