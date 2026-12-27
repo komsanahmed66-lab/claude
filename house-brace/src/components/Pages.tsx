@@ -7,9 +7,11 @@ import { pageMetadata } from '@/lib/metadata';
 import { Footer } from './Footer';
 import { plain } from './Rich';
 import { Closing, JourneyGrid, Journeys } from './sections/Closing';
+import { Discovery } from './sections/Discovery';
 import { Gallery } from './sections/Gallery';
 import { PageHero, SplitHero } from './sections/Heroes';
 import { Marquee } from './sections/Marquee';
+import { Founders, Idea } from './sections/House';
 import { Hero, Host, HouseStory, HouseTeaser, Manifesto } from './sections/Opening';
 import { NextLink, NextService, ServiceFeatures, ServiceHero, ServicePhotos } from './sections/Service';
 import { Stack } from './sections/Stack';
@@ -41,6 +43,8 @@ export function HousePage({ locale }: { locale: Locale }) {
       <main>
         <SplitHero eyebrow={t.about.eyebrow} title={t.about.heading} photo={aboutPhoto} alt="" />
         <HouseStory d={t} />
+        <Idea d={t} />
+        <Founders locale={locale} />
         <Host d={t} />
         <Manifesto d={t} />
         <NextLink label={t.nav.next} title={t.nav.services} href={pageHref(locale, 'services')} photo={pagePhotos.services} />
@@ -100,7 +104,8 @@ export function ContactPage({ locale }: { locale: Locale }) {
   return (
     <>
       <main>
-        <Closing d={t} page />
+        <Closing d={t} locale={locale} page />
+        <Discovery locale={locale} />
       </main>
       <Footer locale={locale} closing={false} />
     </>

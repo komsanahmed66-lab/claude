@@ -1,6 +1,6 @@
 # House Brace website copy — French
 
-Section names: cover = Hero, manifesto = Manifesto, about = About us, host = Your personal host, index = Index, jets…afterdark = the 8 services, choose = Choose your journey, closing = Closing / contact. *Italic* = the accent word in Bodoni Moda italic.
+Section names: cover = Hero, manifesto = Manifesto, about = About us, idea = Our idea, founders = The founders, host = Your personal host, index = Index, jets…afterdark = the 8 services, choose = Choose your journey, discovery = Discovery meeting form, closing = Closing / contact. *Italic* = the accent word in Bodoni Moda italic.
 
 
 ## cover
@@ -19,6 +19,24 @@ Section names: cover = Hero, manifesto = Manifesto, about = About us, host = You
 - House Brace est une conciergerie privée en Égypte. Par choix, nous n’accueillons que quelques invités à la fois.
 - Nous accompagnons célébrités, artistes et personnalités VIP. Avec nous, l’Égypte devient votre maison : un appel, et tout est déjà prêt.
 - Voyez-nous comme votre ami de confiance en Égypte. Tout, à tout moment, en toute discrétion.
+
+## idea
+
+- Notre idée
+- **L’Égypte, / côté *luxe.***
+- Une maison capable de vous apporter tout ce que vous désirez, en quelques minutes, selon les plus hauts standards du luxe.
+- Il manquait à l’Égypte une maison comme celle-ci. Beaucoup pensent qu’elle n’offre pas ce luxe-là. Nous sommes là pour révéler son visage le plus luxueux, et vous faire vivre l’Égypte comme vous ne l’avez jamais imaginée.
+
+## founders
+
+- Les fondateurs
+- **Derrière / la *maison.***
+- Marwan Zidane
+- Fondateur
+- Marwan a passé trois ans dans la conciergerie de luxe à Saint-Tropez, Monaco, Cannes, Londres et Courchevel. House Brace est son idée : ce niveau d’exigence, en Égypte.
+- Ahmed Komsan
+- Cofondateur
+- Ahmed est le fondateur de Sole House, une agence de gestion de marques de luxe. Depuis deux ans, il crée des marques et des expériences de luxe. Quand Marwan lui a présenté House Brace, il a adoré l’idée et l’a rejoint.
 
 ## host
 
@@ -134,6 +152,30 @@ Section names: cover = Hero, manifesto = Manifesto, about = About us, host = You
 - VI
 - Sur mesure
 - Votre rêve, réalisé
+
+## discovery
+
+- Rendez-vous découverte
+- **D’abord, / une *rencontre.***
+- Chaque voyage avec House Brace commence par un rendez-vous découverte. Nous vous disons tout : ce que nous pouvons organiser pour vous, notre façon de travailler et les modalités de paiement. Laissez vos coordonnées, nous revenons vers vous.
+- Réserver un rendez-vous découverte
+- Civilité
+- Monsieur
+- Madame
+- Nom complet
+- E-mail
+- Centres d’intérêt
+- Dates du voyage
+- Nombre d’invités
+- Moment idéal pour le rendez-vous
+- Précisions
+- Demander mon rendez-vous
+- Votre demande s’ouvre dans WhatsApp, prête à être envoyée.
+- **Merci, / *{name}.***
+- Votre message vous attend dans WhatsApp. Envoyez-le, et votre hôte organisera votre rendez-vous découverte.
+- Rouvrir WhatsApp
+- Envoyer plutôt par e-mail
+- Fermer
 
 ## closing
 

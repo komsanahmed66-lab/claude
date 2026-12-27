@@ -39,3 +39,10 @@ export function splitPath(path: string): { locale: Locale; rest: string } {
   if (m) return { locale: m[1] as Locale, rest: m[2] || '' };
   return { locale: 'en', rest: path === '/' ? '' : path.replace(/\/$/, '') };
 }
+
+/** The discovery meeting form on the contact page: /contact#discovery. */
+export const discoveryAnchor = 'discovery';
+
+export function discoveryHref(locale: Locale) {
+  return `${pageHref(locale, 'contact')}#${discoveryAnchor}`;
+}

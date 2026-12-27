@@ -9,7 +9,7 @@ export function Footer({ locale, closing = true }: { locale: Locale; closing?: b
   const t = dictionaries[locale];
   return (
     <footer>
-      {closing && <Closing d={t} />}
+      {closing && <Closing d={t} locale={locale} />}
       <div className="border-t border-line">
         <div className="wrap flex flex-col gap-8 py-12 md:py-14 lg:flex-row lg:items-center lg:justify-between">
           <nav aria-label={t.nav.menu}>

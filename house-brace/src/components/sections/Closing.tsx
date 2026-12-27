@@ -1,4 +1,5 @@
-import { type Dictionary, journeyIds } from '@/content';
+import { type Dictionary, journeyIds, type Locale } from '@/content';
+import { discoveryAnchor, discoveryHref } from '@/content/routes';
 import { contact, phoneUrl, primaryWhatsApp, whatsappUrl } from '@/content/site';
 import { d } from '@/lib/style';
 import { Display } from '../Display';
@@ -69,7 +70,7 @@ export function Journeys({ d: t }: { d: Dictionary }) {
  * Closing / contact (green). The end of every page; on the contact
  * page it is the page itself, with the heading as its title.
  */
-export function Closing({ d: t, page = false }: { d: Dictionary; page?: boolean }) {
+export function Closing({ d: t, locale, page = false }: { d: Dictionary; locale: Locale; page?: boolean }) {
   const rows = [
     [
       { href: `mailto:${contact.email}`, text: contact.email },
@@ -126,6 +127,16 @@ export function Closing({ d: t, page = false }: { d: Dictionary; page?: boolean 
           </ul>
         ))}
       </div>
+
+      {/* The discovery meeting form: further down on the contact page, on it from everywhere else. */}
+      <a
+        href={page ? `#${discoveryAnchor}` : discoveryHref(locale)}
+        data-reveal="fade"
+        style={d(1000)}
+        className="cta label mt-14 max-w-[18rem] flex-col text-center text-white md:mt-16 md:max-w-none md:flex-row"
+      >
+        {t.discovery.cta}
+      </a>
     </section>
   );
 }

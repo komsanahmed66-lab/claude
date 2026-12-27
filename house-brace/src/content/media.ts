@@ -1,4 +1,5 @@
 import type { ImageName } from '@/components/Photo';
+import manifest from '@/generated/images.json';
 import { type ServiceId, serviceIds } from './types';
 
 /**
@@ -6,6 +7,18 @@ import { type ServiceId, serviceIds } from './types';
  * photo, replace the file with one of the same name (any size or ratio).
  */
 export const aboutPhoto: ImageName = 'arrival-maybach-jet';
+
+/**
+ * The founders' portraits, in the order of founders.people in the copy. They
+ * show once a photo with this name is in assets/photos (e.g.
+ * assets/photos/founder-marwan-zidane.jpg); until then the names stand alone.
+ */
+export const founderPhotos = ['founder-marwan-zidane', 'founder-ahmed-komsan'] as const;
+
+/** A photo's name if that photo exists in assets/, otherwise undefined. */
+export function photoIfPresent(name: string): ImageName | undefined {
+  return name in manifest ? (name as ImageName) : undefined;
+}
 
 /** The photo each menu link shows on desktop while it is hovered. */
 export const pagePhotos = {

@@ -30,6 +30,12 @@ export interface ServiceCopy {
   lines: string[];
 }
 
+export interface Founder {
+  name: string;
+  role: string;
+  bio: string;
+}
+
 export interface JourneyCopy {
   numeral: string;
   title: string;
@@ -43,6 +49,8 @@ export interface Dictionary {
   };
   /** Prefilled WhatsApp message; {item} is replaced by the option's name. */
   whatsappInterest: string;
+  /** First line of the WhatsApp message the discovery form prepares. */
+  whatsappDiscovery: string;
   /**
    * Interface labels for the menu, page names and links between pages. Not
    * page copy: the contact page and links use closing.heading ("Contact us").
@@ -60,6 +68,10 @@ export interface Dictionary {
   cover: { label: string };
   manifesto: { heading: RichText; line: string };
   about: { eyebrow: string; heading: RichText; paragraphs: [string, string, string] };
+  /** The House: the idea behind it. */
+  idea: { eyebrow: string; heading: RichText; paragraphs: [string, string] };
+  /** The House: the founders, in order (photos in content/media.ts). */
+  founders: { eyebrow: string; heading: RichText; people: [Founder, Founder] };
   host: {
     eyebrow: string;
     heading: RichText;
@@ -77,6 +89,36 @@ export interface Dictionary {
     heading: RichText;
     line: string;
     options: Record<JourneyId, JourneyCopy>;
+  };
+  /** Contact page: the discovery meeting form, and what it shows once sent. */
+  discovery: {
+    eyebrow: string;
+    heading: RichText;
+    intro: string;
+    /** The link to the form at the end of every page. */
+    cta: string;
+    titleLabel: string;
+    /** Forms of address; the thank-you uses the one chosen. */
+    titles: string[];
+    fields: {
+      name: string;
+      email: string;
+      interests: string;
+      dates: string;
+      guests: string;
+      time: string;
+      notes: string;
+    };
+    submit: string;
+    note: string;
+    thanks: {
+      /** {name} is the guest's name, with their title when they chose one. */
+      heading: RichText;
+      text: string;
+      again: string;
+      email: string;
+      close: string;
+    };
   };
   closing: { heading: string };
 }

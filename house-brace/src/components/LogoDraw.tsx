@@ -16,8 +16,9 @@ export const logoDrawEnd = logo.end;
  * (scripts/logo-strokes.py), masked by the logo itself. Decorative: the logo
  * image it sits over carries the name, and takes over once the ink is down.
  */
-export function LogoDraw({ className }: { className?: string }) {
-  preload(maskUrl, { as: 'image', fetchPriority: 'high' });
+export function LogoDraw({ className, preloadMask = true }: { className?: string; preloadMask?: boolean }) {
+  // The hero needs the mask at once; a drawing shown later (the thank-you) does not.
+  if (preloadMask) preload(maskUrl, { as: 'image', fetchPriority: 'high' });
   const mask = `url(${maskUrl})`;
   return (
     <svg

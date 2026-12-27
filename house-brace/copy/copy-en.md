@@ -1,6 +1,6 @@
 # House Brace website copy — English
 
-Section names: cover = Hero, manifesto = Manifesto, about = About us, host = Your personal host, index = Index, jets…afterdark = the 8 services, choose = Choose your journey, closing = Closing / contact. *Italic* = the accent word in Bodoni Moda italic.
+Section names: cover = Hero, manifesto = Manifesto, about = About us, idea = Our idea, founders = The founders, host = Your personal host, index = Index, jets…afterdark = the 8 services, choose = Choose your journey, discovery = Discovery meeting form, closing = Closing / contact. *Italic* = the accent word in Bodoni Moda italic.
 
 
 ## cover
@@ -19,6 +19,24 @@ Section names: cover = Hero, manifesto = Manifesto, about = About us, host = You
 - House Brace is a private concierge in Egypt. By choice, we take on only a few guests at a time.
 - We look after celebrities, artists and VIP guests. With us, Egypt feels like home: one call, and everything is already arranged.
 - Think of us as your trusted friend in Egypt. Anything, anytime, with complete discretion.
+
+## idea
+
+- Our idea
+- **The luxury side / of *Egypt.***
+- A house that can bring you anything you want, within minutes, to the highest standards of luxury.
+- Egypt was missing a house like this. Many people think it has no luxury of this kind. We are here to show its luxury side, and to let you experience Egypt in ways you never imagined.
+
+## founders
+
+- The founders
+- **Behind / the *house.***
+- Marwan Zidane
+- Founder
+- Marwan spent three years in luxury concierge in Saint-Tropez, Monaco, Cannes, London and Courchevel. House Brace is his idea: that standard, in Egypt.
+- Ahmed Komsan
+- Co-founder
+- Ahmed is the founder of Sole House, a luxury brand management firm. For two years he has been creating luxury brands and experiences. When Marwan pitched House Brace, he loved the idea and joined him.
 
 ## host
 
@@ -134,6 +152,31 @@ Section names: cover = Hero, manifesto = Manifesto, about = About us, host = You
 - VI
 - Made to Measure
 - Tell us your dream
+
+## discovery
+
+- Discovery meeting
+- **First, / a *conversation.***
+- Every journey with House Brace begins with a discovery meeting. We tell you everything: what we can arrange for you, how we work, and the payment options. Leave your details and we will be in touch.
+- Book a discovery meeting
+- Title
+- Mr
+- Mrs
+- Ms
+- Full name
+- Email
+- Interested in
+- Travel dates
+- Guests
+- Best time to meet
+- Anything else
+- Request my meeting
+- Your request opens in WhatsApp, ready to send.
+- **Thank you, / *{name}.***
+- Your message is ready in WhatsApp. Send it, and your host will arrange your discovery meeting.
+- Open WhatsApp again
+- Send by email instead
+- Close
 
 ## closing
 

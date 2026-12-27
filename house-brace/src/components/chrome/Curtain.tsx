@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { splitPath } from '@/content/routes';
-import { lockScroll, resetScroll, scrollToTop } from '@/lib/scroll';
+import { jumpToHash, lockScroll, resetScroll, scrollToTop } from '@/lib/scroll';
 
 type Phase = 'idle' | 'cover' | 'reveal';
 
@@ -48,10 +48,13 @@ export function Curtain({ monogram }: { monogram: ReactNode }) {
 
       e.preventDefault();
       const sameLanguage = splitPath(there).locale === splitPath(here).locale;
-      const go = () => (sameLanguage ? router.push(url.pathname + url.hash, { scroll: false }) : location.assign(url.href));
+      // Behind the curtain the scroll is set on reveal; without it, Next.js
+      // opens the new page at the top (or at its #section).
+      const go = (scroll = false) =>
+        sameLanguage ? router.push(url.pathname + url.hash, { scroll }) : location.assign(url.href);
 
       if (!document.documentElement.classList.contains('motion') || waiting.current) {
-        if (!waiting.current) go();
+        if (!waiting.current) go(true);
         return;
       }
 
@@ -69,6 +72,7 @@ export function Curtain({ monogram }: { monogram: ReactNode }) {
       if (waiting.current) window.clearTimeout(waiting.current.timer);
       waiting.current = null;
       resetScroll();
+      jumpToHash();
       lockScroll(false);
       requestAnimationFrame(() => requestAnimationFrame(() => setPhase('reveal')));
       window.setTimeout(() => setPhase('idle'), REVEAL_MS + 100);

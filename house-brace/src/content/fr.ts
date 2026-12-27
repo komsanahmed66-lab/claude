@@ -8,6 +8,7 @@ export const fr: Dictionary = {
       'Jets privés, hélicoptères, chauffeurs, convois, hôtels et villas, yachts et le désert. Un appel, aucune limite.',
   },
   whatsappInterest: 'Bonjour House Brace, je m’intéresse à : {item}',
+  whatsappDiscovery: 'Bonjour House Brace, je souhaite réserver un rendez-vous découverte.',
   nav: { home: 'Accueil', house: 'La Maison', services: 'Services', journeys: 'Voyages', menu: 'Menu', close: 'Fermer', next: 'Suivant', discover: 'Découvrir' },
   cover: { label: 'Conciergerie privée · Égypte' },
   manifesto: {
@@ -21,6 +22,30 @@ export const fr: Dictionary = {
       'House Brace est une conciergerie privée en Égypte. Par choix, nous n’accueillons que quelques invités à la fois.',
       'Nous accompagnons célébrités, artistes et personnalités VIP. Avec nous, l’Égypte devient votre maison : un appel, et tout est déjà prêt.',
       'Voyez-nous comme votre ami de confiance en Égypte. Tout, à tout moment, en toute discrétion.',
+    ],
+  },
+  idea: {
+    eyebrow: 'Notre idée',
+    heading: 'L’Égypte, / côté *luxe.*',
+    paragraphs: [
+      'Une maison capable de vous apporter tout ce que vous désirez, en quelques minutes, selon les plus hauts standards du luxe.',
+      'Il manquait à l’Égypte une maison comme celle-ci. Beaucoup pensent qu’elle n’offre pas ce luxe-là. Nous sommes là pour révéler son visage le plus luxueux, et vous faire vivre l’Égypte comme vous ne l’avez jamais imaginée.',
+    ],
+  },
+  founders: {
+    eyebrow: 'Les fondateurs',
+    heading: 'Derrière / la *maison.*',
+    people: [
+      {
+        name: 'Marwan Zidane',
+        role: 'Fondateur',
+        bio: 'Marwan a passé trois ans dans la conciergerie de luxe à Saint-Tropez, Monaco, Cannes, Londres et Courchevel. House Brace est son idée : ce niveau d’exigence, en Égypte.',
+      },
+      {
+        name: 'Ahmed Komsan',
+        role: 'Cofondateur',
+        bio: 'Ahmed est le fondateur de Sole House, une agence de gestion de marques de luxe. Depuis deux ans, il crée des marques et des expériences de luxe. Quand Marwan lui a présenté House Brace, il a adoré l’idée et l’a rejoint.',
+      },
     ],
   },
   host: {
@@ -96,6 +121,33 @@ export const fr: Dictionary = {
       northcoast: { numeral: 'IV', title: 'Côte Nord', subtitle: 'Villas au bord de mer' },
       events: { numeral: 'V', title: 'Événements', subtitle: 'Convois et délégations' },
       measure: { numeral: 'VI', title: 'Sur mesure', subtitle: 'Votre rêve, réalisé' },
+    },
+  },
+  discovery: {
+    eyebrow: 'Rendez-vous découverte',
+    heading: 'D’abord, / une *rencontre.*',
+    intro:
+      'Chaque voyage avec House Brace commence par un rendez-vous découverte. Nous vous disons tout : ce que nous pouvons organiser pour vous, notre façon de travailler et les modalités de paiement. Laissez vos coordonnées, nous revenons vers vous.',
+    cta: 'Réserver un rendez-vous découverte',
+    titleLabel: 'Civilité',
+    titles: ['Monsieur', 'Madame'],
+    fields: {
+      name: 'Nom complet',
+      email: 'E-mail',
+      interests: 'Centres d’intérêt',
+      dates: 'Dates du voyage',
+      guests: 'Nombre d’invités',
+      time: 'Moment idéal pour le rendez-vous',
+      notes: 'Précisions',
+    },
+    submit: 'Demander mon rendez-vous',
+    note: 'Votre demande s’ouvre dans WhatsApp, prête à être envoyée.',
+    thanks: {
+      heading: 'Merci, / *{name}.*',
+      text: 'Votre message vous attend dans WhatsApp. Envoyez-le, et votre hôte organisera votre rendez-vous découverte.',
+      again: 'Rouvrir WhatsApp',
+      email: 'Envoyer plutôt par e-mail',
+      close: 'Fermer',
     },
   },
   closing: { heading: 'Contactez-nous' },

@@ -1,6 +1,6 @@
 # House Brace website copy — Arabic (RTL)
 
-Section names: cover = Hero, manifesto = Manifesto, about = About us, host = Your personal host, index = Index, jets…afterdark = the 8 services, choose = Choose your journey, closing = Closing / contact. *Italic* = the accent word in Bodoni Moda italic.
+Section names: cover = Hero, manifesto = Manifesto, about = About us, idea = Our idea, founders = The founders, host = Your personal host, index = Index, jets…afterdark = the 8 services, choose = Choose your journey, discovery = Discovery meeting form, closing = Closing / contact. *Italic* = the accent word in Bodoni Moda italic.
 
 
 ## cover
@@ -19,6 +19,24 @@ Section names: cover = Hero, manifesto = Manifesto, about = About us, host = You
 - هاوس بريس خدمة كونسيرج خاصة في مصر. عن قصد، نستقبل عددًا محدودًا من الضيوف في كل مرة.
 - نتولّى رحلات المشاهير والفنانين وكبار الشخصيات. معنا تصبح مصر بيتكم: اتصال واحد، وكل شيء جاهز.
 - اعتبرونا صديقكم الموثوق في مصر. أي طلب، في أي وقت، وبسرّية تامة.
+
+## idea
+
+- فكرتنا
+- **الوجه الفاخر / *لمصر.***
+- بيتٌ يُحضر لكم كل ما تريدون في دقائق، وبأعلى معايير الفخامة.
+- لم يكن في مصر بيتٌ كهذا. يظن كثيرون أن مصر تخلو من هذا المستوى من الفخامة. نحن هنا لنكشف وجهها الفاخر، ولتعيشوا مصر كما لم تتخيلوها من قبل.
+
+## founders
+
+- المؤسسان
+- **مَن وراء / *البيت.***
+- مروان زيدان
+- المؤسس
+- أمضى مروان ثلاث سنوات في عالم الكونسيرج الفاخر، في سان تروبيه وموناكو ومدينة كان ولندن وكورشفيل. هاوس بريس فكرته: المستوى نفسه، في مصر.
+- أحمد قمصان
+- الشريك المؤسس
+- أحمد مؤسس سول هاوس، شركة لإدارة العلامات التجارية الفاخرة. منذ عامين وهو يصنع علامات وتجارب فاخرة. حين عرض عليه مروان فكرة هاوس بريس، أحبّها وانضم إليه.
 
 ## host
 
@@ -134,6 +152,31 @@ Section names: cover = Hero, manifesto = Manifesto, about = About us, host = You
 - ٦
 - حسب الطلب
 - أخبرنا بحلمك
+
+## discovery
+
+- لقاء تعارف
+- **كل شيء يبدأ / *بلقاء.***
+- كل رحلة مع هاوس بريس تبدأ بلقاء تعارف. نخبرك فيه بكل شيء: ما يمكننا ترتيبه لك، وطريقة عملنا، وخيارات الدفع. اترك بياناتك وسنتواصل معك.
+- احجز لقاء تعارف
+- اللقب
+- السيد
+- السيدة
+- الآنسة
+- الاسم الكامل
+- البريد الإلكتروني
+- ما يهمّك
+- مواعيد السفر
+- عدد الضيوف
+- أنسب وقت للقاء
+- ملاحظات أخرى
+- اطلب موعدك
+- يُفتح طلبك في واتساب، جاهزًا للإرسال.
+- **شكرًا لك، / *{name}.***
+- رسالتك جاهزة في واتساب. أرسلها، وسيرتّب مضيفك لقاء التعارف.
+- افتح واتساب مجددًا
+- أرسل بالبريد الإلكتروني بدلًا من ذلك
+- إغلاق
 
 ## closing
 

@@ -26,6 +26,16 @@ export function resetScroll() {
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 }
 
+/** Jump at once to the section the address names (#discovery), if there is one. */
+export function jumpToHash() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const el = id ? document.getElementById(id) : null;
+  if (!el) return false;
+  if (lenis) lenis.scrollTo(el, { immediate: true, force: true });
+  else el.scrollIntoView({ block: 'start', behavior: 'instant' });
+  return true;
+}
+
 /** Glide back to the top (a link to the page you are on). */
 export function scrollToTop() {
   if (lenis) lenis.scrollTo(0, { duration: 1.6 });

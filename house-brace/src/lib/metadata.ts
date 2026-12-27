@@ -101,6 +101,7 @@ export function structuredData(locale: Locale) {
           areaServed: 'EG',
         },
         areaServed: { '@type': 'Country', name: 'Egypt' },
+        founder: dictionaries.en.founders.people.map((p) => ({ '@type': 'Person', name: p.name })),
         sameAs: [contact.instagram.url],
       },
       {
