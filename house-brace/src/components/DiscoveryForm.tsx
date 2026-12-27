@@ -142,10 +142,10 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
 
   return (
     <>
-      <form onSubmit={submit} className="discovery form-frame mt-16 grid gap-x-12 gap-y-12 px-5 py-10 sm:p-10 md:mt-20 md:grid-cols-2 md:gap-y-14 lg:p-16">
-        <fieldset className="md:col-span-2">
+      <form onSubmit={submit} className="discovery form-frame mt-12 grid grid-cols-2 items-end gap-x-4 gap-y-8 px-4 py-8 sm:p-10 md:mt-20 md:grid-cols-6 md:gap-x-10 md:gap-y-12 lg:p-16">
+        <fieldset className="col-span-2 md:col-span-6">
           <legend className="label form-label">{t.titleLabel}</legend>
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="mt-4 flex flex-wrap gap-2 md:mt-5 md:gap-3">
             {t.titles.map((title) => (
               <label key={title} className="chip">
                 <input type="radio" name="title" value={title} className="sr-only" />
@@ -155,13 +155,13 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
           </div>
         </fieldset>
 
-        <div>
+        <div className="col-span-2">
           <label htmlFor={fieldId('name')} className="label form-label">
             {t.fields.name}
           </label>
           <input id={fieldId('name')} name="name" required autoComplete="name" dir="auto" className="field" />
         </div>
-        <div>
+        <div className="md:col-span-2">
           <label htmlFor={fieldId('email')} className="label form-label">
             {t.fields.email}
           </label>
@@ -174,9 +174,9 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
           <input id={fieldId('phone')} name="phone" type="tel" autoComplete="tel" dir="ltr" className="field" />
         </div>
 
-        <fieldset className="md:col-span-2">
+        <fieldset className="col-span-2 md:col-span-6">
           <legend className="label form-label">{t.fields.interests}</legend>
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="mt-4 flex flex-wrap gap-2 md:mt-5 md:gap-3">
             {interests.map((item) => (
               <label key={item} className="chip">
                 <input type="checkbox" name="interests" value={item} className="sr-only" />
@@ -186,29 +186,29 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
           </div>
         </fieldset>
 
-        <div>
+        <div className="md:col-span-2">
           <label htmlFor={fieldId('dates')} className="label form-label">
             {t.fields.dates}
           </label>
           <input id={fieldId('dates')} name="dates" dir="auto" className="field" />
         </div>
-        <div>
+        <div className="md:col-span-2">
           <label htmlFor={fieldId('guests')} className="label form-label">
             {t.fields.guests}
           </label>
           <input id={fieldId('guests')} name="guests" type="number" min={1} inputMode="numeric" className="field" />
         </div>
-        <div className="md:col-span-2">
+        <div className="col-span-2">
           <label htmlFor={fieldId('time')} className="label form-label">
             {t.fields.time}
           </label>
           <input id={fieldId('time')} name="time" dir="auto" className="field" />
         </div>
-        <div className="md:col-span-2">
+        <div className="col-span-2 md:col-span-6">
           <label htmlFor={fieldId('notes')} className="label form-label">
             {t.fields.notes}
           </label>
-          <textarea id={fieldId('notes')} name="notes" rows={3} dir="auto" className="field resize-y" />
+          <textarea id={fieldId('notes')} name="notes" rows={2} dir="auto" className="field resize-y" />
         </div>
 
         {/* Left empty by people; scripts fill it in, and the server ignores them. */}
@@ -216,8 +216,8 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
           <input name="check" tabIndex={-1} autoComplete="off" aria-label="check" />
         </div>
 
-        <div className="flex flex-col items-start gap-6 md:col-span-2 md:flex-row md:items-center md:gap-10">
-          <button ref={submitButton} type="submit" disabled={sending} aria-busy={sending} className="btn label w-full md:w-auto">
+        <div className="col-span-2 flex flex-col items-stretch gap-4 md:col-span-6 md:flex-row md:items-center md:gap-10">
+          <button ref={submitButton} type="submit" disabled={sending} aria-busy={sending} className="btn label w-full md:w-auto md:shrink-0">
             {sending ? t.sending : t.submit}
           </button>
           <p className="label text-mute">{t.note}</p>
@@ -228,7 +228,7 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
             ref={failedNote}
             role="alert"
             tabIndex={-1}
-            className="border-t border-line pt-8 outline-none md:col-span-2"
+            className="col-span-2 border-t border-line pt-8 outline-none md:col-span-6"
           >
             <p className="lede max-w-[34rem] text-white/80">{t.failed.text}</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-10 gap-y-5">

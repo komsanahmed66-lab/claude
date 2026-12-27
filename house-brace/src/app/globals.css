@@ -322,20 +322,24 @@
   .form-label {
     color: rgb(255 255 255 / 0.78);
     font-weight: 500;
+    font-size: 12px;
+  }
+  :lang(ar) .form-label {
+    font-size: 14px;
   }
   /* Fields are a single line; what the guest types is set in the display face. */
   .field {
     display: block;
     width: 100%;
-    margin-top: 10px;
-    padding: 12px 0 14px;
+    margin-top: 6px;
+    padding: 8px 0 10px;
     border: 0;
     border-bottom: 1px solid rgb(255 255 255 / 0.32);
     border-radius: 0;
     background: transparent;
     color: #fff;
     font-family: var(--ff-display);
-    font-size: 24px;
+    font-size: 17px;
     line-height: 1.5;
     appearance: none;
     transition:
@@ -371,20 +375,41 @@
   }
   .chip span {
     display: inline-block;
-    padding: 13px 20px;
+    padding: 9px 13px;
     border: 1px solid rgb(255 255 255 / 0.32);
     color: rgb(255 255 255 / 0.9);
     font-family: var(--ff-body);
-    font-size: 15px;
-    letter-spacing: 0.06em;
+    font-size: 13.5px;
+    letter-spacing: 0.04em;
     transition:
       background-color 0.5s var(--ease-soft),
       border-color 0.5s var(--ease-soft),
       color 0.5s var(--ease-soft);
   }
   :lang(ar) .chip span {
-    font-size: 16px;
+    font-size: 15px;
     letter-spacing: 0;
+  }
+  @media (width >= 48rem) {
+    .form-label {
+      font-size: 13px;
+    }
+    :lang(ar) .form-label {
+      font-size: 15px;
+    }
+    .field {
+      margin-top: 10px;
+      padding: 12px 0 14px;
+      font-size: 24px;
+    }
+    .chip span {
+      padding: 13px 20px;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+    }
+    :lang(ar) .chip span {
+      font-size: 16px;
+    }
   }
   .chip:hover span {
     border-color: rgb(255 255 255 / 0.7);
@@ -402,7 +427,7 @@
   /* The solid button, paper on green: sending the form, and the way to it. */
   .btn {
     display: inline-flex;
-    min-height: 64px;
+    min-height: 60px;
     align-items: center;
     justify-content: center;
     padding: 16px 44px;
