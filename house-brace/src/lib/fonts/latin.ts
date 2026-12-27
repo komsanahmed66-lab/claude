@@ -14,10 +14,10 @@ export const bodoni = Bodoni_Moda({
   variable: '--font-bodoni',
 });
 
-// Labels and body.
+// Labels and body; 500 for the discovery form's labels and buttons.
 export const jost = Jost({
   subsets: ['latin'],
-  weight: ['300', '400'],
+  weight: ['300', '400', '500'],
   display: 'swap',
   variable: '--font-jost',
 });

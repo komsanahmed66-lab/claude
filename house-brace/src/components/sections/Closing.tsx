@@ -133,7 +133,7 @@ export function Closing({ d: t, locale, page = false }: { d: Dictionary; locale:
         href={page ? `#${discoveryAnchor}` : discoveryHref(locale)}
         data-reveal="fade"
         style={d(1000)}
-        className="cta label mt-14 max-w-[18rem] flex-col text-center text-white md:mt-16 md:max-w-none md:flex-row"
+        className="btn label mt-14 px-6 sm:px-11 md:mt-16"
       >
         {t.discovery.cta}
       </a>

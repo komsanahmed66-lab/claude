@@ -313,23 +313,34 @@
     opacity: 1;
   }
 
-  /* ---------- Discovery form ---------- */
-  /* Fields are a single hairline; what the guest types is set in the display face. */
+  /* ---------- Discovery form (on deep green) ---------- */
+  /* A square hairline frame, a shade lighter than the page around it. */
+  .form-frame {
+    border: 1px solid var(--color-line);
+    background: rgb(255 255 255 / 0.025);
+  }
+  .form-label {
+    color: rgb(255 255 255 / 0.78);
+    font-weight: 500;
+  }
+  /* Fields are a single line; what the guest types is set in the display face. */
   .field {
     display: block;
     width: 100%;
-    margin-top: 8px;
+    margin-top: 10px;
     padding: 12px 0 14px;
     border: 0;
-    border-bottom: 1px solid var(--color-line-ink);
+    border-bottom: 1px solid rgb(255 255 255 / 0.32);
     border-radius: 0;
     background: transparent;
-    color: inherit;
+    color: #fff;
     font-family: var(--ff-display);
-    font-size: 22px;
+    font-size: 24px;
     line-height: 1.5;
     appearance: none;
-    transition: border-color 0.6s var(--ease-soft);
+    transition:
+      border-color 0.6s var(--ease-soft),
+      box-shadow 0.6s var(--ease-soft);
   }
   :lang(ar) .field {
     line-height: 1.7;
@@ -339,14 +350,12 @@
     text-align: right;
   }
   .field:hover {
-    border-bottom-color: rgb(4 19 14 / 0.4);
+    border-bottom-color: rgb(255 255 255 / 0.6);
   }
   .field:focus {
     outline: none;
-    border-bottom-color: var(--color-deep);
-  }
-  .field:focus-visible {
-    box-shadow: 0 1px 0 var(--color-deep);
+    border-bottom-color: #fff;
+    box-shadow: 0 1px 0 #fff;
   }
   .field[type='number'] {
     -moz-appearance: textfield;
@@ -356,16 +365,17 @@
     appearance: none;
     margin: 0;
   }
-  /* Choices (title, interests): square hairline tags, filled when chosen. */
+  /* Choices (title, interests): square hairline tags, filled with paper when chosen. */
   .chip {
     cursor: pointer;
   }
   .chip span {
     display: inline-block;
-    padding: 11px 18px;
-    border: 1px solid var(--color-line-ink);
+    padding: 13px 20px;
+    border: 1px solid rgb(255 255 255 / 0.32);
+    color: rgb(255 255 255 / 0.9);
     font-family: var(--ff-body);
-    font-size: 14px;
+    font-size: 15px;
     letter-spacing: 0.06em;
     transition:
       background-color 0.5s var(--ease-soft),
@@ -373,40 +383,46 @@
       color 0.5s var(--ease-soft);
   }
   :lang(ar) .chip span {
-    font-size: 15px;
+    font-size: 16px;
     letter-spacing: 0;
   }
   .chip:hover span {
-    border-color: rgb(4 19 14 / 0.45);
+    border-color: rgb(255 255 255 / 0.7);
+    color: #fff;
   }
   .chip input:checked + span {
-    border-color: var(--color-deep);
-    background: var(--color-deep);
-    color: var(--color-paper);
+    border-color: var(--color-paper);
+    background: var(--color-paper);
+    color: var(--color-deep);
   }
   .chip input:focus-visible + span {
-    outline: 1px solid var(--color-deep);
+    outline: 1px solid #fff;
     outline-offset: 3px;
   }
-  .submit {
+  /* The solid button, paper on green: sending the form, and the way to it. */
+  .btn {
     display: inline-flex;
-    min-height: 60px;
+    min-height: 64px;
     align-items: center;
     justify-content: center;
-    padding: 0 36px;
-    background: var(--color-deep);
-    color: var(--color-paper);
-    transition: opacity 0.6s var(--ease-soft);
+    padding: 16px 44px;
+    background: var(--color-paper);
+    color: var(--color-deep);
+    font-weight: 500;
+    text-align: center;
+    transition:
+      background-color 0.6s var(--ease-soft),
+      opacity 0.6s var(--ease-soft);
   }
-  .submit:hover {
-    opacity: 0.86;
+  .btn:hover {
+    background: #fff;
   }
-  .submit:disabled {
+  .btn:disabled {
     opacity: 0.6;
     cursor: progress;
   }
-  .submit:focus-visible {
-    outline: 1px solid var(--color-deep);
+  .btn:focus-visible {
+    outline: 1px solid var(--color-paper);
     outline-offset: 4px;
   }
 

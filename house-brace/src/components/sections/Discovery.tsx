@@ -8,7 +8,7 @@ import { DiscoveryForm } from '../DiscoveryForm';
 import { LogoDraw, logoDrawEnd } from '../LogoDraw';
 import { Photo } from '../Photo';
 
-/** Contact page: the discovery meeting form (paper). */
+/** Contact page: the discovery meeting form (deep green). */
 export function Discovery({ locale }: { locale: Locale }) {
   const dict = dictionaries[locale];
   const t = dict.discovery;
@@ -22,11 +22,11 @@ export function Discovery({ locale }: { locale: Locale }) {
   );
 
   return (
-    <section id={discoveryAnchor} className="sec scroll-mt-24 bg-paper text-deep">
+    <section id={discoveryAnchor} className="sec scroll-mt-24 border-t border-line bg-deep text-white">
       <div className="wrap">
         <div className="lg:grid lg:grid-cols-12 lg:gap-x-8">
           <div className="lg:col-span-8">
-            <p data-reveal="fade" className="label text-mute-ink">
+            <p data-reveal="fade" className="label text-mute">
               {t.eyebrow}
             </p>
             <Display text={t.heading} className="t-xxl mt-10 md:mt-14" delay={120} />
@@ -34,7 +34,7 @@ export function Discovery({ locale }: { locale: Locale }) {
           <p
             data-reveal="fade"
             style={d(250)}
-            className="lede mt-12 max-w-[34rem] text-deep/80 lg:col-span-4 lg:col-start-9 lg:mt-0 lg:self-end"
+            className="lede mt-12 max-w-[34rem] text-white/75 lg:col-span-4 lg:col-start-9 lg:mt-0 lg:self-end"
           >
             {t.intro}
           </p>

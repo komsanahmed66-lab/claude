@@ -14,7 +14,7 @@ export const amiri = Amiri({
 // sent with the English and French pages.
 export const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ['arabic'],
-  weight: ['300', '400'],
+  weight: ['300', '400', '500'],
   display: 'swap',
   preload: false,
   variable: '--font-plex-arabic',

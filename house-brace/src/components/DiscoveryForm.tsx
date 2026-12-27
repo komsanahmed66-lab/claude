@@ -142,9 +142,9 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
 
   return (
     <>
-      <form onSubmit={submit} className="discovery mt-16 grid gap-x-12 gap-y-12 md:mt-20 md:grid-cols-2 md:gap-y-14">
+      <form onSubmit={submit} className="discovery form-frame mt-16 grid gap-x-12 gap-y-12 px-5 py-10 sm:p-10 md:mt-20 md:grid-cols-2 md:gap-y-14 lg:p-16">
         <fieldset className="md:col-span-2">
-          <legend className="label text-mute-ink">{t.titleLabel}</legend>
+          <legend className="label form-label">{t.titleLabel}</legend>
           <div className="mt-5 flex flex-wrap gap-3">
             {t.titles.map((title) => (
               <label key={title} className="chip">
@@ -156,26 +156,26 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
         </fieldset>
 
         <div>
-          <label htmlFor={fieldId('name')} className="label text-mute-ink">
+          <label htmlFor={fieldId('name')} className="label form-label">
             {t.fields.name}
           </label>
           <input id={fieldId('name')} name="name" required autoComplete="name" dir="auto" className="field" />
         </div>
         <div>
-          <label htmlFor={fieldId('email')} className="label text-mute-ink">
+          <label htmlFor={fieldId('email')} className="label form-label">
             {t.fields.email}
           </label>
           <input id={fieldId('email')} name="email" type="email" required autoComplete="email" dir="ltr" className="field" />
         </div>
         <div className="md:col-span-2">
-          <label htmlFor={fieldId('phone')} className="label text-mute-ink">
+          <label htmlFor={fieldId('phone')} className="label form-label">
             {t.fields.phone}
           </label>
           <input id={fieldId('phone')} name="phone" type="tel" autoComplete="tel" dir="ltr" className="field" />
         </div>
 
         <fieldset className="md:col-span-2">
-          <legend className="label text-mute-ink">{t.fields.interests}</legend>
+          <legend className="label form-label">{t.fields.interests}</legend>
           <div className="mt-5 flex flex-wrap gap-3">
             {interests.map((item) => (
               <label key={item} className="chip">
@@ -187,25 +187,25 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
         </fieldset>
 
         <div>
-          <label htmlFor={fieldId('dates')} className="label text-mute-ink">
+          <label htmlFor={fieldId('dates')} className="label form-label">
             {t.fields.dates}
           </label>
           <input id={fieldId('dates')} name="dates" dir="auto" className="field" />
         </div>
         <div>
-          <label htmlFor={fieldId('guests')} className="label text-mute-ink">
+          <label htmlFor={fieldId('guests')} className="label form-label">
             {t.fields.guests}
           </label>
           <input id={fieldId('guests')} name="guests" type="number" min={1} inputMode="numeric" className="field" />
         </div>
         <div className="md:col-span-2">
-          <label htmlFor={fieldId('time')} className="label text-mute-ink">
+          <label htmlFor={fieldId('time')} className="label form-label">
             {t.fields.time}
           </label>
           <input id={fieldId('time')} name="time" dir="auto" className="field" />
         </div>
         <div className="md:col-span-2">
-          <label htmlFor={fieldId('notes')} className="label text-mute-ink">
+          <label htmlFor={fieldId('notes')} className="label form-label">
             {t.fields.notes}
           </label>
           <textarea id={fieldId('notes')} name="notes" rows={3} dir="auto" className="field resize-y" />
@@ -217,10 +217,10 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
         </div>
 
         <div className="flex flex-col items-start gap-6 md:col-span-2 md:flex-row md:items-center md:gap-10">
-          <button ref={submitButton} type="submit" disabled={sending} aria-busy={sending} className="submit label">
+          <button ref={submitButton} type="submit" disabled={sending} aria-busy={sending} className="btn label w-full md:w-auto">
             {sending ? t.sending : t.submit}
           </button>
-          <p className="label text-mute-ink">{t.note}</p>
+          <p className="label text-mute">{t.note}</p>
         </div>
 
         {fallback && (
@@ -228,14 +228,14 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
             ref={failedNote}
             role="alert"
             tabIndex={-1}
-            className="border-t border-line-ink pt-8 outline-none md:col-span-2"
+            className="border-t border-line pt-8 outline-none md:col-span-2"
           >
-            <p className="lede max-w-[34rem] text-deep/80">{t.failed.text}</p>
+            <p className="lede max-w-[34rem] text-white/80">{t.failed.text}</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-10 gap-y-5">
-              <a href={fallback.mail} className="cta label text-deep">
+              <a href={fallback.mail} className="cta label text-white">
                 {t.failed.email}
               </a>
-              <a href={fallback.whatsapp} target="_blank" rel="noopener noreferrer" className="label link-line text-deep">
+              <a href={fallback.whatsapp} target="_blank" rel="noopener noreferrer" className="label link-line text-white">
                 {t.failed.whatsapp}
               </a>
             </div>
