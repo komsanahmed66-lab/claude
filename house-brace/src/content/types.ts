@@ -103,6 +103,7 @@ export interface Dictionary {
     fields: {
       name: string;
       email: string;
+      phone: string;
       interests: string;
       dates: string;
       guests: string;
@@ -110,13 +111,16 @@ export interface Dictionary {
       notes: string;
     };
     submit: string;
+    /** The button while the request is on its way. */
+    sending: string;
     note: string;
+    /** If the email could not be sent: the same request by email or WhatsApp. */
+    failed: { text: string; email: string; whatsapp: string };
     thanks: {
       /** {name} is the guest's name, with their title when they chose one. */
       heading: RichText;
       text: string;
-      again: string;
-      email: string;
+      whatsapp: string;
       close: string;
     };
   };

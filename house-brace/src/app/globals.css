@@ -334,6 +334,10 @@
   :lang(ar) .field {
     line-height: 1.7;
   }
+  /* Email and phone are written left to right, but sit on the right like the rest. */
+  :lang(ar) .field[dir='ltr'] {
+    text-align: right;
+  }
   .field:hover {
     border-bottom-color: rgb(4 19 14 / 0.4);
   }
@@ -396,6 +400,10 @@
   }
   .submit:hover {
     opacity: 0.86;
+  }
+  .submit:disabled {
+    opacity: 0.6;
+    cursor: progress;
   }
   .submit:focus-visible {
     outline: 1px solid var(--color-deep);

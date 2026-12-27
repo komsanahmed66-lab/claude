@@ -164,17 +164,21 @@ Section names: cover = Hero, manifesto = Manifesto, about = About us, idea = Our
 - Madame
 - Nom complet
 - E-mail
+- Téléphone / WhatsApp
 - Centres d’intérêt
 - Dates du voyage
 - Nombre d’invités
 - Moment idéal pour le rendez-vous
 - Précisions
 - Demander mon rendez-vous
-- Votre demande s’ouvre dans WhatsApp, prête à être envoyée.
+- Envoi en cours…
+- Votre demande arrive directement à la maison.
+- Votre demande n’a pas pu être envoyée. Envoyez-la plutôt par e-mail ou sur WhatsApp.
+- Envoyer par e-mail
+- Envoyer sur WhatsApp
 - **Merci, / *{name}.***
-- Votre message vous attend dans WhatsApp. Envoyez-le, et votre hôte organisera votre rendez-vous découverte.
-- Rouvrir WhatsApp
-- Envoyer plutôt par e-mail
+- Votre demande est bien arrivée à la maison. Votre hôte vous contactera pour organiser votre rendez-vous découverte.
+- Nous écrire sur WhatsApp
 - Fermer
 
 ## closing

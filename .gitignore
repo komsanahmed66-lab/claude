@@ -1,2 +1,4 @@
 # Local cache from `wrangler dev`
 .wrangler/
+# Local Worker secrets (e.g. SMTP_PASSWORD for wrangler dev); never commit.
+.dev.vars*

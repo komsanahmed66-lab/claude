@@ -35,7 +35,7 @@ function copyLines(md) {
 }
 
 function visibleStrings(dict) {
-  // meta, the WhatsApp prefills and the menu labels are not page copy.
+  // meta, the WhatsApp and email prefills and the menu labels are not page copy.
   const page = { ...dict };
   delete page.meta;
   delete page.whatsappInterest;

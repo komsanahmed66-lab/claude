@@ -1,6 +1,6 @@
 // Cloudflare Worker in front of the static site. It runs first for every
 // page (see run_worker_first in wrangler.jsonc; images and /_next/static/
-// skip it) and does three things.
+// skip it) and does four things.
 //
 // 1. One address for search engines: www.housebrace.com and the Worker's
 //    *.workers.dev addresses serve the same site, so they redirect
@@ -16,8 +16,13 @@
 //    endless redirect. Asking the asset server for its own spelling (each path
 //    segment as encodeURIComponent writes it) serves the file directly.
 //
-// Everything is then served from the assets, which add the headers in
+// 4. POST /api/discovery emails the discovery meeting form to the house
+//    (see discovery.js).
+//
+// Everything else is served from the assets, which add the headers in
 // public/_headers.
+import { discovery } from './discovery.js';
+
 const CANONICAL_HOST = 'housebrace.com';
 const ALIAS_HOST = /^(?:www\.housebrace\.com|[^.]+\.[^.]+\.workers\.dev)$/i;
 
@@ -52,6 +57,8 @@ const worker = {
       url.protocol = 'https:';
       return Response.redirect(url.toString(), 301);
     }
+
+    if (url.pathname === '/api/discovery') return discovery(request, env);
 
     if (url.pathname.includes('__next.')) {
       url.pathname = url.pathname.split('/').map(canonical).join('/');

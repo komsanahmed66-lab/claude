@@ -165,17 +165,21 @@ Section names: cover = Hero, manifesto = Manifesto, about = About us, idea = Our
 - Ms
 - Full name
 - Email
+- Phone / WhatsApp
 - Interested in
 - Travel dates
 - Guests
 - Best time to meet
 - Anything else
 - Request my meeting
-- Your request opens in WhatsApp, ready to send.
+- Sending…
+- Your request comes straight to the house.
+- Your request could not be sent. Please send it by email or WhatsApp instead.
+- Send by email
+- Send on WhatsApp
 - **Thank you, / *{name}.***
-- Your message is ready in WhatsApp. Send it, and your host will arrange your discovery meeting.
-- Open WhatsApp again
-- Send by email instead
+- Your request has reached the house. Your host will be in touch to arrange your discovery meeting.
+- Write to us on WhatsApp
 - Close
 
 ## closing

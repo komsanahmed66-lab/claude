@@ -11,20 +11,21 @@ import { Display } from './Display';
 interface Props {
   locale: Locale;
   t: Dictionary['discovery'];
-  /** First line of the WhatsApp message. */
+  /** First line of the request. */
   intro: string;
   /** Services a guest can tick, in the page's language. */
   interests: string[];
   whatsapp: string;
+  /** The house's address, for the email fallback. */
   email: string;
   /** The House Brace wordmark, written in by pen on the thank-you screen. */
   signature: ReactNode;
 }
 
-interface Sent {
-  heading: string;
-  whatsapp: string;
+/** The same request by email or WhatsApp, offered if it could not be sent. */
+interface Fallback {
   mail: string;
+  whatsapp: string;
 }
 
 /** Text from the form, on one line and without the copy markup (* and " / "). */
@@ -35,14 +36,30 @@ const clean = (v: FormDataEntryValue | null) =>
     .trim();
 
 /**
- * The discovery meeting form. Sending it opens WhatsApp with the request
- * written out in the page's language, and the page answers with a thank-you
- * addressed to the guest by name, signed with the wordmark.
+ * The discovery meeting form. Sending it emails the request, written out in
+ * the page's language, to the house (POST /api/discovery, see
+ * cloudflare/discovery.js), and the page answers with a thank-you addressed
+ * to the guest by name, signed with the wordmark. If the email cannot be
+ * sent, the guest is offered the same request by email or WhatsApp.
  */
 export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, signature }: Props) {
-  const [sent, setSent] = useState<Sent | null>(null);
+  /** The thank-you heading once the request is sent. */
+  const [sent, setSent] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [fallback, setFallback] = useState<Fallback | null>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const submitButton = useRef<HTMLButtonElement>(null);
+  const failedNote = useRef<HTMLDivElement>(null);
+  // When the form appeared: the server ignores requests sent in a blink.
+  const shownAt = useRef(0);
+
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, []);
+
+  useEffect(() => {
+    if (fallback) failedNote.current?.focus({ preventScroll: false });
+  }, [fallback]);
 
   useEffect(() => {
     if (!sent) return;
@@ -57,18 +74,23 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
     };
   }, [sent]);
 
-  function submit(e: FormEvent<HTMLFormElement>) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
+    if (sending) return;
+    const form = e.currentTarget;
+    const data = new FormData(form);
     const name = clean(data.get('name'));
-    if (!name) return;
+    const from = clean(data.get('email'));
+    if (!name || !from) return;
     const title = clean(data.get('title'));
+    const fullName = title ? `${title} ${name}` : name;
     const chosen = data.getAll('interests').map(clean).filter(Boolean);
     const f = t.fields;
 
     const rows: [string, string][] = [
-      [f.name, title ? `${title} ${name}` : name],
-      [f.email, clean(data.get('email'))],
+      [f.name, fullName],
+      [f.email, from],
+      [f.phone, clean(data.get('phone'))],
       [f.interests, chosen.join(locale === 'ar' ? '، ' : ', ')],
       [f.dates, clean(data.get('dates'))],
       [f.guests, clean(data.get('guests'))],
@@ -76,22 +98,44 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
       [f.notes, clean(data.get('notes'))],
     ];
     const colon = locale === 'fr' ? ' : ' : ': ';
-    const message = [intro, '', ...rows.filter(([, v]) => v).map(([k, v]) => `${k}${colon}${v}`)].join('\n');
+    const lines = rows.filter(([, v]) => v).map(([k, v]) => `${k}${colon}${v}`);
+    const message = [intro, '', ...lines].join('\n');
+    const subject = `${t.eyebrow} · ${fullName}`;
 
     // "Mr Hassan" in English and French; Arabic keeps the full name ("السيد كريم حسن").
     const words = name.split(' ');
     const addressed = !title ? words[0] : locale === 'ar' ? `${title} ${name}` : `${title} ${words[words.length - 1]}`;
 
-    const wa = whatsappUrl(whatsapp, message);
-    const mail = `mailto:${email}?subject=${encodeURIComponent(`${t.eyebrow} · ${name}`)}&body=${encodeURIComponent(message)}`;
-
-    // Open WhatsApp while the click still counts as the guest's own; if the
-    // browser refuses a new window, go there in this one.
-    const win = window.open(wa, '_blank');
-    if (win) win.opener = null;
-    else window.location.href = wa;
-
-    setSent({ heading: t.thanks.heading.replace('{name}', addressed), whatsapp: wa, mail });
+    setSending(true);
+    setFallback(null);
+    try {
+      const response = await fetch('/api/discovery', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          locale,
+          name: fullName,
+          email: from,
+          subject,
+          lines: [intro, ...lines],
+          page: window.location.pathname,
+          check: clean(data.get('check')),
+          elapsed: Date.now() - shownAt.current,
+        }),
+        signal: AbortSignal.timeout(30000),
+      });
+      const result: { ok?: boolean } | null = await response.json().catch(() => null);
+      if (!response.ok || !result?.ok) throw new Error(`status ${response.status}`);
+      form.reset();
+      setSent(t.thanks.heading.replace('{name}', addressed));
+    } catch {
+      setFallback({
+        mail: `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`,
+        whatsapp: whatsappUrl(whatsapp, message),
+      });
+    } finally {
+      setSending(false);
+    }
   }
 
   const fieldId = (key: string) => `discovery-${key}`;
@@ -121,7 +165,13 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
           <label htmlFor={fieldId('email')} className="label text-mute-ink">
             {t.fields.email}
           </label>
-          <input id={fieldId('email')} name="email" type="email" autoComplete="email" dir="ltr" className="field" />
+          <input id={fieldId('email')} name="email" type="email" required autoComplete="email" dir="ltr" className="field" />
+        </div>
+        <div className="md:col-span-2">
+          <label htmlFor={fieldId('phone')} className="label text-mute-ink">
+            {t.fields.phone}
+          </label>
+          <input id={fieldId('phone')} name="phone" type="tel" autoComplete="tel" dir="ltr" className="field" />
         </div>
 
         <fieldset className="md:col-span-2">
@@ -161,12 +211,36 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
           <textarea id={fieldId('notes')} name="notes" rows={3} dir="auto" className="field resize-y" />
         </div>
 
+        {/* Left empty by people; scripts fill it in, and the server ignores them. */}
+        <div hidden aria-hidden>
+          <input name="check" tabIndex={-1} autoComplete="off" aria-label="check" />
+        </div>
+
         <div className="flex flex-col items-start gap-6 md:col-span-2 md:flex-row md:items-center md:gap-10">
-          <button ref={submitButton} type="submit" className="submit label">
-            {t.submit}
+          <button ref={submitButton} type="submit" disabled={sending} aria-busy={sending} className="submit label">
+            {sending ? t.sending : t.submit}
           </button>
           <p className="label text-mute-ink">{t.note}</p>
         </div>
+
+        {fallback && (
+          <div
+            ref={failedNote}
+            role="alert"
+            tabIndex={-1}
+            className="border-t border-line-ink pt-8 outline-none md:col-span-2"
+          >
+            <p className="lede max-w-[34rem] text-deep/80">{t.failed.text}</p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-10 gap-y-5">
+              <a href={fallback.mail} className="cta label text-deep">
+                {t.failed.email}
+              </a>
+              <a href={fallback.whatsapp} target="_blank" rel="noopener noreferrer" className="label link-line text-deep">
+                {t.failed.whatsapp}
+              </a>
+            </div>
+          </div>
+        )}
       </form>
 
       {/* On <body>: the section's reveal animation would otherwise hold the fixed screen inside it. */}
@@ -185,7 +259,7 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
             <p className="hero-mask label text-mute" style={d(700)}>
               {t.eyebrow}
             </p>
-            <Display as="h2" id="discovery-thanks" load text={sent.heading} className="t-xl mt-10" delay={850} />
+            <Display as="h2" id="discovery-thanks" load text={sent} className="t-xl mt-10" delay={850} />
             <span aria-hidden className="hero-line rule rule-center mt-12" style={d(1500)} />
             <p className="hero-rise lede mt-10 max-w-[32rem] text-pretty text-white/75" style={d(1600)}>
               {t.thanks.text}
@@ -193,13 +267,13 @@ export function DiscoveryForm({ locale, t, intro, interests, whatsapp, email, si
             <div className="sign mt-14 w-[min(64vw,340px)] md:mt-16">{signature}</div>
             <ul className="hero-rise mt-14 flex flex-col items-center gap-6 md:mt-16 md:flex-row md:gap-12" style={d(2200)}>
               <li>
-                <a href={sent.whatsapp} target="_blank" rel="noopener noreferrer" className="cta label text-white">
-                  {t.thanks.again}
-                </a>
-              </li>
-              <li>
-                <a href={sent.mail} className="label link-line text-white/70 hover:text-white">
-                  {t.thanks.email}
+                <a
+                  href={whatsappUrl(whatsapp, intro)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cta label text-white"
+                >
+                  {t.thanks.whatsapp}
                 </a>
               </li>
               <li>

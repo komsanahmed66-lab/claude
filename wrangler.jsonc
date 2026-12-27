@@ -18,5 +18,9 @@
     // prefetch file names); images and Next.js's hashed files are served
     // straight from the assets.
     "run_worker_first": ["/*", "!/img/*", "!/_next/static/*"]
-  }
+  },
+  // The discovery form (cloudflare/discovery.js): at most 5 requests a minute
+  // from one address. The mailbox password is the secret SMTP_PASSWORD, set
+  // in the dashboard, never here.
+  "ratelimits": [{ "name": "DISCOVERY_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }]
 }
