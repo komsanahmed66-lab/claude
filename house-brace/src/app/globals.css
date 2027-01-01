@@ -640,11 +640,76 @@
     scale: 1;
   }
 
-  /* ---------- Gallery (home): the eight services as portraits ---------- */
+  /* ---------- Photo cards laid one over the other (phones, tablets) ---------- */
+  /* The home gallery and the services page. Each card holds still under the
+     header while the next slides up over it, and the top of the next card
+     shows below the one in view. It is plain sticky positioning, not an
+     animation, so it stays with reduced motion. */
+  @media (max-width: 1023.98px) {
+    .deck-card {
+      position: sticky;
+      top: calc(var(--header-h) + 12px);
+      display: block;
+      height: max(400px, calc(100svh - var(--header-h) - 72px));
+      margin-inline: var(--gutter);
+      overflow: hidden;
+      background: #0b1f18;
+    }
+    .deck-card + .deck-card {
+      margin-top: 16px;
+    }
+    .deck-photo {
+      position: absolute;
+      inset: 0;
+    }
+    .deck-photo img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    /* The words sit on a scrim at the foot of the photo. A tap anywhere but
+       a link goes through to the photo, which links to the service. */
+    .deck-text {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 128px 24px 28px;
+      color: #fff;
+      background: linear-gradient(to top, rgb(4 19 14 / 0.92), rgb(4 19 14 / 0.62) 55%, rgb(4 19 14 / 0));
+      pointer-events: none;
+    }
+    .deck-text a {
+      pointer-events: auto;
+    }
+    .deck-num {
+      color: rgb(255 255 255 / 0.72);
+    }
+    .deck-lines {
+      color: rgb(255 255 255 / 0.8);
+      font-weight: 300;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .deck-card + .deck-card {
+      margin-top: 24px;
+    }
+    .deck-text {
+      padding: 176px 48px 48px;
+    }
+    .deck-lines {
+      font-size: 17px;
+    }
+  }
+
+  /* ---------- Gallery (home): the eight services ---------- */
   .gallery {
-    --card: 78vw;
-    --gap: 16px;
-    padding-block: 112px;
+    padding-block: 112px 96px;
   }
   .gallery-intro {
     display: flex;
@@ -652,25 +717,9 @@
     padding-inline: var(--gutter);
   }
   .gallery-row {
-    display: flex;
-    gap: var(--gap);
     margin-top: 64px;
-    padding-inline: var(--gutter);
-    scroll-padding-inline: var(--gutter);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .gallery-row::-webkit-scrollbar {
-    display: none;
-  }
-  .gallery-card {
-    flex: 0 0 var(--card);
-    scroll-snap-align: start;
   }
   .gallery-photo {
-    aspect-ratio: 3 / 4;
     background: #0b1f18;
   }
   .gallery-photo img {
@@ -680,25 +729,39 @@
   .gallery-card:focus-visible .gallery-photo img {
     scale: 1.05;
   }
+  .gallery-head {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
   .gallery-title {
     transition: translate 0.9s var(--ease-silk);
   }
-  .gallery-card:hover .gallery-title,
-  .gallery-card:focus-visible .gallery-title {
-    translate: calc(10px * var(--dir)) 0;
+  @media (max-width: 1023.98px) {
+    .gallery-title {
+      font-size: clamp(2.3rem, 1.2rem + 4vw, 3.8rem);
+      line-height: 1.05;
+    }
+    .gallery-head + .deck-lines {
+      margin-top: 14px;
+    }
   }
   @media (min-width: 768px) {
     .gallery {
-      --card: 44vw;
-      --gap: 24px;
-      padding-block: 168px;
+      padding-block: 168px 128px;
     }
     .gallery-row {
       margin-top: 88px;
     }
   }
-  /* Wide screens without scroll-linked animation (or with reduced motion): a grid. */
+  /* Wide screens: portraits with the number and name underneath, in a grid
+     (reduced motion) or carried sideways (below). */
   @media (min-width: 1024px) {
+    .gallery {
+      --card: 44vw;
+      --gap: 24px;
+      padding-block: 168px;
+    }
     .gallery-intro {
       max-width: 1440px;
       margin-inline: auto;
@@ -706,92 +769,95 @@
     .gallery-row {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      row-gap: 64px;
+      gap: 64px var(--gap);
       max-width: 1440px;
       margin-inline: auto;
-      overflow: visible;
+      padding-inline: var(--gutter);
+    }
+    .gallery-card {
+      display: block;
+    }
+    .gallery-photo {
+      aspect-ratio: 3 / 4;
+    }
+    .gallery-caption {
+      display: block;
+      margin-top: 24px;
+    }
+    .gallery-head {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 16px;
+    }
+    .gallery-card:hover .gallery-title,
+    .gallery-card:focus-visible .gallery-title {
+      translate: calc(10px * var(--dir)) 0;
     }
   }
-
-  /* With motion (every screen size): the section holds still and scrolling
-     carries the row sideways. Browsers with scroll-linked animation run it on
-     their own; elsewhere Motion.tsx sets --p (0 to 1) as the page scrolls. */
-  .motion .gallery {
-    --card: 68vw;
-    --intro: 80vw;
-    --gap: 20px;
-    --lift: 7svh;
-    /* How far the row travels: its width minus the screen's. */
-    --dist: calc(var(--gutter) * 2 + var(--intro) + var(--count) * (var(--card) + var(--gap)) - 100vw);
-    height: calc(100svh + var(--dist));
-    padding-block: 0;
-    view-timeline: --gallery block;
-  }
-  .motion .gallery-pin {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-  }
-  .motion .gallery-track {
-    display: flex;
-    align-items: center;
-    gap: var(--gap);
-    width: max-content;
-    padding-inline: var(--gutter);
-    padding-top: var(--header-h);
-    translate: calc(var(--dist) * -1 * var(--dir) * var(--p, 0)) 0;
-    will-change: translate;
-  }
-  .motion .gallery-intro {
-    flex: 0 0 var(--intro);
-    max-width: none;
-    margin: 0;
-    padding: 0;
-  }
-  .motion .gallery-row {
-    display: contents;
-  }
-  .motion .gallery-card {
-    flex: none;
-    width: var(--card);
-  }
-  .motion .gallery-card:nth-child(even) {
-    margin-top: var(--lift);
-  }
-  .motion .gallery-card:nth-child(odd) {
-    margin-bottom: var(--lift);
-  }
-  .motion .gallery-photo {
-    aspect-ratio: auto;
-    height: min(calc(var(--card) * 4 / 3), 52svh);
-  }
-  @media (min-width: 768px) {
-    .motion .gallery {
-      --card: 40vw;
-      --intro: 56vw;
-      --gap: 28px;
-      --lift: 10svh;
-    }
-  }
+  /* Wide screens with motion: the section holds still and scrolling carries
+     the row sideways. Browsers with scroll-linked animation run it on their
+     own; elsewhere Motion.tsx sets --p (0 to 1) as the page scrolls. */
   @media (min-width: 1024px) {
     .motion .gallery {
       --card: min(30vw, 440px);
       --intro: min(34vw, 500px);
       --gap: clamp(32px, 4vw, 64px);
       --lift: 14vh;
+      /* How far the row travels: its width minus the screen's. */
+      --dist: calc(var(--gutter) * 2 + var(--intro) + var(--count) * (var(--card) + var(--gap)) - 100vw);
+      height: calc(100svh + var(--dist));
+      padding-block: 0;
+      view-timeline: --gallery block;
+    }
+    .motion .gallery-pin {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+    .motion .gallery-track {
+      display: flex;
+      align-items: center;
+      gap: var(--gap);
+      width: max-content;
+      padding-inline: var(--gutter);
+      padding-top: var(--header-h);
+      translate: calc(var(--dist) * -1 * var(--dir) * var(--p, 0)) 0;
+      will-change: translate;
+    }
+    .motion .gallery-intro {
+      flex: 0 0 var(--intro);
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+    .motion .gallery-row {
+      display: contents;
+    }
+    .motion .gallery-card {
+      flex: none;
+      width: var(--card);
+    }
+    .motion .gallery-card:nth-child(even) {
+      margin-top: var(--lift);
+    }
+    .motion .gallery-card:nth-child(odd) {
+      margin-bottom: var(--lift);
     }
     .motion .gallery-photo {
+      aspect-ratio: auto;
       height: min(calc(var(--card) * 4 / 3), 58svh);
     }
   }
   @supports (animation-timeline: view()) {
-    .motion .gallery-track {
-      animation: gallery-slide linear both;
-      animation-timeline: --gallery;
-      animation-range: contain 0% contain 100%;
+    @media (min-width: 1024px) {
+      .motion .gallery-track {
+        animation: gallery-slide linear both;
+        animation-timeline: --gallery;
+        animation-range: contain 0% contain 100%;
+      }
     }
   }
   @keyframes gallery-slide {
@@ -838,60 +904,52 @@
     }
   }
 
-  /* ---------- Services page: panels laid one over the other ---------- */
-  .stack-panel {
-    position: sticky;
-    top: var(--header-h);
-    display: flex;
-    flex-direction: column;
-    height: calc(100svh - var(--header-h));
-    min-height: 560px;
-    overflow: hidden;
-  }
-  .stack-photo {
-    flex: 1 1 auto;
-    min-height: 0;
-  }
-  .stack-photo img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: scale 1.8s var(--ease-silk);
-  }
-  .stack-photo:hover img {
-    scale: 1.04;
-  }
-  .stack-text {
-    display: flex;
-    flex-direction: column;
-    padding: 28px var(--gutter) 36px;
-  }
-  /* Phones: room at the end of the line for the floating WhatsApp button. */
-  @media (max-width: 767px) {
-    .stack-text {
-      padding-inline-end: calc(var(--gutter) + 72px);
-    }
+  /* ---------- Services page ---------- */
+  /* Phones and tablets: photo cards (.deck-card, above). Wide screens: each
+     card fills the screen, photo on one side and words on the other, and
+     holds still while the next slides up over it. */
+  .stack {
+    padding-bottom: 96px;
   }
   .t-panel {
     font-size: clamp(2.4rem, 1rem + 4.4vw, 6rem);
   }
   @media (min-width: 768px) {
-    .stack-text {
-      padding-block: 48px 56px;
+    .stack {
+      padding-bottom: 128px;
     }
   }
   @media (min-width: 1024px) {
+    .stack {
+      padding-bottom: 0;
+    }
     .stack-panel {
+      position: sticky;
+      top: var(--header-h);
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      height: calc(100svh - var(--header-h));
       min-height: 640px;
+      overflow: hidden;
     }
     .stack-photo {
+      position: relative;
       height: 100%;
     }
+    .stack-photo img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: scale 1.8s var(--ease-silk);
+    }
+    .stack-photo:hover img {
+      scale: 1.04;
+    }
     .stack-text {
+      display: flex;
+      flex-direction: column;
       justify-content: center;
       padding: 48px clamp(56px, 6vw, 128px);
     }

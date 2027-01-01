@@ -6,11 +6,13 @@ import { pageHref, serviceHref } from '@/content/routes';
 import { d } from '@/lib/style';
 import { Display } from '../Display';
 import { Photo } from '../Photo';
+import { Dotted } from '../Rich';
 
 /**
- * The eight services as a gallery of portraits. On every screen the section
- * holds still while scrolling carries the row sideways. With reduced motion
- * the row is swiped instead (a grid on wide screens).
+ * The eight services. On phones and tablets they are photo cards laid one
+ * over the other as the page scrolls (see .deck-card). On wide screens the
+ * section holds still while scrolling carries the row of portraits sideways;
+ * with reduced motion they sit in a grid.
  */
 export function Gallery({ locale }: { locale: Locale }) {
   const t = dictionaries[locale];
@@ -31,18 +33,24 @@ export function Gallery({ locale }: { locale: Locale }) {
 
           <div className="gallery-row">
             {serviceIds.map((id) => {
-            const item = t.index.items[id];
-            return (
-              <Link key={id} href={serviceHref(locale, id)} className="gallery-card group block">
-                <span className="gallery-photo ph block">
-                  <Photo name={serviceMedia[id].photos[0]} alt={item.title} sizes="(min-width: 1024px) 470px, (min-width: 768px) 44vw, 78vw" />
-                </span>
-                <span className="mt-5 flex items-baseline gap-4 md:mt-6">
-                  <span className="label text-mute">{item.number}</span>
-                  <span className="gallery-title display t-s">{item.title}</span>
-                </span>
-              </Link>
-            );
+              const item = t.index.items[id];
+              return (
+                <Link key={id} href={serviceHref(locale, id)} className="gallery-card deck-card group">
+                  <span className="gallery-photo deck-photo ph block">
+                    <Photo name={serviceMedia[id].photos[0]} alt={item.title} sizes="(min-width: 1024px) 470px, 100vw" />
+                  </span>
+                  <span className="gallery-caption deck-text">
+                    <span className="gallery-head">
+                      <span className="label deck-num text-mute">{item.number}</span>
+                      <span className="gallery-title display t-s">{item.title}</span>
+                    </span>
+                    <span className="deck-lines lg:hidden">
+                      <Dotted text={t.services[id].lines.join(' · ')} />
+                    </span>
+                    <span className="cta label mt-6 self-start lg:hidden">{t.nav.discover}</span>
+                  </span>
+                </Link>
+              );
             })}
           </div>
         </div>

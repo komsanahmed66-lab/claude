@@ -57,9 +57,10 @@ function useSmoothScroll() {
 }
 
 /**
- * The home gallery slides sideways as the page scrolls. Browsers with
- * scroll-linked animation do this in CSS; for the rest (older iPhones
- * among them) this sets --p, from 0 to 1, as the section passes.
+ * On wide screens the home gallery slides sideways as the page scrolls.
+ * Browsers with scroll-linked animation do this in CSS; for the rest this
+ * sets --p, from 0 to 1, as the section passes. (On phones and tablets the
+ * services are stacking cards, which need no script.)
  */
 function useGallerySlide() {
   const pathname = usePathname();
@@ -69,9 +70,11 @@ function useGallerySlide() {
     const gallery = document.querySelector<HTMLElement>('.gallery');
     if (!gallery) return;
 
+    const wide = matchMedia('(min-width: 1024px)');
     let frame = 0;
     const update = () => {
       frame = 0;
+      if (!wide.matches) return;
       const travel = gallery.offsetHeight - window.innerHeight;
       const p = travel > 0 ? Math.min(1, Math.max(0, -gallery.getBoundingClientRect().top / travel)) : 0;
       gallery.style.setProperty('--p', p.toFixed(4));
